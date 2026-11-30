@@ -523,7 +523,7 @@
     animation: amerta-ripple-anim 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-button[type="submit"],
+button[type="submit"]:not(.shop-header-search button),
 .intro-actions a,
 .shop-header-tab,
 .shop-header-icon,
@@ -536,13 +536,13 @@ button[type="submit"],
         color 150ms ease;
 }
 
-button[type="submit"]:not(:disabled):hover,
+button[type="submit"]:not(:disabled):not(.shop-header-search button):hover,
 .intro-actions a:hover,
 .shop-header-icon:hover {
     transform: translateY(-2px);
 }
 
-button[type="submit"]:not(:disabled):active,
+button[type="submit"]:not(:disabled):not(.shop-header-search button):active,
 .intro-actions a:active,
 .shop-header-icon:active,
 .shop-header-tab:active {

@@ -54,9 +54,14 @@ checkoutLink?.addEventListener('click', (event) => {
 
 // Tactile click ripple on buttons and CTA links
 document.addEventListener('pointerdown', (event) => {
-    const target = event.target.closest('.amerta-btn, button[type="submit"], .intro-actions a');
+    const target = event.target.closest('.amerta-btn, .intro-actions a');
     if (!target || target.disabled) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    if (getComputedStyle(target).position === 'static') {
+        target.style.position = 'relative';
+    }
+    target.style.overflow = 'hidden';
 
     const rect = target.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height);
