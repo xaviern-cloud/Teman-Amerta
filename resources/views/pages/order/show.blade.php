@@ -88,7 +88,7 @@
                     @forelse ($pesanan->pembayaran as $payment)
                         <article class="rounded-lg border border-amerta-border p-3">
                             <div class="flex flex-wrap justify-between gap-2 text-sm"><span class="font-semibold text-amerta-navy">{{ $payment->status }}</span><span class="text-amerta-muted">Rp {{ number_format((float) $payment->nominal_pembayaran, 0, ',', '.') }}</span></div>
-                            <p class="mt-1 text-xs text-amerta-muted">{{ $payment->diunggah_pada ? \Illuminate\Support\Carbon::parse($payment->diunggah_pada)->format('d M Y, H:i') : 'Tanggal unggah tidak tersedia' }}</p>
+                            <p class="mt-1 text-xs text-amerta-muted">{{ $payment->diunggah_pada ? \Illuminate\Support\Carbon::parse($payment->diunggah_pada)->format('d M Y, H:i') : 'Tanggal unggah tidak tersedia' }} · {{ $payment->pengunggah?->nama ?? 'Pengunggah tidak tercatat (data lama)' }}</p>
                             @if ($payment->catatan_verifikasi)<p class="mt-2 rounded-md bg-amerta-surface p-2 text-sm text-amerta-secondary-text">Catatan panitia: {{ $payment->catatan_verifikasi }}</p>@endif
                         </article>
                     @empty

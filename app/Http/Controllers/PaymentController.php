@@ -48,6 +48,7 @@ class PaymentController extends Controller
                     'jenis_pembayaran' => 'LUNAS',
                     'nominal_pembayaran' => $order->total_pembayaran,
                     'id_pesanan' => $order->id_pesanan,
+                    'diunggah_oleh' => $request->user()->getKey(),
                     'diunggah_pada' => now(),
                 ]);
                 $order->update(['status' => 'MENUNGGU VERIFIKASI']);

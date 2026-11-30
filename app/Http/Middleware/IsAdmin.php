@@ -6,7 +6,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
-use App\Http\Controllers\Admin\CategoryController;
 
 class IsAdmin
 {
@@ -17,8 +16,8 @@ class IsAdmin
             return redirect()->route('login');
         }
 
-        // 2. Gunakan strtoupper agar aman untuk 'ADMIN', 'admin', maupun 'Admin'
-        if (strtoupper(Auth::user()->peran) === 'ADMIN') {
+        // 2. Periksa peran melalui relasi role (dengan fallback kolom peran selama masa peralihan)
+        if ($request->user()?->isAdmin()) {
             return $next($request);
         }
 

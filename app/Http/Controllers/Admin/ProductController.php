@@ -21,10 +21,11 @@ class ProductController extends Controller
         $query = Produk::query()
             ->with('kategori')
             ->withCount('varian')
-            ->orderByDesc('created_at');
+            ->orderByDesc('created_at')
+            ->orderByDesc('id_produk');
 
         if ($term = trim((string) request('q'))) {
-            $query->where('nama', 'like', "%{$term}%");
+            $query->whereRaw('LOWER(nama) LIKE ?', ['%' . mb_strtolower($term) . '%']);
         }
 
         if ($categoryId = request('kategori')) {

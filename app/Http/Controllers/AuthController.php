@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\Pengguna;
 use App\Models\Produk;
+use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,11 +27,14 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
+        $customerRole = Role::query()->where('kode', Role::CUSTOMER)->firstOrFail();
+
         $user = Pengguna::create([
             'nama' => $request->nama,
             'email' => $request->email,
             'no_hp' => $request->no_hp,
-            'peran' => 'CUSTOMER',
+            'role_id' => $customerRole->id,
+            'peran' => $customerRole->kode,
             'password' => Hash::make($request->password),
         ]);
 
@@ -47,7 +51,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
-        if (strtoupper($request->user()->peran) === 'ADMIN') {
+        if ($request->user()?->isAdmin()) {
             $request->session()->forget('url.intended');
 
             return redirect()->route('admin.dashboard');
