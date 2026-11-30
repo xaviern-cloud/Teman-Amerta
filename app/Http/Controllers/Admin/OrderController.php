@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
+use App\Services\PaymentReservation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Services\PaymentReservation;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -58,7 +58,7 @@ class OrderController extends Controller
     {
         $pesanan->load([
             'pengguna',
-            'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'),
+            'pembayaran' => fn ($query) => $query->with('pemeriksa')->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
             'itemPesanan.nilaiKustomPesanan',
         ]);
@@ -91,7 +91,7 @@ class OrderController extends Controller
 
         DB::transaction(function () use ($pesanan, $data) {
             $order = Pesanan::whereKey($pesanan->getKey())->lockForUpdate()->firstOrFail();
-            if (!in_array($data['status'], $this->nextStatuses($order->status), true)) {
+            if (! in_array($data['status'], $this->nextStatuses($order->status), true)) {
                 throw ValidationException::withMessages(['status' => 'Status pesanan sudah berubah. Periksa kembali rinciannya.']);
             }
 
@@ -140,7 +140,7 @@ class OrderController extends Controller
                 'MENUNGGU PENGEMBALIAN' => ['sudah_dikembalikan'],
                 default => [],
             };
-            if ($order->status !== 'DIBATALKAN' || !in_array($action, $allowedActions, true)) {
+            if ($order->status !== 'DIBATALKAN' || ! in_array($action, $allowedActions, true)) {
                 throw ValidationException::withMessages(['tindakan' => 'Status pengembalian sudah berubah. Periksa kembali catatan pesanan.']);
             }
             $paid = $order->pembayaran()->where('status', 'TERVERIFIKASI')->sum('nominal_pembayaran');
@@ -197,7 +197,6 @@ class OrderController extends Controller
                 ]);
             }
             fclose($stream);
-        }, 'rekap-pesanan-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'rekap-pesanan-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
-
 }
