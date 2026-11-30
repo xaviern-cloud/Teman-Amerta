@@ -1,5 +1,7 @@
 @php
-    $remaining = max(0, $pesanan->batas_pembayaran->getTimestamp() - now()->getTimestamp());
+    $remaining = $pesanan->batas_pembayaran
+        ? max(0, $pesanan->batas_pembayaran->getTimestamp() - now()->getTimestamp())
+        : 0;
 @endphp
 <section x-data="{ expired: {{ $remaining === 0 ? 'true' : 'false' }} }"
     x-init="setTimeout(() => expired = true, {{ $remaining }} * 1000)"
