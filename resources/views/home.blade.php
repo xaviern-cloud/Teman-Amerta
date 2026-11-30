@@ -9,7 +9,7 @@
                     @foreach ($categories as $category)
                         <a class="shop-category-link" href="{{ route('pages.catalog.index', ['kategori' => $category->id_kategori]) }}">
                             <x-category-icon :category="$category->nama" />
-                            <span>{{ $category->nama }}</span><span class="ml-auto" aria-hidden="true">&rarr;</span>
+                            <span>{{ $category->nama }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -43,5 +43,6 @@
                 </div>
             @endif
         </section>
+        <x-ordering-steps />
     </div>
 </x-layouts.app>

@@ -10,13 +10,13 @@ Aplikasi web pre-order perlengkapan dan atribut kegiatan kampus (PKKMB AMERTA & 
 
 ## 1. Identitas Tim & Pembagian Kerja Aktual
 
-> Kolom NIM dan status tinjauan anggota menunggu pengisian & konfirmasi langsung oleh masing-masing anggota sebelum pengumpulan final.
+> Pemetaan peran mengikuti pekerjaan yang terintegrasi di develop2.
 
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang Dikerjakan (Tugas Nyata & Bukti) |
 | --- | --- | --- | --- | --- |
-| Bariq | `082` | Anggota 1 (Ketua) | **M1**, **T1**, **T2** | Pengelolaan repository/branch, autentikasi & RBAC (`roles` + `pengguna.role_id` pada `A03`/`A07`), **M1** Produk & Template Kustom, **T1** Checkout atomik, **T2** Unggah bukti (`pembayaran.diunggah_oleh` pada `A10`). |
-| Safa | `087` | Anggota 2 | **M2**, **T3**, **T4** | **M2** Kategori, **T3** Verifikasi pembayaran, **T4** Penjadwalan & serah terima, tampilan Guest/Customer. *(Catatan: sinkronisasi `B05`/`B08`/`B11` pada `origin/fitur/kategori-dan-pemenuhan` menunggu penggabungan ke `develop2`.)* |
-| Awan | `092` | Anggota 3 | **M3**, **T5**, Rekap, Docker | **M3** Batch (`BatchController`, `BatchCrudTest`, `BatchIndexTest`), **T5** Pembatalan & Refund (`refund_dicatat_oleh` FK, `RefundRecordTest`, `RefundBranchesTest`), Rekap Query Builder (`Admin\OrderController@recap`, `BatchRecapControllerTest`), `DemoScenariosSeeder`, Suite QA (`QaIntegrationSuiteTest`), ERD & Dokumentasi, serta konfigurasi Docker (`Dockerfile`, `compose.yaml`). |
+| Bariq | `434251082` | Anggota 1 (Ketua) | **M1**, **T1**, **T2** | Pengelolaan repository/branch, autentikasi & RBAC (`roles` + `pengguna.role_id` pada `A03`/`A07`), **M1** Produk & Template Kustom, **T1** Checkout atomik, **T2** Unggah bukti (`pembayaran.diunggah_oleh` pada `A10`). |
+| Safa | `434251087` | Anggota 2 | **M2**, **T3**, **T4** | **M2** Kategori, **T3** Verifikasi pembayaran, **T4** Penjadwalan & serah terima, tampilan Guest/Customer. |
+| Awan | `434251092` | Anggota 3 | **M3**, **T5**, Rekap, Docker | **M3** Batch (`BatchController`, `BatchCrudTest`, `BatchIndexTest`), **T5** Pembatalan & Refund (`refund_dicatat_oleh` FK, `RefundRecordTest`, `RefundBranchesTest`), Rekap Query Builder (`Admin\OrderController@recap`, `BatchRecapControllerTest`), `DemoScenariosSeeder`, Suite QA (`QaIntegrationSuiteTest`), ERD & Dokumentasi, serta konfigurasi Docker (`Dockerfile`, `compose.yaml`). |
 
 ---
 
@@ -89,7 +89,23 @@ Mekanisme kontrol akses pada [routes/web.php](routes/web.php) dan [IsAdmin.php](
 
 ---
 
+### Ringkasan aksi per peran
+
+| Fitur | Guest | Customer | Admin |
+| --- | --- | --- | --- |
+| M1 Produk, M2 Kategori, M3 Batch | R informasi publik di katalog | R informasi publik di katalog | C/R/U/D master |
+| T1 Checkout | — | C/R milik sendiri | C/R milik sendiri dan R daftar pesanan |
+| T2 Unggah pembayaran | — | C bukti dan R status sendiri | C bukti sendiri dan R bukti untuk verifikasi |
+| T3 Verifikasi | R status melalui kode lacak | R status | R/U keputusan |
+| T4 Serah terima | R status melalui kode lacak | R jadwal sendiri | R/U jadwal dan serah terima |
+| T5 Pembatalan dan refund | R status pesanan melalui kode lacak | R rincian sendiri | R/U pembatalan dan refund |
+| Rekap per batch | — | — | R |
+| Pengaturan metode transfer | — | — | R/U |
+
+C berarti membuat, R melihat, U mengubah dan D menghapus. Hak baca publik lewat kode lacak hanya mencakup ringkasan yang ditampilkan.
+
 ## 5. Instalasi dari Checkout Bersih (PostgreSQL)
+
 
 1. **Clone dan masuk ke branch kerja / penilaian:**
    ```bash
@@ -173,3 +189,17 @@ Konfigurasi [phpunit.xml](phpunit.xml) diarahkan ke `DB_CONNECTION=pgsql` dan `D
 ```bash
 php artisan test
 ```
+
+### Latihan demo tim
+
+Pada 1 Desember 2026, checkout `40f1f61` dengan perubahan tampilan dashboard diuji pada database PostgreSQL sementara. Instalasi Composer, build Vite, migrasi, seeder, dan login HTTP kedua role berhasil. Suite PHPUnit lulus 131 tes dengan 1.092 assertion. Beranda diperiksa pada lebar 390 dan 1.440 piksel.
+
+Pada database demo lokal, jalankan `php artisan db:seed --class=DemoScenariosSeeder` untuk mengisi contoh checkout, pembayaran ditolak, pengambilan, refund, dan kedaluwarsa. Gunakan pesanan baru untuk simulasi checkout apabila batas pembayaran pesanan contoh sudah lewat.
+
+| Penanggung jawab | Alur presentasi |
+| --- | --- |
+| Bariq | Checkout dua produk dari batch aktif. Cocokkan harga dan stok, lalu unggah bukti sebagai pelanggan. |
+| Safa | Verifikasi bukti sebagai admin, tetapkan jadwal, lalu tunjukkan identitas serta waktu serah terima. Gunakan pesanan terpisah untuk penolakan. |
+| Awan | Tunjukkan pembatalan berbayar, referensi refund dan rekap. Pada dataset tes dua batch, Alfa berjumlah Rp30.000 dan Beta Rp20.000. |
+
+[Bukti pengujian QA-01 hingga QA-09](tests/Feature/QaIntegrationSuiteTest.php) dan [alur dua peran](tests/Feature/QaCombinedB12Test.php) tersedia di repositori. Pendaftaran tema dan latihan lisan dikonfirmasi oleh anggota saat penyerahan.

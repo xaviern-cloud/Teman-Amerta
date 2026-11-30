@@ -105,4 +105,5 @@
         </div>
 
     </section>
+    <x-ordering-steps />
 </x-layouts.app>

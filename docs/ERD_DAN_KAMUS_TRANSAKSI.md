@@ -8,6 +8,17 @@
 
 ```mermaid
 erDiagram
+    payment_settings {
+        bigint id PK
+        string bank
+        string account
+        string recipient
+        text instructions
+        int updated_by FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    pengguna |o--o{ payment_settings : "updated_by"
     roles {
         bigint id PK
         string kode UK
