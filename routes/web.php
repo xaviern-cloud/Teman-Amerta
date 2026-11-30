@@ -112,12 +112,7 @@ Route::middleware(['auth'])->group(function () {
         return view('admin.dashboard', compact('totalProduk', 'produkAktif', 'totalKategori', 'totalPesanan', 'perluVerifikasi'));
     })->name('dashboard');
 
-    Route::get('/produk', [AdminProductController::class, 'index'])->name('produk.index');
-    Route::get('/produk/create', [AdminProductController::class, 'create'])->name('produk.create');
-    Route::post('/produk', [AdminProductController::class, 'store'])->name('produk.store');
-    Route::get('/produk/{produk}/edit', [AdminProductController::class, 'edit'])->name('produk.edit');
-    Route::put('/produk/{produk}', [AdminProductController::class, 'update'])->name('produk.update');
-    Route::delete('/produk/{produk}', [AdminProductController::class, 'destroy'])->name('produk.destroy');
+    Route::resource('produk', AdminProductController::class)->except(['show']);
 
     Route::get('/template-kustom', [CustomFieldController::class, 'index'])->name('template-kustom.index');
     Route::get('/template-kustom/create', [CustomFieldController::class, 'create'])->name('template-kustom.create');
