@@ -1,35 +1,26 @@
 @props([
-    'variant' => 'primary', // primary, secondary, pink, ghost
-    'size' => 'md', // sm, md, lg
+    'variant' => 'primary',
+    'type' => 'button',
     'href' => null,
-    'type' => 'button'
 ])
 
 @php
-$baseClasses = 'inline-flex items-center justify-center font-bold rounded-lg border-2 border-amerta-navy shadow-neo transition-all hover:translate-x-0.5 hover:translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed';
+    $baseClasses = 'inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-amerta-primary/40 disabled:pointer-events-none disabled:opacity-40 sm:text-base';
 
-$sizes = [
-    'sm' => 'px-3 py-1.5 text-xs',
-    'md' => 'px-4 py-2 text-sm',
-    'lg' => 'px-6 py-3 text-base',
-];
+    $variants = [
+        'primary' => 'bg-amerta-primary text-white hover:bg-amerta-primary-hover',
+        'secondary' => 'border border-amerta-border bg-transparent text-amerta-navy hover:bg-amerta-navy/5',
+        'ghost' => 'bg-transparent text-amerta-muted hover:bg-amerta-navy/5 hover:text-amerta-navy',
+        'outline' => 'border border-amerta-border bg-white text-amerta-navy hover:bg-amerta-surface',
+        'yellow' => 'bg-amerta-soft text-amerta-navy hover:bg-amerta-border',
+        'pink' => 'bg-amerta-pink text-white hover:brightness-95',
+    ];
 
-$variants = [
-    'primary' => 'bg-amerta-primary text-white hover:bg-amerta-primary-hover',
-    'pink' => 'bg-amerta-pink text-white hover:bg-amerta-pink/90',
-    'secondary' => 'bg-amerta-surface text-amerta-navy hover:bg-amerta-border',
-    'ghost' => 'bg-transparent text-amerta-navy border-transparent shadow-none hover:bg-amerta-surface',
-];
-
-$classes = $baseClasses . ' ' . ($sizes[$size] ?? $sizes['md']) . ' ' . ($variants[$variant] ?? $variants['primary']);
+    $classes = $baseClasses . ' ' . ($variants[$variant] ?? $variants['primary']);
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>
-        {{ $slot }}
-    </a>
+    <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</a>
 @else
-    <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
-        {{ $slot }}
-    </button>
+    <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</button>
 @endif

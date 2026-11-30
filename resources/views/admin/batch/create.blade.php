@@ -1,80 +1,86 @@
+@php($oldProducts = old('products'))
+
 <x-admin-layout>
-    <x-slot name="title">Tambah Batch Pre-Order - Admin TemanAmerta</x-slot>
-    <x-slot name="header">🗓️ Buat Gelombang / Batch Pre-Order Baru</x-slot>
+    <x-slot name="title">{{ $isEditing ? 'Edit Batch' : 'Buat Batch' }} - TemanAmerta</x-slot>
+    <x-slot name="header">{{ $isEditing ? 'Edit batch pre-order' : 'Buat batch pre-order' }}</x-slot>
 
-    <div class="max-w-3xl mx-auto">
-        <form action="/admin/batch" method="POST" class="bg-white border-3 border-amerta-navy rounded-xl p-6 shadow-neo space-y-5">
-            @csrf
+    <form action="{{ $formAction }}" method="POST" class="mx-auto max-w-4xl space-y-6">
+        @csrf
+        @if ($isEditing)
+            @method('PUT')
+        @endif
 
-            <h2 class="font-black text-base text-amerta-navy border-b-2 border-amerta-border pb-2">
-                Pengaturan Periode & Kuota Gelombang
-            </h2>
-
+        <section class="space-y-5 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
             <div>
-                <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                    Nama Batch / Gelombang <span class="text-amerta-pink">*</span>
+                <h1 class="font-display text-xl font-bold text-amerta-navy">Periode batch</h1>
+                <p class="mt-1 text-sm text-amerta-muted">Pilih periode dan status yang mengatur ketersediaan pre-order.</p>
+            </div>
+
+            <label class="block space-y-1.5 text-sm font-medium text-amerta-navy">
+                <span>Nama batch <span class="text-red-600">*</span></span>
+                <input name="nama" value="{{ old('nama', $batch->nama) }}" maxlength="150" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-[#10B9811F]">
+                @error('nama')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+            </label>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Tanggal mulai <span class="text-red-600">*</span></span>
+                    <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', $batch->tanggal_mulai ? substr((string) $batch->tanggal_mulai, 0, 10) : '') }}" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-[#10B9811F]">
+                    @error('tanggal_mulai')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
                 </label>
-                <input type="text" name="name" placeholder="Contoh: Gelombang 1 AMERTA 2026" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Tanggal selesai <span class="text-red-600">*</span></span>
+                    <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai', $batch->tanggal_selesai ? substr((string) $batch->tanggal_selesai, 0, 10) : '') }}" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-[#10B9811F]">
+                    @error('tanggal_selesai')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Status</span>
+                    <select name="status" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-[#10B9811F]">
+                        @foreach (['UPCOMING' => 'Akan datang', 'ACTIVE' => 'Aktif', 'CLOSED' => 'Ditutup'] as $value => $label)
+                            <option value="{{ $value }}" @selected(old('status', $batch->status) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('status')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
             </div>
+        </section>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                        Tanggal Mulai PO <span class="text-amerta-pink">*</span>
-                    </label>
-                    <input type="date" name="start_date" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                        Tanggal Selesai / Penutupan PO <span class="text-amerta-pink">*</span>
-                    </label>
-                    <input type="date" name="end_date" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                        Estimasi Selesai Produksi / Siap Ambil <span class="text-amerta-pink">*</span>
-                    </label>
-                    <input type="date" name="estimated_completion_date" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                        Maksimal Kuota Order (Kosongkan/Isi 0 jika Tidak Terbatas)
-                    </label>
-                    <input type="number" name="quota" placeholder="Contoh: 150 atau kosongkan" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm">
-                    <span class="text-[10px] text-amerta-muted font-bold block mt-1">Sesuai arsitektur, kuota NULL melambangkan kuota unlimited.</span>
-                </div>
-            </div>
-
+        <section class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
             <div>
-                <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                    Pilih Produk yang Masuk ke Dalam Batch Ini
-                </label>
-                <div class="bg-amerta-surface border-2 border-amerta-navy rounded-lg p-3 space-y-2 max-h-40 overflow-y-auto">
-                    <label class="flex items-center gap-2 text-xs font-bold text-amerta-navy cursor-pointer">
-                        <input type="checkbox" name="products[]" value="1" checked class="rounded border-amerta-navy text-amerta-pink focus:ring-amerta-pink">
-                        ID Card Custom AMERTA + Tali Lanyard
-                    </label>
-                    <label class="flex items-center gap-2 text-xs font-bold text-amerta-navy cursor-pointer">
-                        <input type="checkbox" name="products[]" value="2" checked class="rounded border-amerta-navy text-amerta-pink focus:ring-amerta-pink">
-                        Kaos PKKMB Resmi UNAIR 2026
-                    </label>
-                </div>
+                <h2 class="font-display text-xl font-bold text-amerta-navy">Produk dan kuota</h2>
+                <p class="mt-1 text-sm text-amerta-muted">Pilih produk yang masuk batch dan atur kuota masing-masing.</p>
             </div>
+            @error('products')<p class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ $message }}</p>@enderror
 
-            <!-- ACTION BUTTONS -->
-            <div class="flex justify-end gap-3 pt-4 border-t border-amerta-border">
-                <x-button href="/admin/batch" variant="secondary" size="md">
-                    Batal
-                </x-button>
-                <x-button type="submit" variant="pink" size="md">
-                    Simpan Batch PO 💾
-                </x-button>
+            <div class="divide-y divide-amerta-border rounded-lg border border-amerta-border">
+                @forelse ($produkList as $product)
+                    @php($pivot = $selectedProducts->get($product->id_produk))
+                    <div class="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_8rem_9rem] sm:items-center">
+                        <label class="flex items-start gap-3">
+                            <input type="checkbox" name="products[{{ $product->id_produk }}][included]" value="1" @checked(is_array($oldProducts) ? isset($oldProducts[$product->id_produk]['included']) : $pivot !== null) class="mt-1 rounded border-amerta-border text-amerta-primary focus:ring-emerald-500/20">
+                            <span>
+                                <span class="block text-sm font-semibold text-amerta-navy">{{ $product->nama }}</span>
+                                <span class="mt-0.5 block text-xs text-amerta-muted">{{ $product->kategori?->nama ?? 'Tanpa kategori' }}</span>
+                            </span>
+                        </label>
+                        <label class="space-y-1 text-xs font-medium text-amerta-muted">
+                            <span>Kuota unit</span>
+                            <input type="number" name="products[{{ $product->id_produk }}][kuota]" value="{{ old("products.{$product->id_produk}.kuota", $pivot->kuota ?? 100) }}" min="1" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2 text-sm text-amerta-navy">
+                        </label>
+                        <label class="flex items-center gap-2 text-sm font-medium text-amerta-navy">
+                            <input type="checkbox" name="products[{{ $product->id_produk }}][ketersediaan]" value="1" @checked(old("products.{$product->id_produk}.ketersediaan", $pivot?->ketersediaan ?? true)) class="rounded border-amerta-border text-amerta-primary focus:ring-emerald-500/20">
+                            Tersedia
+                        </label>
+                    </div>
+                @empty
+                    <p class="p-6 text-center text-sm text-amerta-muted">Belum ada produk aktif. Aktifkan atau buat produk terlebih dahulu.</p>
+                @endforelse
             </div>
-        </form>
-    </div>
+        </section>
+
+        <div class="flex justify-end gap-3">
+            <x-button href="{{ route('admin.batch.index') }}" variant="secondary">Batal</x-button>
+            <x-button type="submit">{{ $isEditing ? 'Simpan perubahan' : 'Buat batch' }}</x-button>
+        </div>
+    </form>
 </x-admin-layout>

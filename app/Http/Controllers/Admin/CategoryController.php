@@ -24,12 +24,12 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama'      => 'required|string|max:150|unique:kategori,nama',
+            'nama'      => 'required|string|max:100|unique:kategori,nama',
             'deskripsi' => 'nullable|string',
         ], [
             'nama.required' => 'Nama kategori wajib diisi.',
             'nama.unique'   => 'Nama kategori sudah digunakan.',
-            'nama.max'      => 'Nama kategori maksimal 150 karakter.',
+            'nama.max'      => 'Nama kategori maksimal 100 karakter.',
         ]);
 
         Kategori::create($validated);
@@ -47,12 +47,12 @@ class CategoryController extends Controller
         $primaryKey = $kategori->getKeyName();
 
         $validated = $request->validate([
-            'nama'      => "required|string|max:150|unique:kategori,nama,{$id},{$primaryKey}",
+            'nama'      => "required|string|max:100|unique:kategori,nama,{$id},{$primaryKey}",
             'deskripsi' => 'nullable|string',
         ], [
             'nama.required' => 'Nama kategori wajib diisi.',
             'nama.unique'   => 'Nama kategori sudah digunakan.',
-            'nama.max'      => 'Nama kategori maksimal 150 karakter.',
+            'nama.max'      => 'Nama kategori maksimal 100 karakter.',
         ]);
 
         $kategori->update($validated);

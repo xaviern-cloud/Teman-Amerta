@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             TemanAmertaSeeder::class,
+            Sprint6CustomerSeeder::class,
         ]);
     }
 }

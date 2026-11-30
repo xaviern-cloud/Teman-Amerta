@@ -1,33 +1,23 @@
-@php
-    $orderName = data_get($order ?? null, 'maba_name', auth()->user()?->nama ?? 'Ksatria Airlangga');
-    $orderCode = data_get($order ?? null, 'order_code', data_get($order ?? null, 'kode_pesanan', 'TA-PROTOTYPE'));
-    $orderStatus = data_get($order ?? null, 'status', 'Menunggu verifikasi');
-    $pickupLocation = data_get($order ?? null, 'pickup_location', 'Kampus C');
-@endphp
-
-<x-layouts.app title="Pesanan Berhasil — TemanAmerta">
-    <div class="mx-auto w-full max-w-md space-y-4 rounded-2xl border-brutal-thick bg-white p-8 text-center shadow-brutal-lg">
-        <div class="w-16 h-16 bg-emerald-500 text-white font-bold text-3xl rounded-full border-2 border-navy flex items-center justify-center mx-auto shadow-brutal-md">
-            ✓
-        </div>
-        <h1 class="text-3xl font-bold">Pesanan Terkirim!</h1>
-        <p class="text-sm font-medium text-gray-600">Terima kasih, <strong>{{ $orderName }}</strong>. Bukti pembayaranmu sedang diverifikasi admin.</p>
-        
-        <div class="p-4 bg-bgSecondary border-2 border-navy rounded-xl text-left space-y-2 text-sm font-bold">
-            <div class="flex justify-between">
-                <span class="text-gray-500">Kode Pesanan:</span>
-                <span class="text-pink">#{{ $orderCode }}</span>
-            </div>
-            <div class="flex justify-between">
-                <span class="text-gray-500">Status:</span>
-                <span class="px-2 py-0.5 bg-yellow border border-navy rounded text-xs uppercase">{{ $orderStatus }}</span>
-            </div>
-            <div class="flex justify-between">
-                <span class="text-gray-500">Lokasi Pickup:</span>
-                <span>{{ $pickupLocation }}</span>
-            </div>
+<x-layouts.app title="Pesanan Berhasil - TemanAmerta">
+    <section class="mx-auto max-w-xl space-y-5 rounded-xl border border-amerta-border bg-white p-6 text-center shadow-neo-sm sm:p-9">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-3xl font-bold text-amerta-primary" aria-hidden="true">✓</div>
+        <div>
+            <h1 class="font-display text-2xl font-bold text-amerta-navy">Pesanan berhasil dibuat</h1>
+            <p class="mt-2 text-sm leading-relaxed text-amerta-muted">Terima kasih, {{ auth()->user()->nama }}. Bukti pembayaran sudah tercatat dan menunggu verifikasi admin.</p>
         </div>
 
-        <x-button :href="route('home')" class="w-full">Kembali ke Beranda</x-button>
-    </div>
+        <dl class="space-y-3 rounded-lg bg-amerta-surface p-4 text-left text-sm">
+            <div class="flex items-start justify-between gap-4"><dt class="text-amerta-muted">Kode pesanan</dt><dd class="font-bold tracking-wide text-amerta-primary">{{ $order->kode_pesanan }}</dd></div>
+            <div class="flex items-start justify-between gap-4"><dt class="text-amerta-muted">Tanggal</dt><dd class="font-medium text-amerta-navy">{{ \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->format('d M Y, H:i') }}</dd></div>
+            <div class="flex items-start justify-between gap-4"><dt class="text-amerta-muted">Total</dt><dd class="font-semibold text-amerta-navy">Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</dd></div>
+            <div class="flex items-start justify-between gap-4"><dt class="text-amerta-muted">Status</dt><dd class="font-semibold text-amerta-navy">{{ $order->status }}</dd></div>
+        </dl>
+
+        <p class="text-xs leading-relaxed text-amerta-muted">Simpan kode pesanan ini untuk melacak status atau menghubungi panitia.</p>
+        <div class="flex flex-col justify-center gap-3 sm:flex-row">
+            <x-button href="{{ route('orders.mine.show', $order) }}" variant="secondary">Lihat pesanan</x-button>
+            <x-button href="{{ route('orders.track.form') }}" variant="secondary">Lacak pesanan</x-button>
+            <x-button href="{{ route('home') }}">Kembali ke beranda</x-button>
+        </div>
+    </section>
 </x-layouts.app>

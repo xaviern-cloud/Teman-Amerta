@@ -18,7 +18,7 @@
     </main>
 
     <!-- FOOTER COMPONENT -->
-    <x-footer />
+    @include('partials.footer')
 
 </body>
 </html>

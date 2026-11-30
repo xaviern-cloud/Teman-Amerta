@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Pesanan;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    /** Tampilkan form pelacakan pesanan. */
+    public function index(Request $request): View
+    {
+        $order = null;
+        $code = is_string($request->query('kode_pesanan')) ? trim($request->query('kode_pesanan')) : '';
+        if ($code !== '') {
+            $order = Pesanan::query()
+                ->with(['pengguna', 'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'), 'itemPesanan'])
+                ->where('kode_pesanan', strtoupper($code))
+                ->first();
+        }
+
+        return view('pages.order.track', compact('order'));
+    }
+
+    /** Tampilkan riwayat pesanan akun yang sedang login. */
+    public function myOrders(Request $request): View
+    {
+        $orders = Pesanan::query()
+            ->where('id_pengguna', $request->user()->getKey())
+            ->with(['pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran')])
+            ->withCount('itemPesanan')
+            ->orderByDesc('tanggal_pesanan')
+            ->paginate(12);
+
+        return view('pages.order.mine', compact('orders'));
+    }
+
+    /** Tampilkan detail pesanan hanya kepada pemiliknya. */
+    public function myOrderShow(Request $request, Pesanan $pesanan): View
+    {
+        abort_unless((int) $pesanan->id_pengguna === (int) $request->user()->getKey(), 404);
+        $pesanan->load([
+            'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'),
+            'itemPesanan.batchProduk.batch',
+            'itemPesanan.nilaiKustomPesanan',
+        ]);
+
+        return view('pages.order.show', compact('pesanan'));
+    }
+
+    /** Cari status pesanan berdasarkan kode acak yang diberikan saat checkout. */
+    public function track(Request $request): View|RedirectResponse
+    {
+        $data = $request->validate([
+            'kode_pesanan' => ['required', 'string', 'max:50'],
+        ]);
+
+        $order = Pesanan::query()
+            ->with(['pengguna', 'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'), 'itemPesanan'])
+            ->where('kode_pesanan', strtoupper(trim($data['kode_pesanan'])))
+            ->first();
+
+        if (!$order) {
+            return back()->withErrors(['kode_pesanan' => 'Kode pesanan tidak ditemukan. Periksa kembali kode yang dimasukkan.'])
+                ->withInput();
+        }
+
+        return view('pages.order.track', compact('order'));
+    }
+}

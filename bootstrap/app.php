@@ -11,6 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->web(prepend: [\App\Http\Middleware\ExpireLocalReservations::class]);
+
         // Register middleware kustom di sini
         $middleware->alias([
             'admin' => \App\Http\Middleware\IsAdmin::class,

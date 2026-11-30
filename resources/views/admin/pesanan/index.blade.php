@@ -1,80 +1,51 @@
 <x-admin-layout>
-    <x-slot name="title">Kelola Pesanan - Admin TemanAmerta</x-slot>
-    <x-slot name="header">📦 Manajemen Lifecycle & Status Pesanan</x-slot>
+    <x-slot name="title">Pesanan - TemanAmerta</x-slot>
+    <x-slot name="header">Kelola pesanan</x-slot>
 
-    <div class="space-y-6">
-        <!-- Filter Bar -->
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white border-3 border-amerta-navy rounded-xl p-4 shadow-neo">
-            <div class="flex flex-wrap items-center gap-2">
-                <input type="text" placeholder="Cari Kode Order / Nama..." class="px-3 py-2 bg-amerta-surface border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm">
-                <select class="px-3 py-2 bg-amerta-surface border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy shadow-neo-sm">
-                    <option value="">Semua Status Order</option>
-                    <option value="UNPAID">UNPAID</option>
-                    <option value="WAITING_VERIFICATION">WAITING_VERIFICATION</option>
-                    <option value="PAID">PAID</option>
-                    <option value="PROCESSING">PROCESSING</option>
-                    <option value="READY_FOR_PICKUP">READY_FOR_PICKUP</option>
-                    <option value="COMPLETED">COMPLETED</option>
-                </select>
+    <div class="space-y-5">
+        @if (session('success'))<div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>@endif
+        @if (session('error'))<div class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{{ session('error') }}</div>@endif
+
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="font-display text-2xl font-bold text-amerta-navy">Semua pesanan</h1>
+                <p class="mt-1 text-sm text-amerta-muted">Cari pesanan, tinjau status, dan lanjutkan pemenuhan.</p>
             </div>
-            <a href="/admin/pesanan/export" class="px-3 py-2 bg-amerta-primary text-white border-2 border-amerta-navy rounded-lg text-xs font-black shadow-neo-sm hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
-                📥 Export Rekap Excel/CSV
-            </a>
+            <a href="{{ route('admin.pesanan.export', request()->query()) }}" class="rounded-lg border border-amerta-border bg-white px-4 py-2.5 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Unduh CSV</a>
         </div>
 
-        <!-- Tabel Pesanan Master -->
-        <div class="bg-white border-3 border-amerta-navy rounded-xl p-5 shadow-neo">
+        <form method="GET" action="{{ route('admin.pesanan.index') }}" class="grid gap-3 rounded-xl border border-amerta-border bg-white p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
+            <input type="search" name="q" value="{{ $search }}" placeholder="Kode pesanan, nama, atau email" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-[#10B9811F]">
+            <select name="status" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-[#10B9811F]">
+                <option value="">Semua status</option>
+                @foreach ($statusOptions as $option)<option value="{{ $option }}" @selected($status === $option)>{{ $option }}</option>@endforeach
+            </select>
+            <button class="rounded-lg bg-amerta-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-amerta-hover">Terapkan</button>
+        </form>
+
+        <section class="overflow-hidden rounded-xl border border-amerta-border bg-white shadow-neo-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs font-bold text-amerta-navy border-collapse">
-                    <thead>
-                        <tr class="border-b-2 border-amerta-navy bg-amerta-surface">
-                            <th class="p-3">Kode Pesanan</th>
-                            <th class="p-3">Pemesan</th>
-                            <th class="p-3">Total Tagihan</th>
-                            <th class="p-3">Status Saat Ini</th>
-                            <th class="p-3">Ubah Lifecycle Status</th>
-                            <th class="p-3 text-right">Aksi</th>
-                        </tr>
+                <table class="w-full min-w-[860px] text-left text-sm">
+                    <thead class="bg-amerta-surface text-xs uppercase tracking-wide text-amerta-muted">
+                        <tr><th class="px-5 py-3 font-semibold">Pesanan</th><th class="px-5 py-3 font-semibold">Pemesan</th><th class="px-5 py-3 font-semibold">Total</th><th class="px-5 py-3 font-semibold">Pembayaran</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 text-right font-semibold">Detail</th></tr>
                     </thead>
-                    <tbody class="divide-y border-b-2 border-amerta-navy">
-                        <tr>
-                            <td class="p-3 font-mono font-black text-amerta-navy">
-                                #ORD-20260810-001
-                                <span class="text-[10px] text-amerta-muted block font-sans">Gelombang 1 AMERTA</span>
-                            </td>
-                            <td class="p-3">
-                                <span class="block font-black">Bariq Hafizh</span>
-                                <span class="text-[10px] text-amerta-muted font-mono">162112345678</span>
-                            </td>
-                            <td class="p-3 font-mono font-black">Rp80.000</td>
-                            <td class="p-3">
-                                <span class="bg-blue-100 text-blue-900 border border-amerta-navy px-2 py-0.5 rounded-full text-[10px] font-black">
-                                    PROCESSING
-                                </span>
-                            </td>
-                            <td class="p-3">
-                                <form action="/admin/pesanan/1/status" method="POST" class="flex items-center gap-2">
-                                    @csrf
-                                    <select name="status" class="px-2 py-1 bg-amerta-surface border border-amerta-navy rounded text-[11px] font-bold">
-                                        <option value="UNPAID">UNPAID</option>
-                                        <option value="WAITING_VERIFICATION">WAITING_VERIFICATION</option>
-                                        <option value="PAID">PAID</option>
-                                        <option value="PROCESSING" selected>PROCESSING</option>
-                                        <option value="READY_FOR_PICKUP">READY_FOR_PICKUP</option>
-                                        <option value="COMPLETED">COMPLETED</option>
-                                    </select>
-                                    <button type="submit" class="px-2 py-1 bg-amerta-navy text-white text-[10px] font-black rounded border border-amerta-navy hover:bg-amerta-pink">
-                                        Update
-                                    </button>
-                                </form>
-                            </td>
-                            <td class="p-3 text-right">
-                                <a href="/admin/pesanan/1" class="text-amerta-pink hover:underline font-extrabold">Detail Pesanan →</a>
-                            </td>
-                        </tr>
+                    <tbody class="divide-y divide-amerta-border">
+                        @forelse ($orders as $order)
+                            <tr>
+                                <td class="px-5 py-4"><a href="{{ route('admin.pesanan.show', $order) }}" class="font-semibold text-amerta-primary hover:underline">{{ $order->kode_pesanan }}</a><p class="mt-1 text-xs text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->format('d M Y, H:i') }} · {{ $order->item_pesanan_count }} baris</p></td>
+                                <td class="px-5 py-4"><p class="font-medium text-amerta-navy">{{ $order->pengguna?->nama ?? 'Pengguna dihapus' }}</p><p class="text-xs text-amerta-muted">{{ $order->pengguna?->email }}</p></td>
+                                <td class="px-5 py-4 font-semibold text-amerta-navy">Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</td>
+                                <td class="px-5 py-4 text-amerta-secondary-text">{{ $order->pembayaran->first()?->status ?? 'Belum ada' }} @if ($order->status_refund)<p class="text-xs text-amerta-primary">Pengembalian · {{ $order->status_refund }}</p>@endif</td>
+                                <td class="px-5 py-4"><span class="inline-flex rounded-full bg-amerta-surface px-2.5 py-1 text-xs font-semibold text-amerta-navy">{{ $order->status }}</span></td>
+                                <td class="px-5 py-4 text-right"><a href="{{ route('admin.pesanan.show', $order) }}" class="font-semibold text-amerta-primary hover:underline">Lihat detail</a></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="px-5 py-12 text-center text-amerta-muted">Belum ada pesanan yang cocok dengan filter.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
-        </div>
+            @if ($orders->hasPages())<div class="border-t border-amerta-border px-5 py-3">{{ $orders->links() }}</div>@endif
+        </section>
     </div>
 </x-admin-layout>

@@ -16,7 +16,18 @@ class Pesanan extends Model
         'total_pembayaran',
         'status',
         'id_pengguna',
+        'batas_pembayaran',
+        'tujuan_pembayaran',
+        'lokasi_ambil', 'mulai_ambil', 'akhir_ambil', 'kontak_ambil', 'alasan_batal',
+        'status_refund', 'nominal_refund', 'referensi_refund', 'refund_dicatat_pada', 'refund_dicatat_oleh',
     ];
+
+    protected $casts = ['batas_pembayaran' => 'datetime', 'tujuan_pembayaran' => 'array',
+        'mulai_ambil' => 'datetime', 'akhir_ambil' => 'datetime', 'refund_dicatat_pada' => 'datetime'];
+
+    public const WAITING = 'MENUNGGU PEMBAYARAN';
+    public const EXPIRED = 'KEDALUWARSA';
+    public const RELEASED = ['PEMBAYARAN DITOLAK', 'DIBATALKAN', self::EXPIRED];
 
     public function pengguna()
     {

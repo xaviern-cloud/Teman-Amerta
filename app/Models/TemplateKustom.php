@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use app\Models\KolomKustom;
+use Illuminate\Support\Facades\Storage;
 
 class TemplateKustom extends Model
 {
@@ -24,6 +24,13 @@ class TemplateKustom extends Model
     public function produk()
     {
         return $this->belongsTo(Produk::class, 'id_produk');
+    }
+
+    public function hasGuidebookFile(): bool
+    {
+        return is_string($this->guidebook)
+            && preg_match('~\Aguidebooks/[^/\\\\]+\.pdf\z~i', $this->guidebook)
+            && Storage::disk('public')->exists($this->guidebook);
     }
 
     public function kolomKustom()
