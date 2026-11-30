@@ -84,7 +84,7 @@ class ProductController extends Controller
 
     public function photo(Produk $produk): StreamedResponse
     {
-        abort_unless($produk->status === 'AKTIF' || strtoupper(auth()->user()?->peran ?? '') === 'ADMIN', 404);
+        abort_unless($produk->status === 'AKTIF' || auth()->user()?->isAdmin(), 404);
         $disk = Storage::disk('public');
         abort_unless($produk->gambar && $disk->exists($produk->gambar), 404);
 
