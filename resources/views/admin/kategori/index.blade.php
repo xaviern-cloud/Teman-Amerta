@@ -33,9 +33,40 @@
         </section>
 
         <section class="overflow-hidden rounded-xl border border-amerta-border bg-white shadow-neo-sm">
-            <div class="border-b border-amerta-border px-5 py-4">
-                <h2 class="font-display text-lg font-bold text-amerta-navy">Daftar kategori</h2>
-                <p class="mt-1 text-sm text-amerta-muted">{{ $kategori->count() }} kategori terdaftar</p>
+            <div class="flex flex-col gap-4 border-b border-amerta-border px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h2 class="font-display text-lg font-bold text-amerta-navy">Daftar kategori</h2>
+                    <p class="mt-1 text-sm text-amerta-muted">
+                        @if ($search !== '')
+                            {{ $kategori->total() }} kategori ditemukan untuk "{{ $search }}"
+                        @else
+                            {{ $kategori->total() }} kategori terdaftar
+                        @endif
+                        @if ($kategori->hasPages())
+                            · Halaman {{ $kategori->currentPage() }} dari {{ $kategori->lastPage() }}
+                        @endif
+                    </p>
+                </div>
+
+                <form method="GET" action="{{ route('admin.kategori.index') }}" class="flex flex-wrap items-center gap-2">
+                    <label for="kategori-search" class="sr-only">Cari nama kategori</label>
+                    <input
+                        id="kategori-search"
+                        type="search"
+                        name="q"
+                        value="{{ $search }}"
+                        placeholder="Cari nama kategori..."
+                        class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10 sm:w-56"
+                    >
+                    <button type="submit" class="rounded-lg border border-amerta-border bg-white px-3.5 py-2 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">
+                        Cari
+                    </button>
+                    @if ($search !== '')
+                        <a href="{{ route('admin.kategori.index') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-amerta-muted transition hover:bg-amerta-surface hover:text-amerta-navy">
+                            Hapus filter
+                        </a>
+                    @endif
+                </form>
             </div>
             <div class="divide-y divide-amerta-border">
                 @forelse ($kategori as $item)
@@ -66,9 +97,24 @@
                         </div>
                     </article>
                 @empty
-                    <p class="p-8 text-center text-sm text-amerta-muted">Belum ada kategori.</p>
+                    <div class="p-8 text-center">
+                        @if ($search !== '')
+                            <p class="text-sm font-medium text-amerta-navy">Tidak ada kategori yang cocok dengan "{{ $search }}".</p>
+                            <p class="mt-1 text-xs text-amerta-muted">Coba kata kunci lain atau hapus filter untuk melihat semua kategori.</p>
+                            <a href="{{ route('admin.kategori.index') }}" class="mt-4 inline-flex rounded-lg border border-amerta-border px-3.5 py-2 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">
+                                Tampilkan semua kategori
+                            </a>
+                        @else
+                            <p class="text-sm text-amerta-muted">Belum ada kategori.</p>
+                        @endif
+                    </div>
                 @endforelse
             </div>
+            @if ($kategori->hasPages())
+                <div class="border-t border-amerta-border px-5 py-4">
+                    {{ $kategori->links() }}
+                </div>
+            @endif
         </section>
     </div>
 </x-admin-layout>

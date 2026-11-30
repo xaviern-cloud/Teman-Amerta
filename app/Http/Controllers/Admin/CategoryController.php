@@ -9,13 +9,24 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     /**
-     * Tampilkan daftar seluruh kategori beserta jumlah produknya.
+     * Tampilkan daftar kategori dengan pencarian nama, urutan stabil, pagination, dan jumlah produk.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $kategori = Kategori::withCount('produk')->get();
+        $search = trim((string) $request->query('q', ''));
 
-        return view('admin.kategori.index', compact('kategori'));
+        $kategori = Kategori::query()
+            ->withCount('produk')
+            ->when($search !== '', function ($query) use ($search) {
+                $literal = strtr(mb_strtolower($search), ['!' => '!!', '%' => '!%', '_' => '!_']);
+                $query->whereRaw("lower(nama) like ? escape '!'", ['%' . $literal . '%']);
+            })
+            ->orderBy('nama')
+            ->orderBy('id_kategori')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.kategori.index', compact('kategori', 'search'));
     }
 
     /**
