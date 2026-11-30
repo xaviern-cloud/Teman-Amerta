@@ -11,7 +11,10 @@
                 <h1 class="font-display text-2xl font-bold text-amerta-navy">Semua pesanan</h1>
                 <p class="mt-1 text-sm text-amerta-muted">Cari pesanan, tinjau status, dan lanjutkan pemenuhan.</p>
             </div>
-            <a href="{{ route('admin.pesanan.export', request()->query()) }}" class="rounded-lg border border-amerta-border bg-white px-4 py-2.5 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Unduh CSV</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.pesanan.rekap') }}" class="rounded-lg border border-amerta-border bg-white px-4 py-2.5 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Rekap per batch</a>
+                <a href="{{ route('admin.pesanan.export', request()->query()) }}" class="rounded-lg border border-amerta-border bg-white px-4 py-2.5 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Unduh CSV</a>
+            </div>
         </div>
 
         <form method="GET" action="{{ route('admin.pesanan.index') }}" class="grid gap-3 rounded-xl border border-amerta-border bg-white p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">

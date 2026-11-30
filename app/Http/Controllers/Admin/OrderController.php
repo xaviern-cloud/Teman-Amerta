@@ -53,6 +53,40 @@ class OrderController extends Controller
         return view('admin.pesanan.index', compact('orders', 'status', 'search', 'statusOptions'));
     }
 
+    /** Tampilkan rekap unit dan omzet pesanan berbayar aktif per batch menggunakan Query Builder. */
+    public function recap(): View
+    {
+        $includedStatuses = ['DIPROSES', 'SIAP DIAMBIL', 'SELESAI'];
+
+        $batchRecap = DB::table('item_pesanan')
+            ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.id_pesanan')
+            ->join('batch_produk', 'batch_produk.id_batch_produk', '=', 'item_pesanan.id_batch_produk')
+            ->join('batch', 'batch.id_batch', '=', 'batch_produk.id_batch')
+            ->whereIn('pesanan.status', $includedStatuses)
+            ->groupBy('batch.id_batch', 'batch.nama', 'batch.status', 'batch.tanggal_mulai', 'batch.tanggal_selesai')
+            ->orderByDesc('batch.tanggal_mulai')
+            ->orderByDesc('batch.id_batch')
+            ->select([
+                'batch.id_batch',
+                'batch.nama',
+                'batch.status',
+                'batch.tanggal_mulai',
+                'batch.tanggal_selesai',
+            ])
+            ->selectRaw('coalesce(sum(item_pesanan.jumlah), 0) as total_unit')
+            ->selectRaw('coalesce(sum(item_pesanan.subtotal), 0) as total_subtotal')
+            ->selectRaw('count(distinct pesanan.id_pesanan) as total_pesanan')
+            ->get();
+
+        $summary = [
+            'total_batch' => $batchRecap->count(),
+            'total_unit' => (int) $batchRecap->sum('total_unit'),
+            'total_subtotal' => (float) $batchRecap->sum('total_subtotal'),
+        ];
+
+        return view('admin.pesanan.rekap', compact('batchRecap', 'summary', 'includedStatuses'));
+    }
+
     /** Tampilkan rincian, pembayaran, dan data kustom pesanan. */
     public function show(Pesanan $pesanan): View
     {

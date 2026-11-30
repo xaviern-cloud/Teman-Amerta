@@ -127,6 +127,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/template-kustom/{templateKustom}', [CustomFieldController::class, 'destroy'])->name('template-kustom.destroy');
 
     Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/rekap', [AdminOrderController::class, 'recap'])->name('pesanan.rekap');
     Route::get('/pesanan/export', [AdminOrderController::class, 'export'])->name('pesanan.export');
     Route::get('/pesanan/{pesanan}', [AdminOrderController::class, 'show'])->name('pesanan.show');
     Route::patch('/pesanan/{pesanan}/refund', [AdminOrderController::class, 'recordRefund'])->name('pesanan.refund');
