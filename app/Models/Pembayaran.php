@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Pembayaran extends Model
 {
     protected $table = 'pembayaran';
+
     protected $primaryKey = 'id_pembayaran';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -19,10 +21,27 @@ class Pembayaran extends Model
         'jenis_pembayaran',
         'nominal_pembayaran',
         'id_pesanan',
+        // B05 – pencatatan aktor pemeriksa (FK nullable → pengguna)
+        'diverifikasi_oleh',
     ];
 
+    protected $casts = [
+        'diunggah_pada' => 'datetime',
+        'diverifikasi_pada' => 'datetime',
+    ];
+
+    /** Pesanan yang terkait dengan pembayaran ini. */
     public function pesanan()
     {
         return $this->belongsTo(Pesanan::class, 'id_pesanan');
+    }
+
+    /**
+     * Admin yang menyetujui atau menolak pembayaran ini (pemeriksa).
+     * Null jika keputusan dibuat sebelum fitur B05 diaktifkan.
+     */
+    public function pemeriksa()
+    {
+        return $this->belongsTo(Pengguna::class, 'diverifikasi_oleh', 'id_pengguna');
     }
 }
