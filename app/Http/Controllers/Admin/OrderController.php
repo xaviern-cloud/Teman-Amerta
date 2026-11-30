@@ -60,7 +60,7 @@ class OrderController extends Controller
             'pengguna',
             'petugasSerahTerima',
             'petugasPembatalan',
-            'pembayaran' => fn ($query) => $query->with('pemeriksa')->orderByDesc('id_pembayaran'),
+            'pembayaran' => fn ($query) => $query->with(['pengunggah', 'pemeriksa'])->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
             'itemPesanan.nilaiKustomPesanan',
         ]);

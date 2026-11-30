@@ -56,7 +56,7 @@
                     @forelse ($pesanan->pembayaran as $payment)
                         <article class="space-y-3 rounded-lg border border-amerta-border p-4">
                             <div class="flex flex-wrap items-start justify-between gap-3">
-                                <div><p class="font-semibold text-amerta-navy">{{ $payment->status }} · {{ $payment->jenis_pembayaran }}</p><p class="mt-1 text-xs text-amerta-muted">{{ $payment->diunggah_pada ? \Illuminate\Support\Carbon::parse($payment->diunggah_pada)->format('d M Y, H:i') : 'Tanggal unggah tidak tersedia' }} · Rp {{ number_format((float) $payment->nominal_pembayaran, 0, ',', '.') }}</p></div>
+                                <div><p class="font-semibold text-amerta-navy">{{ $payment->status }} · {{ $payment->jenis_pembayaran }}</p><p class="mt-1 text-xs text-amerta-muted">{{ $payment->diunggah_pada ? \Illuminate\Support\Carbon::parse($payment->diunggah_pada)->format('d M Y, H:i') : 'Tanggal unggah tidak tersedia' }} · Rp {{ number_format((float) $payment->nominal_pembayaran, 0, ',', '.') }} · Diunggah oleh {{ $payment->pengunggah?->nama ?? '—' }}</p></div>
                                 <a href="{{ route('admin.pembayaran.bukti', $payment) }}" class="text-sm font-semibold text-amerta-primary hover:underline">Unduh bukti</a>
                             </div>
                             {{-- B06: Ringkasan keputusan pemeriksa --}}
