@@ -2,59 +2,66 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use App\Models\Pengguna;
+use App\Models\Produk;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
-class AuthController extends Controller {
-    public function register(RegisterRequest $request)
+class AuthController extends Controller
+{
+    public function form(Request $request): View
+    {
+        if ($productId = $request->integer('produk')) {
+            $product = Produk::where('status', 'AKTIF')->findOrFail($productId);
+            $request->session()->put('url.intended', route('pages.catalog.show', ['produk' => $product] + \App\Support\CatalogNavigation::detailParams($request)) . '#pesan');
+        }
+
+        return view($request->routeIs('register') ? 'auth.register' : 'auth.login');
+    }
+
+    public function register(RegisterRequest $request): RedirectResponse
     {
         $user = Pengguna::create([
-            'nama'       => $request->nama,
-            'email'      => $request->email,
-            'no_hp'      => $request->no_hp,
-            'peran'      => 'customer', // Diambil dari pilihan form
+            'nama' => $request->nama,
+            'email' => $request->email,
+            'no_hp' => $request->no_hp,
+            'peran' => 'CUSTOMER',
             'password' => Hash::make($request->password),
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Registrasi berhasil! Selamat datang.');
+        return redirect()->intended(route('pages.catalog.index'));
     }
 
-
-    public function login(LoginRequest $request)
-{
-    $credentials = $request->validated();
-
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-        $user = Auth::user();
-
-        // Menggunakan strtoupper agar cocok dengan nilai 'ADMIN' di Seeder/Database
-        if (strtoupper($user->peran) === 'ADMIN') {
-            return redirect('/admin/dashboard');
+    public function login(LoginRequest $request): RedirectResponse
+    {
+        if (!Auth::attempt($request->validated(), $request->boolean('remember'))) {
+            return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
         }
 
-        return redirect('/');
+        $request->session()->regenerate();
+        if (strtoupper($request->user()->peran) === 'ADMIN') {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->intended(route('pages.catalog.index'));
     }
 
-    return back()->withErrors([
-        'email' => 'Email atau Password anda Salah',
-    ])->onlyInput('email');
-}
-    public function logout (Request $request) {
+    public function logout(Request $request): RedirectResponse
+    {
         Auth::logout();
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('home');
     }
-
-
 }
-

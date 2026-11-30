@@ -1,31 +1,33 @@
-<x-layouts.app title="Panduan Fakultas — TemanAmerta">
-    <section class="space-y-8">
-        <header class="max-w-3xl space-y-3">
-            <x-badge variant="yellow">Pusat panduan</x-badge>
-            <h1 class="font-display text-3xl font-bold text-brand-navy-dark sm:text-4xl">Panduan kebutuhan fakultas</h1>
-            <p class="font-medium leading-relaxed text-slate-600">Konten berikut masih berupa state frontend dan dapat diganti ketika guidebook resmi tersedia.</p>
+<x-layouts.app title="Panduan fakultas · TemanAmerta">
+    <div class="mx-auto max-w-5xl space-y-8">
+        <header class="space-y-2">
+            <h1 class="font-display text-3xl font-bold text-amerta-navy sm:text-4xl">Panduan fakultas</h1>
+            @if ($groups->isNotEmpty())
+                <p class="text-amerta-secondary-text">Buka panduan panitia sesuai fakultas dan tahun kegiatanmu.</p>
+            @endif
         </header>
 
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            @foreach ([
-                ['title' => 'Fakultas Sains dan Teknologi', 'code' => 'FST', 'status' => 'Menunggu guidebook'],
-                ['title' => 'Fakultas Ekonomi dan Bisnis', 'code' => 'FEB', 'status' => 'Menunggu guidebook'],
-                ['title' => 'Fakultas Vokasi', 'code' => 'VOKASI', 'status' => 'Menunggu guidebook'],
-            ] as $faculty)
-                <article class="space-y-5 rounded-2xl border-brutal-thick bg-white p-5 shadow-brutal-md">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-brand-navy bg-brand-yellow font-display font-bold shadow-neo-sm">
-                            {{ $faculty['code'] }}
-                        </div>
-                        <x-badge variant="primary">Segera hadir</x-badge>
-                    </div>
-                    <div class="space-y-1">
-                        <h2 class="font-display text-lg font-bold text-brand-navy-dark">{{ $faculty['title'] }}</h2>
-                        <p class="text-sm font-medium text-slate-500">{{ $faculty['status'] }}</p>
-                    </div>
-                    <x-button type="button" variant="outline" size="sm" disabled>Lihat Panduan</x-button>
-                </article>
-            @endforeach
-        </div>
-    </section>
+        @forelse ($groups as $faculty => $guides)
+            <section class="space-y-3">
+                <h2 class="break-words font-display text-xl font-bold">{{ $faculty }}</h2>
+                <ul class="divide-y divide-amerta-border rounded-xl border border-amerta-border bg-amerta-surface">
+                    @foreach ($guides as $guide)
+                        <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                            <div class="min-w-0 space-y-1">
+                                <h3 class="break-words font-semibold">{{ $guide->nama_template }}</h3>
+                                <p class="text-sm text-amerta-secondary-text">{{ $guide->tahun }} · <a class="underline underline-offset-2" href="{{ route('pages.catalog.show', $guide->produk) }}">{{ $guide->produk->nama }}</a></p>
+                            </div>
+                            <x-button href="{{ route('guidebooks.show', $guide) }}" class="shrink-0" aria-label="Buka PDF {{ $guide->nama_template }}">Buka PDF</x-button>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @empty
+            <section class="space-y-3 rounded-xl border border-amerta-border bg-amerta-surface p-6 sm:p-8">
+                <h2 class="font-display text-xl font-bold">Panduan belum tersedia</h2>
+                <p class="text-sm text-amerta-secondary-text">Dokumen akan muncul di sini setelah diterbitkan oleh panitia.</p>
+                <x-button href="{{ route('pages.catalog.index') }}" variant="secondary">Lihat katalog</x-button>
+            </section>
+        @endforelse
+    </div>
 </x-layouts.app>

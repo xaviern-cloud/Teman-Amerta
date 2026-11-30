@@ -1,121 +1,174 @@
+@php
+    $formVariants = old('variants', $variants->map(fn ($variant) => [
+        'id_varian' => $variant->id_varian,
+        'nama' => $variant->nama,
+        'harga' => $variant->harga,
+        'ketersediaan' => $variant->ketersediaan,
+    ])->all());
+
+    if (!$formVariants) {
+        $formVariants = [['nama' => '', 'harga' => '', 'ketersediaan' => 0]];
+    }
+@endphp
+
 <x-admin-layout>
-    <x-slot name="title">Tambah Produk Baru - Admin TemanAmerta</x-slot>
-    <x-slot name="header">✨ Form Tambah Produk & Varian Baru</x-slot>
+    <x-slot name="title">{{ $isEditing ? 'Edit Produk' : 'Tambah Produk' }} - TemanAmerta</x-slot>
+    <x-slot name="header">{{ $isEditing ? 'Edit Produk' : 'Tambah Produk' }}</x-slot>
 
-    <div class="max-w-4xl mx-auto">
-        <form action="/admin/produk" method="POST" enctype="multipart/form-data" class="space-y-6">
-            @csrf
+    <form action="{{ $formAction }}" method="POST" enctype="multipart/form-data" class="mx-auto max-w-4xl space-y-6">
+        @csrf
+        @if ($isEditing)
+            @method('PUT')
+        @endif
 
-            <!-- INFORMASI UTAMA PRODUK -->
-            <div class="bg-white border-3 border-amerta-navy rounded-xl p-6 shadow-neo space-y-4">
-                <h2 class="font-black text-base text-amerta-navy border-b-2 border-amerta-border pb-2 mb-4">
-                    1. Informasi Dasar Produk
-                </h2>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                            Nama Produk <span class="text-amerta-pink">*</span>
-                        </label>
-                        <input type="text" name="name" placeholder="Contoh: Topi Rimba Fakultas" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                            Kategori Produk <span class="text-amerta-pink">*</span>
-                        </label>
-                        <select name="category_id" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                            <option value="">-- Pilih Kategori --</option>
-                            <option value="1">Atribut Resmi PKKMB</option>
-                            <option value="2">Merchandise Fakultas</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                        Deskripsi Lengkap Produk <span class="text-amerta-pink">*</span>
-                    </label>
-                    <textarea name="description" rows="4" placeholder="Jelaskan spesifikasi bahan, ukuran dasar, dan detail produk..." class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required></textarea>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                            Harga Base / Minimum (Rp) <span class="text-amerta-pink">*</span>
-                        </label>
-                        <input type="number" name="base_price" placeholder="50000" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                            Unggah Foto Produk Utama <span class="text-amerta-pink">*</span>
-                        </label>
-                        <input type="file" name="image" class="w-full text-xs text-amerta-navy font-bold bg-amerta-surface p-2 rounded-lg border-2 border-amerta-navy shadow-neo-sm cursor-pointer file:mr-2 file:py-1 file:px-2 file:rounded file:border-1 file:border-amerta-navy file:bg-amerta-primary file:text-white file:font-bold" required>
-                    </div>
-                </div>
+        <section class="space-y-5 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
+            <div>
+                <h1 class="font-display text-xl font-bold text-amerta-navy">Informasi produk</h1>
+                <p class="mt-1 text-sm text-amerta-muted">Lengkapi detail yang akan terlihat di katalog.</p>
             </div>
 
-            <!-- TEMPLATE KUSTOMISASI ATTACHMENT -->
-            <div class="bg-amerta-surface border-3 border-amerta-navy rounded-xl p-6 shadow-neo space-y-3">
-                <h2 class="font-black text-base text-amerta-navy border-b-2 border-amerta-navy pb-2">
-                    2. Pengaturan Form Kustomisasi Data
-                </h2>
-                <p class="text-xs text-amerta-muted font-medium">Apakah produk ini membutuhkan Customer mengunggah/mengisi data personalisasi (misal: Nama, NIM, Foto, Sertifikat)?</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Nama produk <span class="text-red-600">*</span></span>
+                    <input name="nama" value="{{ old('nama', $produk->nama) }}" required maxlength="150" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy placeholder:text-amerta-muted focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                    @error('nama')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
 
-                <div>
-                    <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                        Pilih Template Kustomisasi (Opsional)
-                    </label>
-                    <select name="custom_template_id" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm">
-                        <option value="">-- Tanpa Form Kustomisasi (Produk Standar) --</option>
-                        <option value="1">Template Standard ID Card AMERTA 2026</option>
-                        <option value="2">Template Sertifikat & Bio Fakultas Kedokteran</option>
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Kategori <span class="text-red-600">*</span></span>
+                    <select name="id_kategori" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                        <option value="">Pilih kategori</option>
+                        @foreach ($kategoriList as $category)
+                            <option value="{{ $category->id_kategori }}" @selected((string) old('id_kategori', $produk->id_kategori) === (string) $category->id_kategori)>{{ $category->nama }}</option>
+                        @endforeach
                     </select>
-                </div>
+                    @error('id_kategori')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
+
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Harga dasar (Rp) <span class="text-red-600">*</span></span>
+                    <input type="number" name="harga_dasar" value="{{ old('harga_dasar', $produk->harga_dasar) }}" min="0" step="1" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                    @error('harga_dasar')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
+
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Stok dasar</span>
+                    <input type="number" name="ketersediaan_dasar" value="{{ old('ketersediaan_dasar', $produk->ketersediaan_dasar ?? 0) }}" min="0" step="1" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                    @error('ketersediaan_dasar')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
             </div>
 
-            <!-- VARIAN PRODUK MANAGER -->
-            <div class="bg-white border-3 border-amerta-navy rounded-xl p-6 shadow-neo space-y-4">
-                <div class="flex items-center justify-between border-b-2 border-amerta-border pb-2">
-                    <h2 class="font-black text-base text-amerta-navy">
-                        3. Pengaturan Varian Produk (Ukuran/Warna/Opsi)
-                    </h2>
-                    <button type="button" class="text-xs font-black bg-amerta-surface border-2 border-amerta-navy px-3 py-1 rounded-lg hover:bg-amerta-navy hover:text-white transition-colors">
-                        + Tambah Baris Varian
-                    </button>
-                </div>
+            <label class="block space-y-1.5 text-sm font-medium text-amerta-navy">
+                <span>Deskripsi <span class="text-red-600">*</span></span>
+                <textarea name="deskripsi" rows="5" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
+                @error('deskripsi')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+            </label>
 
-                <div class="space-y-3">
-                    <div class="grid grid-cols-12 gap-2 items-center bg-amerta-surface p-3 border-2 border-amerta-navy rounded-lg text-xs">
-                        <div class="col-span-4">
-                            <label class="block text-[10px] font-black text-amerta-muted">Nama Varian</label>
-                            <input type="text" name="variants[0][name]" placeholder="Misal: Ukuran L - Warna Navy" class="w-full px-2 py-1.5 bg-white border border-amerta-navy rounded font-bold">
-                        </div>
-                        <div class="col-span-3">
-                            <label class="block text-[10px] font-black text-amerta-muted">Harga Tambahan (+Rp)</label>
-                            <input type="number" name="variants[0][additional_price]" value="0" class="w-full px-2 py-1.5 bg-white border border-amerta-navy rounded font-bold">
-                        </div>
-                        <div class="col-span-3">
-                            <label class="block text-[10px] font-black text-amerta-muted">Stok Batch</label>
-                            <input type="number" name="variants[0][stock]" value="100" class="w-full px-2 py-1.5 bg-white border border-amerta-navy rounded font-bold">
-                        </div>
-                        <div class="col-span-2 text-right pt-3">
-                            <button type="button" class="text-red-600 font-extrabold hover:underline">Hapus</button>
-                        </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Status produk</span>
+                    <select name="status" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                        <option value="AKTIF" @selected(old('status', $produk->status) === 'AKTIF')>Aktif</option>
+                        <option value="NONAKTIF" @selected(old('status', $produk->status) === 'NONAKTIF')>Nonaktif</option>
+                    </select>
+                    @error('status')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
+
+                <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Foto produk <span class="text-amerta-muted">(JPG, PNG, atau WebP, maks. 4 MB)</span></span>
+                    <span class="block aspect-[16/10] w-full max-w-48 overflow-hidden rounded-lg bg-gray-200">
+                        <img id="photo-preview" alt="Pratinjau foto produk" class="h-full w-full object-contain"
+                            @if ($produk->gambar) src="{{ route('pages.catalog.photo', $produk) }}" @else hidden @endif>
+                    </span>
+                    <input type="file" name="gambar" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2 text-sm text-amerta-navy file:mr-3 file:rounded-md file:border-0 file:bg-amerta-primary file:px-3 file:py-2 file:font-semibold file:text-white">
+                    @error('gambar')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                    @if ($isEditing && $produk->gambar)
+                        <span class="block text-xs text-amerta-muted">Foto saat ini tersimpan. Unggah file baru untuk menggantinya.</span>
+                    @endif
+                </label>
+            </div>
+        </section>
+
+        <section class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-amerta-navy">Varian produk</h2>
+                    <p class="mt-1 text-sm text-amerta-muted">Opsional. Isi nama, harga, dan stok untuk setiap varian.</p>
+                </div>
+                <button type="button" id="add-variant" class="rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Tambah varian</button>
+            </div>
+
+            @error('variants')<p class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ $message }}</p>@enderror
+            <div id="variant-list" class="space-y-3">
+                @foreach ($formVariants as $index => $variant)
+                    <div class="variant-row grid gap-3 rounded-lg border border-amerta-border bg-amerta-surface p-4 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-end">
+                        @if (!empty($variant['id_varian']))
+                            <input type="hidden" name="variants[{{ $index }}][id_varian]" value="{{ $variant['id_varian'] }}">
+                        @endif
+                        <label class="space-y-1 text-xs font-semibold text-amerta-muted">
+                            <span>Nama varian</span>
+                            <input name="variants[{{ $index }}][nama]" value="{{ $variant['nama'] ?? '' }}" maxlength="100" placeholder="Contoh: Ukuran M" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy">
+                            @error("variants.{$index}.nama")<span class="block text-red-600">{{ $message }}</span>@enderror
+                        </label>
+                        <label class="space-y-1 text-xs font-semibold text-amerta-muted">
+                            <span>Harga varian (Rp)</span>
+                            <input type="number" name="variants[{{ $index }}][harga]" value="{{ $variant['harga'] ?? '' }}" min="0" step="1" placeholder="Mengikuti harga dasar" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy">
+                            @error("variants.{$index}.harga")<span class="block text-red-600">{{ $message }}</span>@enderror
+                        </label>
+                        <label class="space-y-1 text-xs font-semibold text-amerta-muted">
+                            <span>Stok</span>
+                            <input type="number" name="variants[{{ $index }}][ketersediaan]" value="{{ $variant['ketersediaan'] ?? 0 }}" min="0" step="1" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy">
+                            @error("variants.{$index}.ketersediaan")<span class="block text-red-600">{{ $message }}</span>@enderror
+                        </label>
+                        <button type="button" class="remove-variant rounded-lg px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Hapus</button>
                     </div>
-                </div>
+                @endforeach
             </div>
+            <p class="text-xs text-amerta-muted">Varian yang sudah dipakai pada keranjang atau pesanan tidak dapat dihapus.</p>
+        </section>
 
-            <!-- ACTION BUTTON -->
-            <div class="flex justify-end gap-3 pt-2">
-                <x-button href="/admin/produk" variant="secondary" size="md">
-                    Batal
-                </x-button>
-                <x-button type="submit" variant="pink" size="md">
-                    Simpan Produk 💾
-                </x-button>
-            </div>
-        </form>
-    </div>
+        <div class="flex flex-wrap justify-end gap-3">
+            <x-button href="{{ route('admin.produk.index') }}" variant="secondary">Batal</x-button>
+            <x-button type="submit">{{ $isEditing ? 'Simpan perubahan' : 'Simpan produk' }}</x-button>
+        </div>
+    </form>
+<script>
+    (() => {
+        const photoInput = document.querySelector('input[name="gambar"]');
+        const preview = document.getElementById('photo-preview');
+        const savedPhoto = preview.getAttribute('src');
+        let previewUrl;
+        photoInput.addEventListener('change', () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            const file = photoInput.files[0];
+            previewUrl = file ? URL.createObjectURL(file) : null;
+            const source = previewUrl || savedPhoto;
+            preview.hidden = !source;
+            if (source) preview.src = source;
+            else preview.removeAttribute('src');
+        });
+
+        const list = document.getElementById('variant-list');
+        const addButton = document.getElementById('add-variant');
+        if (!list || !addButton) return;
+
+        let nextIndex = {{ count($formVariants) }};
+
+        addButton.addEventListener('click', () => {
+            const row = document.createElement('div');
+            row.className = 'variant-row grid gap-3 rounded-lg border border-amerta-border bg-amerta-surface p-4 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-end';
+            row.innerHTML = `
+                <label class="space-y-1 text-xs font-semibold text-amerta-muted"><span>Nama varian</span><input name="variants[${nextIndex}][nama]" maxlength="100" placeholder="Contoh: Ukuran M" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy"></label>
+                <label class="space-y-1 text-xs font-semibold text-amerta-muted"><span>Harga varian (Rp)</span><input type="number" name="variants[${nextIndex}][harga]" min="0" step="1" placeholder="Mengikuti harga dasar" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy"></label>
+                <label class="space-y-1 text-xs font-semibold text-amerta-muted"><span>Stok</span><input type="number" name="variants[${nextIndex}][ketersediaan]" value="0" min="0" step="1" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy"></label>
+                <button type="button" class="remove-variant rounded-lg px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Hapus</button>`;
+            list.appendChild(row);
+            nextIndex++;
+        });
+
+        list.addEventListener('click', (event) => {
+            if (event.target.closest('.remove-variant')) event.target.closest('.variant-row').remove();
+        });
+    })();
+</script>
 </x-admin-layout>

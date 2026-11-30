@@ -18,6 +18,10 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'support' => [
+        'whatsapp' => env('SUPPORT_WHATSAPP'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

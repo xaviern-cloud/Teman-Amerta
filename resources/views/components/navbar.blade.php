@@ -1,31 +1,56 @@
-<header class="w-full bg-[#FBF9F5] border-b-2 border-[#153373] sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        
-        {{-- Logo --}}
-        <a href="/" class="flex items-center gap-2">
-            <div class="w-10 h-10 bg-[#FFE259] border-2 border-[#153373] shadow-[2px_2px_0px_#153373] rounded-xl flex items-center justify-center font-extrabold text-[#153373] text-xl">
-                TA
-            </div>
-            <span class="font-bold text-xl text-[#153373] tracking-tight">
-                Teman<span class="text-[#A43369]">Amerta</span>
-            </span>
-        </a>
+@php
+    $product = request()->route('produk');
+    $authParams = $product ? ['produk' => $product] + \App\Support\CatalogNavigation::detailParams(request()) : [];
+    $searchTerm = request()->routeIs('pages.catalog.index') ? request()->query('q') : '';
+    $links = [
+        ['Beranda', '', 'home', ['home']],
+        ['Katalog', 'Produk', 'pages.catalog.index', ['pages.catalog.*']],
+        ['Lacak', 'Pesanan', 'orders.track.form', ['orders.track*', 'home.pesanan']],
+        ['Panduan Buku', 'Fakultas', 'panduan_buku_fakultas', ['panduan_buku_fakultas', 'guidebooks.show']],
+    ];
+@endphp
+<header class="shop-header">
+    <div class="shop-header-inner">
+        <a href="{{ route('home') }}" class="shop-wordmark" aria-label="Beranda TemanAmerta">TemanAmerta</a>
 
-        {{-- Nav Links (Desktop) --}}
-        <nav class="hidden md:flex items-center gap-8 font-bold text-sm text-[#153373]">
-            <a href="/" class="hover:text-[#A43369] transition-colors">Katalog OSPEK</a>
-            <a href="#lacak" class="hover:text-[#A43369] transition-colors">Lacak Pesanan</a>
-            <a href="#faq" class="hover:text-[#A43369] transition-colors">FAQ</a>
-            <a href="#kontak" class="hover:text-[#A43369] transition-colors">Bantuan Admin</a>
+        <nav class="shop-header-nav" aria-label="Navigasi utama">
+            @foreach ($links as [$label, $secondLine, $route, $patterns])
+                <a class="shop-header-tab" href="{{ route($route) }}" @if(request()->routeIs(...$patterns)) aria-current="page" @endif>
+                    <span>{{ $label }}@if ($secondLine) <span class="block">{{ $secondLine }}</span>@endif</span>
+                </a>
+            @endforeach
         </nav>
 
-        {{-- Right CTA --}}
-        <div class="flex items-center gap-3">
-            <x-button href="#lacak" variant="yellow" class="!px-4 !py-2 !text-xs sm:!text-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                <span>Cek Pesanan</span>
-            </x-button>
-        </div>
+        <form id="catalog-search" class="shop-header-search" method="GET" action="{{ route('pages.catalog.index') }}" role="search" aria-label="Cari produk di katalog">
+            <input type="search" name="q" maxlength="100" aria-label="Cari atribut ospek" placeholder="Cari atribut ospek..." value="{{ is_string($searchTerm) ? mb_substr($searchTerm, 0, 100) : '' }}">
+            <button type="submit" aria-label="Cari produk">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5" stroke-linecap="round"/></svg>
+            </button>
+        </form>
 
+        <div class="shop-header-actions">
+            <a href="{{ route('cart.index') }}" class="shop-header-icon" aria-label="Keranjang belanja" title="Keranjang belanja" @if(request()->routeIs('cart.index')) aria-current="page" @endif>
+                <span class="shop-cart-symbol">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l2.2 11h10.9l2.5-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
+                </span>
+            </a>
+            <details class="shop-header-account" x-on:click.outside="$el.open = false" x-on:keydown.escape="if ($el.open) { $el.open = false; $refs.accountButton.focus() }" x-data>
+                <summary class="shop-header-icon" aria-label="Menu akun" title="Menu akun" x-ref="accountButton">
+                    <span class="shop-account-symbol">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg>
+                    </span>
+                </summary>
+                <div class="shop-account-links">
+                    @auth
+                        <a href="{{ route('orders.mine') }}">Pesanan saya</a>
+                        <a href="{{ route('profile.edit') }}">Profil saya</a>
+                        <form action="{{ route('logout') }}" method="POST">@csrf<button type="submit">Keluar</button></form>
+                    @else
+                        <a href="{{ route('login', $authParams) }}">Masuk</a>
+                        <a href="{{ route('register', $authParams) }}">Daftar</a>
+                    @endauth
+                </div>
+            </details>
+        </div>
     </div>
 </header>

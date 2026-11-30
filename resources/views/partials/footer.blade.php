@@ -1,46 +1,40 @@
-<footer class="bg-amerta-navy text-white border-t-4 border-amerta-navy mt-16 py-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-
-            <!-- Brand & Info -->
-            <div class="space-y-4">
-                <div class="flex items-center space-x-2">
-                    <span class="bg-amerta-pink text-white font-black text-xl px-3 py-1 rounded border-2 border-white shadow-neo-sm">
-                        Amerta
-                    </span>
-                    <span class="text-2xl font-black tracking-tight text-white">TemanAmerta</span>
-                </div>
-                <p class="text-gray-200 text-sm leading-relaxed max-w-sm">
-                    Platform Pre-Order resmi perlengkapan & merchandise event Universitas Airlangga. Praktis, terstruktur, dan terpercaya.
-                </p>
-            </div>
-
-            <!-- Quick Links -->
-            <div>
-                <h4 class="text-lg font-extrabold text-amerta-pink uppercase tracking-wider mb-4">Navigasi Cepat</h4>
-                <ul class="space-y-2 text-sm font-medium">
-                    <li><a href="/" class="text-gray-200 hover:text-amerta-pink transition-colors">Beranda / Katalog</a></li>
-                    <li><a href="/cart" class="text-gray-200 hover:text-amerta-pink transition-colors">Keranjang Pemesanan</a></li>
-                    <li><a href="/pesanan" class="text-gray-200 hover:text-amerta-pink transition-colors">Lacak Pesanan</a></li>
-                </ul>
-            </div>
-
-            <!-- Help / Info Batch -->
-            <div>
-                <h4 class="text-lg font-extrabold text-amerta-pink uppercase tracking-wider mb-4">Informasi Pre-Order</h4>
-                <div class="bg-[#1D3E83] p-4 rounded-lg border-2 border-white shadow-neo-sm">
-                    <p class="text-xs text-gray-200 mb-1">Batch Aktif Saat Ini:</p>
-                    <p class="text-sm font-bold text-white">Gelombang 1 - AMERTA 2026</p>
-                    <span class="inline-block mt-2 text-xs font-semibold bg-amerta-pink text-white px-2 py-0.5 rounded">
-                        Kuota Terbatas
-                    </span>
-                </div>
-            </div>
-
+@php($whatsapp = preg_replace('/\D/', '', (string) config('services.support.whatsapp')))
+<footer class="amerta-footer">
+    <div class="footer-strip"><div class="footer-wrap"><span aria-hidden="true">★</span> Panduan perlengkapan AMERTA &amp; Ormawa Fakultas UNAIR</div></div>
+    <div class="footer-wrap footer-columns">
+        <div>
+            <a href="{{ route('home') }}" class="footer-brand">TemanAmerta</a>
+            <p class="footer-label">Jasa Cetak ID Card &amp; Ospek Kit</p>
+            <p class="footer-description">Wadah belanja kebutuhan maba Universitas Airlangga. Bebas cemas dan anti-ribet.</p>
         </div>
-
-        <div class="border-t border-gray-600 pt-6 text-center text-xs text-gray-300">
-            <p>&copy; {{ date('Y') }} TemanAmerta. All rights reserved. Designed with Neobrutalism style.</p>
+        <nav aria-label="Katalog di footer">
+            <h2>Katalog</h2>
+            <a href="{{ route('pages.catalog.index') }}">Semua perlengkapan AMERTA</a>
+            <a href="{{ route('pages.catalog.index', ['q' => 'Kemeja']) }}">Kemeja ospek</a>
+            <a href="{{ route('pages.catalog.index', ['q' => 'ID Card']) }}">ID Card AMERTA &amp; fakultas</a>
+        </nav>
+        <nav aria-label="Panduan di footer">
+            <h2>Panduan</h2>
+            <a href="{{ route('panduan_buku_fakultas') }}">Buku panduan fakultas</a>
+            <a href="{{ route('orders.track.form') }}">Lacak status pesanan</a>
+            <a href="{{ route('orders.mine') }}">Riwayat pesanan</a>
+        </nav>
+        <div>
+            <h2>Bantuan Cepat</h2>
+            <div class="footer-help">
+                <strong>WhatsApp Care AMERTA</strong>
+                <p>Senin – Minggu<br>08.00 – 22.00 WIB</p>
+                @if ($whatsapp)
+                    <a href="https://wa.me/{{ $whatsapp }}">Hubungi Admin</a>
+                @else
+                    <details>
+                        <summary>Hubungi Admin</summary>
+                        <p>Kontak demo: +62 8xx xxxx xxxx</p>
+                        <a class="footer-tracking-link" href="{{ route('orders.track.form') }}">Lacak pesananmu &rarr;</a>
+                    </details>
+                @endif
+            </div>
         </div>
     </div>
+    <div class="footer-base"><div class="footer-wrap"><span>&copy; {{ date('Y') }} TemanAmerta</span><strong>Universitas Airlangga, Surabaya</strong></div></div>
 </footer>

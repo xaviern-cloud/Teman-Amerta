@@ -31,8 +31,15 @@ Lanjutkan:
 ```bash
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
+php artisan storage:link
 npm run dev
 php artisan serve
+```
+
+Untuk membuat akun pelanggan demo dan membuka batch uji beli aktif tanpa menjalankan ulang seluruh seeder:
+```bash
+php artisan db:seed --class=Sprint6CustomerSeeder
 ```
 
 ## Catatan penting
@@ -40,3 +47,11 @@ php artisan serve
 - `composer.lock` harus di-commit.
 - `package-lock.json` harus di-commit setelah `npm install` berhasil dijalankan pada project.
 - `vendor/` dan `node_modules/` jangan di-commit.
+
+## Checkout dan simulasi pembayaran
+
+Jalankan `php artisan migrate` untuk menambah batas pembayaran dan tujuan transfer pada pesanan. Pada lingkungan lokal, checkout memakai Bank Simulasi Amerta jika rekening resmi belum diisi. Gunakan gambar contoh saat mengunggah bukti simulasi.
+
+Durasi reservasi mengikuti `PAYMENT_RESERVATION_MINUTES` (default 30). Untuk pembayaran resmi, isi `PAYMENT_BANK`, `PAYMENT_ACCOUNT`, dan `PAYMENT_RECIPIENT` di konfigurasi lingkungan. Pesanan menyimpan tujuan pembayaran dan batas waktunya saat dibuat.
+
+Laravel menjadwalkan `pesanan:expire` setiap menit. Di server, aktifkan Laravel Scheduler (`php artisan schedule:run` setiap menit). Di Laragon, akses katalog atau pesanan juga memproses reservasi yang sudah lewat waktu.

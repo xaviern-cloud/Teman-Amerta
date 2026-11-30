@@ -1,108 +1,94 @@
 <x-admin-layout>
-    <x-slot name="title">Gelombang Pre-Order - Admin TemanAmerta</x-slot>
-    <x-slot name="header">🗓️ Pengaturan Batch / Gelombang Pre-Order</x-slot>
+    <x-slot name="title">Batch Pre-order - TemanAmerta</x-slot>
+    <x-slot name="header">Batch pre-order</x-slot>
 
-    <div class="space-y-6">
-        <!-- Header & Action -->
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white border-3 border-amerta-navy rounded-xl p-4 shadow-neo">
+    <div class="space-y-5">
+        @if (session('success'))
+            <div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{{ session('error') }}</div>
+        @endif
+
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 class="font-black text-sm text-amerta-navy">Daftar Gelombang PO</h2>
-                <p class="text-xs text-amerta-muted font-medium">Kelola periode aktif, batas tanggal, dan batas kuota pemesanan atribut.</p>
+                <h1 class="font-display text-2xl font-bold text-amerta-navy">Kelola periode pre-order</h1>
+                <p class="mt-1 text-sm text-amerta-muted">Atur jadwal, daftar produk, kuota, dan ketersediaan tiap batch.</p>
             </div>
-            <x-button href="/admin/batch/create" variant="primary" size="sm">
-                + Buat Batch / Gelombang Baru
-            </x-button>
+            <x-button href="{{ route('admin.batch.create') }}">Buat batch</x-button>
         </div>
 
-        <!-- Batch Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-            <!-- BATCH CARD 1 (Active) -->
-            <div class="bg-white border-3 border-amerta-navy rounded-xl p-5 shadow-neo space-y-4">
-                <div class="flex justify-between items-start border-b-2 border-amerta-border pb-3">
-                    <div>
-                        <span class="bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded border border-amerta-navy uppercase tracking-wider">
-                            ● SEDANG BERJALAN
-                        </span>
-                        <h3 class="font-black text-lg text-amerta-navy mt-1">Gelombang 1 AMERTA 2026</h3>
+        <div class="grid gap-4 lg:grid-cols-2">
+            @forelse ($batchList as $batch)
+                @php
+                    $used = $batch->batchProduk->sum(fn ($item) => $item->itemPesanan->sum('jumlah'));
+                    $capacity = $batch->batchProduk->sum('kuota');
+                    $progress = $capacity > 0 ? min(100, (int) round(($used / $capacity) * 100)) : 0;
+                @endphp
+                <article class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-amerta-border pb-4">
+                        <div>
+                            <span @class([
+                                'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold',
+                                'bg-emerald-50 text-emerald-700' => $batch->status === 'ACTIVE',
+                                'bg-amerta-surface text-amerta-muted' => $batch->status !== 'ACTIVE',
+                            ])>{{ match ($batch->status) { 'ACTIVE' => 'Aktif', 'UPCOMING' => 'Akan datang', 'CLOSED' => 'Ditutup', default => $batch->status } }}</span>
+                            <h2 class="mt-2 font-display text-lg font-bold text-amerta-navy">{{ $batch->nama }}</h2>
+                        </div>
+                        <span class="text-xs font-medium text-amerta-muted">{{ $batch->batch_produk_count }} produk</span>
                     </div>
-                    <span class="bg-amerta-surface border border-amerta-navy text-xs font-mono font-black px-2 py-1 rounded">
-                        #BATCH-01
-                    </span>
+
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="rounded-lg bg-amerta-surface p-3">
+                            <p class="text-xs text-amerta-muted">Mulai</p>
+                            <p class="mt-1 font-semibold text-amerta-navy">{{ \Illuminate\Support\Carbon::parse($batch->tanggal_mulai)->format('d M Y') }}</p>
+                        </div>
+                        <div class="rounded-lg bg-amerta-surface p-3">
+                            <p class="text-xs text-amerta-muted">Selesai</p>
+                            <p class="mt-1 font-semibold text-amerta-navy">{{ \Illuminate\Support\Carbon::parse($batch->tanggal_selesai)->format('d M Y') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-medium text-amerta-secondary-text">
+                            <span>Pesanan tercatat</span>
+                            <span>{{ $used }} dari {{ $capacity }} unit kuota</span>
+                        </div>
+                        <div class="h-2 overflow-hidden rounded-full bg-amerta-soft">
+                            <div class="h-full rounded-full bg-amerta-primary transition-all" style="width: {{ $progress }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 border-t border-amerta-border pt-3">
+                        @forelse ($batch->batchProduk as $batchProduct)
+                            <div class="flex items-center justify-between gap-3 text-sm">
+                                <span class="min-w-0 truncate text-amerta-secondary-text">{{ $batchProduct->produk?->nama ?? 'Produk dihapus' }}</span>
+                                <span class="shrink-0 text-xs text-amerta-muted">{{ $batchProduct->itemPesanan->sum('jumlah') }} / {{ $batchProduct->kuota }} · {{ $batchProduct->ketersediaan ? 'Tersedia' : 'Ditutup' }}</span>
+                            </div>
+                        @empty
+                            <p class="text-sm text-amerta-muted">Belum ada produk dalam batch ini.</p>
+                        @endforelse
+                    </div>
+
+                    <div class="flex justify-end gap-4 border-t border-amerta-border pt-3 text-sm font-semibold">
+                        <a href="{{ route('admin.batch.edit', $batch) }}" class="text-amerta-primary hover:underline">Edit</a>
+                        <form action="{{ route('admin.batch.destroy', $batch) }}" method="POST" onsubmit="return confirm('Hapus batch ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="text-red-600 hover:underline">Hapus</button>
+                        </form>
+                    </div>
+                </article>
+            @empty
+                <div class="rounded-xl border border-dashed border-amerta-border bg-amerta-surface p-10 text-center lg:col-span-2">
+                    <h2 class="font-display text-lg font-bold text-amerta-navy">Belum ada batch pre-order</h2>
+                    <p class="mt-2 text-sm text-amerta-muted">Buat batch untuk menentukan periode dan kuota produk.</p>
                 </div>
-
-                <div class="space-y-2 text-xs font-bold text-amerta-navy">
-                    <div class="flex justify-between">
-                        <span class="text-amerta-muted">Periode PO:</span>
-                        <span>01 Ags 2026 — 15 Ags 2026</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-amerta-muted">Estimasi Selesai:</span>
-                        <span>25 Ags 2026</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-amerta-muted">Penggunaan Kuota:</span>
-                        <span class="text-amerta-pink font-black">75 / 150 Unit (50%)</span>
-                    </div>
-                </div>
-
-                <!-- Progress Bar Kuota -->
-                <div class="w-full bg-amerta-surface border-2 border-amerta-navy rounded-full h-3 overflow-hidden">
-                    <div class="bg-amerta-pink h-full rounded-full" style="width: 50%"></div>
-                </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-amerta-border">
-                    <span class="text-[10px] font-bold text-amerta-muted">Terhubung ke 4 Produk</span>
-                    <div class="space-x-2">
-                        <a href="/admin/batch/1/edit" class="text-xs font-extrabold text-amerta-primary hover:underline">Edit Batch</a>
-                        <button class="text-xs font-extrabold text-red-600 hover:underline">Tutup Batch</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BATCH CARD 2 (Upcoming / Draft) -->
-            <div class="bg-white border-3 border-amerta-navy rounded-xl p-5 shadow-neo space-y-4">
-                <div class="flex justify-between items-start border-b-2 border-amerta-border pb-3">
-                    <div>
-                        <span class="bg-amber-400 text-amerta-navy text-[10px] font-black px-2 py-0.5 rounded border border-amerta-navy uppercase tracking-wider">
-                            ⏳ MENDATANG
-                        </span>
-                        <h3 class="font-black text-lg text-amerta-navy mt-1">Gelombang 2 AMERTA (Pelunasan & Susulan)</h3>
-                    </div>
-                    <span class="bg-amerta-surface border border-amerta-navy text-xs font-mono font-black px-2 py-1 rounded">
-                        #BATCH-02
-                    </span>
-                </div>
-
-                <div class="space-y-2 text-xs font-bold text-amerta-navy">
-                    <div class="flex justify-between">
-                        <span class="text-amerta-muted">Periode PO:</span>
-                        <span>16 Ags 2026 — 28 Ags 2026</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-amerta-muted">Estimasi Selesai:</span>
-                        <span>05 Sep 2026</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-amerta-muted">Penggunaan Kuota:</span>
-                        <span class="text-amerta-navy font-black">Unlimited (Tanpa Batas Kuota)</span>
-                    </div>
-                </div>
-
-                <!-- Unlimited Badge Bar -->
-                <div class="w-full bg-amerta-surface border-2 border-amerta-navy rounded-full h-3 flex items-center justify-center text-[8px] font-black text-amerta-navy">
-                    KUOTA UNLIMITED (NULL)
-                </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-amerta-border">
-                    <span class="text-[10px] font-bold text-amerta-muted">Belum Ada Pesanan</span>
-                    <div class="space-x-2">
-                        <a href="/admin/batch/2/edit" class="text-xs font-extrabold text-amerta-primary hover:underline">Edit Batch</a>
-                        <button class="text-xs font-extrabold text-red-600 hover:underline">Hapus</button>
-                    </div>
-                </div>
-            </div>
-
+            @endforelse
         </div>
+
+        @if ($batchList->hasPages())
+            <div>{{ $batchList->links() }}</div>
+        @endif
     </div>
 </x-admin-layout>

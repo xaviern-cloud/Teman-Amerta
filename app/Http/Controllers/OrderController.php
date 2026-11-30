@@ -1,47 +1,72 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Models\Pesanan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Models\Order;
-use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function store(Request $request)
+    /** Tampilkan form pelacakan pesanan. */
+    public function index(Request $request): View
     {
-        // 1. Validasi Input
-        $validated = $request->validate([
-            'maba_name'      => 'required|string|max:255',
-            'faculty'        => 'required|string',
-            'whatsapp'       => 'required|string|max:20',
-            'package_type'   => 'required|string',
-            'payment_type'   => 'required|in:dp_50,full',
-            'amount'         => 'required|numeric',
-            'pickup_location'=> 'required|in:Kampus B,Kampus C',
-            'payment_proof'  => 'required|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
-
-        // 2. Upload Bukti Bayar QRIS
-        if ($request->hasFile('payment_proof')) {
-            $file = $request->file('payment_proof');
-            $filename = time() . '_' . Str::slug($request->maba_name) . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('payment_proofs', $filename, 'public');
-            $validated['payment_proof'] = $path;
+        $order = null;
+        $code = is_string($request->query('kode_pesanan')) ? trim($request->query('kode_pesanan')) : '';
+        if ($code !== '') {
+            $order = Pesanan::query()
+                ->with(['pengguna', 'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'), 'itemPesanan'])
+                ->where('kode_pesanan', strtoupper($code))
+                ->first();
         }
 
-        // 3. Generate Kode Pesanan Unik (#AMR-XXXX)
-        $validated['order_code'] = 'AMR-' . strtoupper(Str::random(4));
-        $validated['status'] = 'pending';
-
-        // 4. Simpan ke Database
-        $order = Order::create($validated);
-
-        return redirect()->route('checkout.success', $order->order_code);
+        return view('pages.order.track', compact('order'));
     }
 
-    public function success($order_code)
+    /** Tampilkan riwayat pesanan akun yang sedang login. */
+    public function myOrders(Request $request): View
     {
-        $order = Order::where('order_code', $order_code)->firstOrFail();
-        return view('checkout_success', compact('order'));
+        $orders = Pesanan::query()
+            ->where('id_pengguna', $request->user()->getKey())
+            ->with(['pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran')])
+            ->withCount('itemPesanan')
+            ->orderByDesc('tanggal_pesanan')
+            ->paginate(12);
+
+        return view('pages.order.mine', compact('orders'));
+    }
+
+    /** Tampilkan detail pesanan hanya kepada pemiliknya. */
+    public function myOrderShow(Request $request, Pesanan $pesanan): View
+    {
+        abort_unless((int) $pesanan->id_pengguna === (int) $request->user()->getKey(), 404);
+        $pesanan->load([
+            'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'),
+            'itemPesanan.batchProduk.batch',
+            'itemPesanan.nilaiKustomPesanan',
+        ]);
+
+        return view('pages.order.show', compact('pesanan'));
+    }
+
+    /** Cari status pesanan berdasarkan kode acak yang diberikan saat checkout. */
+    public function track(Request $request): View|RedirectResponse
+    {
+        $data = $request->validate([
+            'kode_pesanan' => ['required', 'string', 'max:50'],
+        ]);
+
+        $order = Pesanan::query()
+            ->with(['pengguna', 'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'), 'itemPesanan'])
+            ->where('kode_pesanan', strtoupper(trim($data['kode_pesanan'])))
+            ->first();
+
+        if (!$order) {
+            return back()->withErrors(['kode_pesanan' => 'Kode pesanan tidak ditemukan. Periksa kembali kode yang dimasukkan.'])
+                ->withInput();
+        }
+
+        return view('pages.order.track', compact('order'));
     }
 }

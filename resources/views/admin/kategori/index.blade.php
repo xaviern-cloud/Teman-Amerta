@@ -1,169 +1,74 @@
 <x-admin-layout>
-    <x-slot name="title">Kelola Kategori - Admin TemanAmerta</x-slot>
-    <x-slot name="header">📁 Kelola Kategori Produk</x-slot>
+    <x-slot name="title">Kategori - TemanAmerta</x-slot>
+    <x-slot name="header">Kategori</x-slot>
 
-    <!-- Alpine.js Container untuk Modal Edit -->
-    <div x-data="{ openEdit: false, editId: '', editNama: '', editDeskripsi: '', editAction: '' }">
-
-        <!-- ALERT / FLASH MESSAGES -->
-        @if (session('success'))
-            <div class="mb-6 p-4 bg-emerald-100 border-2 border-amerta-navy text-emerald-900 rounded-xl font-bold text-xs shadow-neo-sm flex items-center justify-between">
-                <span>✅ {{ session('success') }}</span>
-                <button onclick="this.parentElement.remove()" class="font-black text-sm">&times;</button>
+    <div class="grid gap-6 xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.7fr)]">
+        <section class="h-fit space-y-5 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm">
+            <div>
+                <h2 class="font-display text-lg font-bold text-amerta-navy">Tambah kategori</h2>
+                <p class="mt-1 text-sm text-amerta-muted">Kelompokkan produk supaya mudah ditemukan.</p>
             </div>
-        @endif
 
-        @if (session('error'))
-            <div class="mb-6 p-4 bg-rose-100 border-2 border-amerta-navy text-rose-900 rounded-xl font-bold text-xs shadow-neo-sm flex items-center justify-between">
-                <span>⚠️ {{ session('error') }}</span>
-                <button onclick="this.parentElement.remove()" class="font-black text-sm">&times;</button>
+            @if (session('success'))
+                <div class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{{ session('error') }}</div>
+            @endif
+
+            <form action="{{ route('admin.kategori.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <label class="block space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Nama kategori</span>
+                    <input name="nama" value="{{ old('nama') }}" maxlength="100" required class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                    @error('nama')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
+                <label class="block space-y-1.5 text-sm font-medium text-amerta-navy">
+                    <span>Deskripsi <span class="font-normal text-amerta-muted">(opsional)</span></span>
+                    <textarea name="deskripsi" rows="4" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">{{ old('deskripsi') }}</textarea>
+                    @error('deskripsi')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
+                </label>
+                <x-button type="submit" class="w-full">Simpan kategori</x-button>
+            </form>
+        </section>
+
+        <section class="overflow-hidden rounded-xl border border-amerta-border bg-white shadow-neo-sm">
+            <div class="border-b border-amerta-border px-5 py-4">
+                <h2 class="font-display text-lg font-bold text-amerta-navy">Daftar kategori</h2>
+                <p class="mt-1 text-sm text-amerta-muted">{{ $kategori->count() }} kategori terdaftar</p>
             </div>
-        @endif
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <!-- LEFT: Form Tambah Kategori -->
-            <div class="lg:col-span-4">
-                <div class="bg-white border-3 border-amerta-navy rounded-xl p-5 shadow-neo sticky top-6">
-                    <h2 class="font-black text-base text-amerta-navy border-b-2 border-amerta-border pb-2 mb-4">
-                        + Tambah Kategori Baru
-                    </h2>
-
-                    <form action="{{ route('admin.kategori.store') }}" method="POST" class="space-y-4">
-                        @csrf
-                        <div>
-                            <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                                Nama Kategori <span class="text-amerta-pink">*</span>
-                            </label>
-                            <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Contoh: Atribut Resmi UNAIR" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                            @error('nama')
-                                <p class="text-rose-600 text-[11px] font-bold mt-1">{{ $message }}</p>
-                            @enderror
+            <div class="divide-y divide-amerta-border">
+                @forelse ($kategori as $item)
+                    <article class="p-4 sm:p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="font-semibold text-amerta-navy">{{ $item->nama }}</h3>
+                                <p class="mt-1 text-sm text-amerta-muted">{{ $item->deskripsi ?: 'Belum ada deskripsi.' }}</p>
+                                <p class="mt-2 text-xs font-medium text-amerta-muted">{{ $item->produk_count }} produk</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm font-semibold">
+                                <details class="group">
+                                    <summary class="cursor-pointer list-none text-amerta-primary hover:underline">Edit</summary>
+                                    <form action="{{ route('admin.kategori.update', $item) }}" method="POST" class="mt-3 w-full min-w-64 space-y-3 rounded-lg border border-amerta-border bg-amerta-surface p-3 sm:min-w-80">
+                                        @csrf
+                                        @method('PUT')
+                                        <input name="nama" value="{{ $item->nama }}" maxlength="100" required class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy">
+                                        <textarea name="deskripsi" rows="2" class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2 text-sm font-normal text-amerta-navy">{{ $item->deskripsi }}</textarea>
+                                        <x-button type="submit" class="!px-3 !py-2 !text-sm">Simpan</x-button>
+                                    </form>
+                                </details>
+                                <form action="{{ route('admin.kategori.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="text-red-600 hover:underline">Hapus</button>
+                                </form>
+                            </div>
                         </div>
-
-                        <div>
-                            <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                                Deskripsi Kategori
-                            </label>
-                            <textarea name="deskripsi" rows="3" placeholder="Deskripsi singkat..." class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm">{{ old('deskripsi') }}</textarea>
-                            @error('deskripsi')
-                                <p class="text-rose-600 text-[11px] font-bold mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <button type="submit" class="w-full py-2.5 bg-amerta-primary text-white font-black text-xs rounded-lg border-2 border-amerta-navy shadow-neo-sm hover:translate-x-0.5 hover:translate-y-0.5 transition-all">
-                            Simpan Kategori 🚀
-                        </button>
-                    </form>
-                </div>
+                    </article>
+                @empty
+                    <p class="p-8 text-center text-sm text-amerta-muted">Belum ada kategori.</p>
+                @endforelse
             </div>
-
-            <!-- RIGHT: Tabel Daftar Kategori -->
-            <div class="lg:col-span-8">
-                <div class="bg-white border-3 border-amerta-navy rounded-xl p-5 shadow-neo">
-                    <h2 class="font-black text-base text-amerta-navy border-b-2 border-amerta-border pb-2 mb-4">
-                        Daftar Kategori Aktif
-                    </h2>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs font-bold text-amerta-navy border-collapse">
-                            <thead>
-                                <tr class="border-b-2 border-amerta-navy bg-amerta-surface">
-                                    <th class="p-3">#</th>
-                                    <th class="p-3">Nama Kategori</th>
-                                    <th class="p-3">Deskripsi</th>
-                                    <th class="p-3">Jumlah Produk</th>
-                                    <th class="p-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y border-b-2 border-amerta-navy">
-                                @forelse ($kategori as $index => $item)
-                                    <tr class="hover:bg-slate-50">
-                                        <td class="p-3 font-mono">{{ $index + 1 }}</td>
-                                        <td class="p-3 font-black text-amerta-navy">{{ $item->nama }}</td>
-                                        <td class="p-3 text-amerta-muted max-w-xs truncate">
-                                            {{ $item->deskripsi ?? '-' }}
-                                        </td>
-                                        <td class="p-3">
-                                            <span class="bg-blue-100 text-amerta-navy px-2 py-0.5 rounded border border-amerta-navy font-black">
-                                                {{ $item->produk_count ?? 0 }} Produk
-                                            </span>
-                                        </td>
-                                        <td class="p-3 text-right space-x-2">
-                                            <!-- Tombol Edit (Memicu Modal AlpineJS) -->
-                                            <button 
-                                                type="button"
-                                                @click="
-                                                    openEdit = true;
-                                                    editId = '{{ $item->getKey() }}';
-                                                    editNama = '{{ addslashes($item->nama) }}';
-                                                    editDeskripsi = '{{ addslashes($item->deskripsi) }}';
-                                                    editAction = '{{ route('admin.kategori.update', $item) }}';
-                                                "
-                                                class="text-amerta-primary hover:underline font-extrabold">
-                                                Edit
-                                            </button>
-
-                                            <!-- Form Hapus -->
-                                            <form action="{{ route('admin.kategori.destroy', $item) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori \'{{ $item->nama }}\'?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-rose-600 hover:underline font-extrabold">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="p-6 text-center text-amerta-muted font-bold">
-                                            Belum ada data kategori. Silakan tambahkan kategori baru di sebelah kiri.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL EDIT KATEGORI -->
-        <div x-show="openEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div @click.away="openEdit = false" class="bg-white border-3 border-amerta-navy rounded-xl p-6 shadow-neo w-full max-w-md space-y-4">
-                <div class="flex justify-between items-center border-b-2 border-amerta-navy pb-3">
-                    <h3 class="font-black text-base text-amerta-navy">✏️ Edit Kategori</h3>
-                    <button @click="openEdit = false" class="text-amerta-navy font-black text-lg hover:text-rose-600">&times;</button>
-                </div>
-
-                <form :action="editAction" method="POST" class="space-y-4">
-                    @csrf
-                    @method('PUT')
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                            Nama Kategori <span class="text-amerta-pink">*</span>
-                        </label>
-                        <input type="text" name="nama" x-model="editNama" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-amerta-navy mb-1">
-                            Deskripsi Kategori
-                        </label>
-                        <textarea name="deskripsi" x-model="editDeskripsi" rows="3" class="w-full px-3 py-2 bg-white border-2 border-amerta-navy rounded-lg text-xs font-bold text-amerta-navy focus:outline-none focus:ring-2 focus:ring-amerta-pink shadow-neo-sm"></textarea>
-                    </div>
-
-                    <div class="flex justify-end space-x-2 pt-2">
-                        <button type="button" @click="openEdit = false" class="px-4 py-2 bg-gray-200 text-amerta-navy font-bold text-xs rounded-lg border-2 border-amerta-navy shadow-neo-sm">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-4 py-2 bg-amerta-primary text-white font-black text-xs rounded-lg border-2 border-amerta-navy shadow-neo-sm">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
+        </section>
     </div>
 </x-admin-layout>

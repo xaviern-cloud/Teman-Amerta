@@ -17,7 +17,7 @@ class KolomKustom extends Model
         'aturan_validasi',
         'urutan_tampil',
         'id_template_kustom',
-        'petunjuk_berkas',
+        'petunjuk',
         'opsi_pilihan',
     ];
 
