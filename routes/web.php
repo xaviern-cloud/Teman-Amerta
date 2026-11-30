@@ -73,7 +73,7 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard User Biasa (Customer)
     // Admin diarahkan ke halaman admin, pelanggan melihat dashboard pribadi.
     Route::get('/dashboard', function () {
-        if (strtoupper(auth()->user()->peran) === 'ADMIN') {
+        if (auth()->user()->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
 
