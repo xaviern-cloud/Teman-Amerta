@@ -22,20 +22,23 @@
         <nav class="flex gap-2 overflow-x-auto p-3 md:flex-1 md:block md:space-y-1.5 md:overflow-y-auto" aria-label="Menu admin">
             @php
                 $adminNav = [
-                    ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
-                    ['Produk', 'admin.produk.index', 'admin.produk.*'],
-                    ['Kategori', 'admin.kategori.index', 'admin.kategori.*'],
-                    ['Batch pre-order', 'admin.batch.index', 'admin.batch.*'],
-                    ['Template kustom', 'admin.template-kustom.index', 'admin.template-kustom.*'],
-                    ['Pesanan', 'admin.pesanan.index', 'admin.pesanan.*'],
-                    ['Verifikasi pembayaran', 'admin.pembayaran.index', 'admin.pembayaran.*'],
-                    ['Pengguna', 'admin.pengguna.index', 'admin.pengguna.*'],
+                    ['Dashboard', 'admin.dashboard', 'admin.dashboard', 'dashboard'],
+                    ['Produk', 'admin.produk.index', 'admin.produk.*', 'produk'],
+                    ['Kategori', 'admin.kategori.index', 'admin.kategori.*', 'kategori'],
+                    ['Batch pre-order', 'admin.batch.index', 'admin.batch.*', 'batch'],
+                    ['Template kustom', 'admin.template-kustom.index', 'admin.template-kustom.*', 'template'],
+                    ['Pesanan', 'admin.pesanan.index', 'admin.pesanan.*', 'pesanan'],
+                    ['Verifikasi pembayaran', 'admin.pembayaran.index', 'admin.pembayaran.*', 'pembayaran'],
+                    ['Pengguna', 'admin.pengguna.index', 'admin.pengguna.*', 'pengguna'],
                 ];
             @endphp
-            @foreach ($adminNav as [$label, $route, $pattern])
+            @foreach ($adminNav as [$label, $route, $pattern, $icon])
                 <a href="{{ route($route) }}"
-                   class="admin-nav-link block shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-bold"
-                   @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+                   class="admin-nav-link flex items-center gap-3 shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-bold"
+                   @if(request()->routeIs($pattern)) aria-current="page" @endif>
+                    <x-admin-icon :name="$icon" />
+                    <span>{{ $label }}</span>
+                </a>
             @endforeach
         </nav>
 
