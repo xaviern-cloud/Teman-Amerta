@@ -34,6 +34,11 @@ class Pesanan extends Model
         return $this->belongsTo(Pengguna::class, 'id_pengguna');
     }
 
+    public function refundDicatatOleh()
+    {
+        return $this->belongsTo(Pengguna::class, 'refund_dicatat_oleh');
+    }
+
     public function pembayaran()
     {
         return $this->hasMany(Pembayaran::class, 'id_pesanan');

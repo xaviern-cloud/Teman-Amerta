@@ -58,6 +58,7 @@ class OrderController extends Controller
     {
         $pesanan->load([
             'pengguna',
+            'refundDicatatOleh',
             'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
             'itemPesanan.nilaiKustomPesanan',
@@ -133,6 +134,9 @@ class OrderController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $pesanan, $data) {
+            $actorId = $request->user()?->getKey();
+            abort_unless($actorId !== null, 403);
+
             $order = Pesanan::whereKey($pesanan->getKey())->lockForUpdate()->firstOrFail();
             $action = $data['tindakan'];
             $allowedActions = match ($order->status_refund) {
@@ -143,10 +147,19 @@ class OrderController extends Controller
             if ($order->status !== 'DIBATALKAN' || !in_array($action, $allowedActions, true)) {
                 throw ValidationException::withMessages(['tindakan' => 'Status pengembalian sudah berubah. Periksa kembali catatan pesanan.']);
             }
-            $paid = $order->pembayaran()->where('status', 'TERVERIFIKASI')->sum('nominal_pembayaran');
-            if ($paid > 0 && ($action === 'dana_tidak_masuk'
-                || ($action === 'konfirmasi_dana' && (float) $data['nominal_refund'] !== (float) $paid))) {
+
+            $paidCents = (int) round((float) $order->pembayaran()->where('status', 'TERVERIFIKASI')->sum('nominal_pembayaran') * 100);
+            $orderTotalCents = (int) round((float) $order->total_pembayaran * 100);
+            if ($paidCents > 0 && ($action === 'dana_tidak_masuk'
+                || ($action === 'konfirmasi_dana' && (int) round((float) $data['nominal_refund'] * 100) !== $paidCents))) {
                 throw ValidationException::withMessages(['nominal_refund' => 'Nominal harus sesuai pembayaran terverifikasi.']);
+            }
+            if ($paidCents === 0 && $action === 'konfirmasi_dana'
+                && (int) round((float) $data['nominal_refund'] * 100) > $orderTotalCents) {
+                throw ValidationException::withMessages(['nominal_refund' => 'Nominal pengembalian tidak boleh melebihi total pesanan.']);
+            }
+            if ($action === 'sudah_dikembalikan' && ($order->nominal_refund === null || (float) $order->nominal_refund <= 0)) {
+                throw ValidationException::withMessages(['tindakan' => 'Nominal pengembalian belum tercatat untuk pesanan ini.']);
             }
 
             $order->update([
@@ -155,10 +168,14 @@ class OrderController extends Controller
                     'dana_tidak_masuk' => 'DANA TIDAK MASUK',
                     'sudah_dikembalikan' => 'SUDAH DIKEMBALIKAN',
                 },
-                'nominal_refund' => $data['nominal_refund'] ?? $order->nominal_refund,
-                'referensi_refund' => $data['referensi_refund'] ?? null,
+                'nominal_refund' => match ($action) {
+                    'konfirmasi_dana' => number_format((float) $data['nominal_refund'], 2, '.', ''),
+                    'dana_tidak_masuk' => null,
+                    'sudah_dikembalikan' => $order->nominal_refund,
+                },
+                'referensi_refund' => $action === 'konfirmasi_dana' ? null : trim((string) $data['referensi_refund']),
                 'refund_dicatat_pada' => now(),
-                'refund_dicatat_oleh' => $request->user()->getKey(),
+                'refund_dicatat_oleh' => $actorId,
             ]);
         });
 
