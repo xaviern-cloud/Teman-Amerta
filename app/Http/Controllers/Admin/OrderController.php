@@ -58,6 +58,8 @@ class OrderController extends Controller
     {
         $pesanan->load([
             'pengguna',
+            'petugasSerahTerima',
+            'petugasPembatalan',
             'pembayaran' => fn ($query) => $query->with('pemeriksa')->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
             'itemPesanan.nilaiKustomPesanan',
@@ -89,7 +91,7 @@ class OrderController extends Controller
             'alasan_batal' => ['exclude_unless:status,DIBATALKAN', 'required', 'string', 'min:5', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($pesanan, $data) {
+        DB::transaction(function () use ($request, $pesanan, $data) {
             $order = Pesanan::whereKey($pesanan->getKey())->lockForUpdate()->firstOrFail();
             if (! in_array($data['status'], $this->nextStatuses($order->status), true)) {
                 throw ValidationException::withMessages(['status' => 'Status pesanan sudah berubah. Periksa kembali rinciannya.']);
@@ -104,8 +106,15 @@ class OrderController extends Controller
                 }
             }
 
+            if ($data['status'] === 'SELESAI') {
+                $data['diserahkan_pada'] = now();
+                $data['diserahkan_oleh'] = $request->user()->getKey();
+            }
+
             if ($data['status'] === 'DIBATALKAN') {
                 PaymentReservation::releaseStock($order);
+                $data['dibatalkan_pada'] = now();
+                $data['dibatalkan_oleh'] = $request->user()->getKey();
                 $paid = $order->pembayaran()->where('status', 'TERVERIFIKASI')->sum('nominal_pembayaran');
                 if ($paid > 0) {
                     $data['nominal_refund'] = $paid;
