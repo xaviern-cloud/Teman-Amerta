@@ -3,20 +3,20 @@
 Aplikasi web pre-order perlengkapan dan atribut kegiatan kampus (PKKMB AMERTA & fakultas) berbasis **Laravel** dan **PostgreSQL**.
 
 - **Branch penilaian / integrasi utama:** `develop2`
-- **Dokumentasi ERD & Kamus Transaksi (draf awal):** [docs/ERD_DAN_KAMUS_TRANSAKSI.md](docs/ERD_DAN_KAMUS_TRANSAKSI.md)
+- **Dokumentasi ERD & Kamus Transaksi (finalisasi C14):** [docs/ERD_DAN_KAMUS_TRANSAKSI.md](docs/ERD_DAN_KAMUS_TRANSAKSI.md)
 - **Catatan setup ringkas:** [README_SETUP_TEMANAMERTA.md](README_SETUP_TEMANAMERTA.md)
 
 ---
 
-## 1. Identitas Tim & Pembagian Kerja (Usulan)
+## 1. Identitas Tim & Pembagian Kerja Aktual
 
-> Nama lengkap/NIM dan kontribusi aktual akan disahkan dan difinalkan pada tahap penutupan (**C14**).
+> Kolom NIM dan status tinjauan anggota menunggu pengisian & konfirmasi langsung oleh masing-masing anggota sebelum pengumpulan final.
 
-| Peran | Nama | NIM | Fokus Modul |
+| Peran | Nama | NIM | Tugas Nyata & Bukti Implementasi |
 | --- | --- | --- | --- |
-| Anggota 1 (Ketua) | Bariq | `[Belum diisi]` | Autentikasi & RBAC (`Pengguna`), **M1** Produk, **T1** Checkout, **T2** Unggah bukti |
-| Anggota 2 | Safa | `[Belum diisi]` | **M2** Kategori, **T3** Verifikasi pembayaran, **T4** Serah terima, tampilan Guest/Customer |
-| Anggota 3 | Awan | `[Belum diisi]` | **M3** Batch, **T5** Refund, Rekap per Batch, Pengujian PostgreSQL & Dokumentasi |
+| Anggota 1 (Ketua) | Bariq | `[Menunggu konfirmasi NIM]` | Autentikasi & RBAC (`roles` + `pengguna.role_id` pada `A03`/`A07`), **M1** Produk & Template Kustom, **T1** Checkout atomik, **T2** Unggah bukti (`pembayaran.diunggah_oleh` pada `A10`). |
+| Anggota 2 | Safa | `[Menunggu konfirmasi NIM]` | **M2** Kategori, **T3** Verifikasi pembayaran, **T4** Penjadwalan & serah terima, tampilan Guest/Customer. *(Catatan: sinkronisasi `B05`/`B08`/`B11` pada `origin/fitur/kategori-dan-pemenuhan` masih menunggu penggabungan ke `develop2`.)* |
+| Anggota 3 | Awan | `[Menunggu konfirmasi NIM]` | **M3** Batch (`BatchController`, `BatchCrudTest`, `BatchIndexTest`), **T5** Pembatalan & Refund (`refund_dicatat_oleh` FK, `RefundRecordTest`, `RefundBranchesTest`), Rekap per Batch (`Admin\OrderController@recap`, `BatchRecapControllerTest`), `DemoScenariosSeeder`, Suite QA (`QaIntegrationSuiteTest`), serta ERD & Dokumentasi. |
 
 ---
 
@@ -49,13 +49,29 @@ Berdasarkan [composer.json](composer.json) dan [package.json](package.json):
 
 ---
 
-## 4. Matriks Akses (Draf Awal — Finalisasi setelah A07)
+## 4. Matriks Akses (Guest / Customer / Admin)
 
-| Peran | Rute yang Dapat Diakses | Batasan |
-| --- | --- | --- |
-| **Guest** (belum login) | `/`, `/katalog`, `/katalog/{produk}`, `/panduan_buku_fakultas`, `/lacak_pesanan` (`GET`/`POST`), `/login`, `/register` | Rute akun (`/cart`, `/checkout`, `/akun/pesanan`, `/profile`) dan `/admin/*` dialihkan ke `/login`. |
-| **Customer** (`peran = CUSTOMER`) | Semua rute publik + `/cart`, `/checkout`, `/akun/pesanan`, `/akun/pesanan/{pesanan}`, `/pesanan/{pesanan}/pembayaran`, `/profile`, `/logout` | Hanya dapat melihat/mengunggah pada pesanan miliknya; akses `/admin/*` ditolak dengan `403`. |
-| **Admin** (`peran = ADMIN`) | `/admin/dashboard`, `/admin/kategori`, `/admin/produk`, `/admin/batch`, `/admin/template-kustom`, `/admin/pesanan`, `/admin/pesanan/rekap`, `/admin/pesanan/export`, `/admin/pembayaran`, `/admin/pengguna` | Dilindungi middleware `auth` + `IsAdmin` ([IsAdmin.php](app/Http/Middleware/IsAdmin.php)). |
+Mekanisme kontrol akses pada [routes/web.php](routes/web.php) dan [IsAdmin.php](app/Http/Middleware/IsAdmin.php):
+- **Publik:** Dapat diakses tanpa login.
+- **Pemilik (`auth` + cek `id_pengguna`):** Pelanggan hanya dapat mengakses data miliknya sendiri; akses ke keranjang atau pesanan milik pengguna lain mengembalikan `404` (`abort_unless`) agar tidak membocorkan keberadaan ID pesanan.
+- **Admin (`auth` + `IsAdmin`):** Memeriksa `Pengguna::isAdmin()` melalui relasi `role_id` (`roles.kode = 'ADMIN'`) dengan fallback kolom `peran`; akses non-admin ke `/admin/*` ditolak dengan `403`, sedangkan Guest dialihkan ke `/login`.
+
+| Modul / Fitur | Rute Baca & Tulis | Guest | Customer | Admin | Cakupan Entitlement |
+| --- | --- | --- | --- | --- | --- |
+| **Katalog & Panduan (Publik)** | `GET /`, `GET /katalog`, `GET /katalog/{produk}`, `GET /katalog/{produk}/foto`, `GET /panduan_buku_fakultas`, `GET /panduan_buku_fakultas/{templateKustom}/pdf` | Ya | Ya | Ya | **Publik** (baca saja). |
+| **Lacak Pesanan Publik** | `GET /pesanan`, `GET /lacak_pesanan`, `POST /lacak_pesanan` (`throttle:10,1`) | Ya | Ya | Ya | **Publik** berdasarkan `kode_pesanan` acak. |
+| **Autentikasi** | `GET/POST /login`, `GET/POST /register`, `POST /logout` | Login/Register: Ya; Logout: Redirect | Logout: Ya; Login/Register: Redirect | Logout: Ya; Login/Register: Redirect | Middleware `guest` & `auth`. |
+| **Profil & Akun** | `GET/PATCH/DELETE /profile`, `PUT /profile/password` | Redirect `/login` | Ya (akun sendiri) | Ya (akun sendiri) | **Pemilik** (`Auth::user()`). |
+| **T1 — Keranjang & Checkout** | `GET /cart`, `POST /cart/items`, `PATCH /cart/items/{item}`, `DELETE /cart/items/{item}`, `GET/POST /checkout`, `GET /checkout/success/{pesanan}` | Redirect `/login` | Ya (milik sendiri; milik orang lain → `404`) | Ya (milik sendiri) | **Pemilik** (`id_pengguna`). |
+| **T2 — Riwayat & Unggah Bukti** | `GET /akun/pesanan`, `GET /akun/pesanan/{pesanan}`, `POST /pesanan/{pesanan}/pembayaran` | Redirect `/login` | Ya (milik sendiri; milik orang lain → `404`) | Ya (milik sendiri) | **Pemilik** (`pesanan.id_pengguna`); mencatat `pembayaran.diunggah_oleh`. |
+| **M1 — Master Produk & Template** | `GET/POST /admin/produk*`, `PUT/PATCH/DELETE /admin/produk/{produk}`, `GET/POST/PUT/DELETE /admin/template-kustom*` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`). |
+| **M2 — Master Kategori** | `GET /admin/kategori`, `POST /admin/kategori`, `PUT/PATCH/DELETE /admin/kategori/{kategori}` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`). |
+| **M3 — Master Batch** | `GET/POST /admin/batch*`, `PUT/DELETE /admin/batch/{batch}` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`). |
+| **T3 — Verifikasi Pembayaran** | `GET /admin/pembayaran`, `PATCH /admin/pembayaran/{pembayaran}/verifikasi`, `PATCH /admin/pembayaran/{pembayaran}/tolak`, `GET /admin/pembayaran/{pembayaran}/bukti`, `GET /admin/pesanan/dokumen-kustom/{nilai}` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`); berkas bukti disimpan di disk privat `local`. |
+| **T4 — Daftar Pesanan & Serah Terima** | `GET /admin/pesanan`, `GET /admin/pesanan/{pesanan}`, `PATCH /admin/pesanan/{pesanan}/status` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`). Pelanggan melihat jadwal pada `/akun/pesanan/{pesanan}`. |
+| **T5 — Pembatalan & Refund** | `PATCH /admin/pesanan/{pesanan}/refund` (dan status `DIBATALKAN` via `/admin/pesanan/{pesanan}/status`) | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`); mencatat `refund_dicatat_oleh` & `refund_dicatat_pada`. |
+| **Laporan — Rekap & Ekspor** | `GET /admin/pesanan/rekap`, `GET /admin/pesanan/export` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`). |
+| **Admin Dashboard & Daftar Pengguna** | `GET /admin/dashboard`, `GET /admin/pengguna` | Redirect `/login` | Ditolak (`403`) | Ya | **Admin** (`IsAdmin`). |
 
 ---
 
