@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pembayaran extends Model
 {
@@ -21,26 +22,35 @@ class Pembayaran extends Model
         'jenis_pembayaran',
         'nominal_pembayaran',
         'id_pesanan',
-        // B05 – pencatatan aktor pemeriksa (FK nullable → pengguna)
+        'diunggah_oleh',
         'diverifikasi_oleh',
     ];
 
-    protected $casts = [
-        'diunggah_pada' => 'datetime',
-        'diverifikasi_pada' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'diunggah_pada' => 'datetime',
+            'diverifikasi_pada' => 'datetime',
+        ];
+    }
 
     /** Pesanan yang terkait dengan pembayaran ini. */
-    public function pesanan()
+    public function pesanan(): BelongsTo
     {
         return $this->belongsTo(Pesanan::class, 'id_pesanan');
     }
 
+    /** Pengguna yang mengunggah bukti pembayaran (T2). */
+    public function pengunggah(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'diunggah_oleh', 'id_pengguna');
+    }
+
     /**
-     * Admin yang menyetujui atau menolak pembayaran ini (pemeriksa).
+     * Admin yang menyetujui atau menolak pembayaran ini (pemeriksa T3).
      * Null jika keputusan dibuat sebelum fitur B05 diaktifkan.
      */
-    public function pemeriksa()
+    public function pemeriksa(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'diverifikasi_oleh', 'id_pengguna');
     }
