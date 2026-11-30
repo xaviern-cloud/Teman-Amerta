@@ -1,6 +1,6 @@
 # ERD Final dan Kamus Transaksi — Teman-Amerta
 
-> **Status dokumen:** Finalisasi **C14** berdasarkan skema migrasi dan model aktual pada branch `fitur/batch-refund-dan-rekap` (target PR `develop2`, per `30 November 2026`). Integrasi `A03`/`A07`, `A10`, dan `C05` sudah masuk; gap `B05` dan `B08` tetap dicatat terbuka karena `origin/fitur/kategori-dan-pemenuhan` (`B11`) belum digabungkan ke `develop2`.
+> **Status dokumen:** Finalisasi **C14 + B05/B08** berdasarkan skema migrasi gabungan pada branch `develop2` (per `30 November 2026`). Seluruh integrasi aktor (`A03`/`A07`, `A10`, `B05`, `B08`, dan `C05`) telah masuk ke `develop2`.
 
 ---
 
@@ -126,7 +126,11 @@ erDiagram
         timestamp mulai_ambil "T4: jadwal"
         timestamp akhir_ambil "T4: jadwal"
         string kontak_ambil "T4: jadwal"
+        timestamp diserahkan_pada "T4 B08: realisasi"
+        int diserahkan_oleh FK "T4 B08: SET NULL"
         text alasan_batal "T5"
+        timestamp dibatalkan_pada "B08"
+        int dibatalkan_oleh FK "B08: SET NULL"
         string status_refund "T5"
         decimal nominal_refund "T5"
         string referensi_refund "T5"
@@ -168,6 +172,7 @@ erDiagram
         decimal nominal_pembayaran
         timestamp diunggah_pada
         timestamp diverifikasi_pada
+        int diverifikasi_oleh FK "T3 B05: SET NULL"
         text catatan_verifikasi
     }
 
@@ -188,6 +193,8 @@ erDiagram
     kolom_kustom ||--o{ nilai_kustom_item_keranjang : "id_kolom_kustom"
 
     pengguna ||--o{ pesanan : "id_pengguna (pemesan)"
+    pengguna |o--o{ pesanan : "diserahkan_oleh (T4)"
+    pengguna |o--o{ pesanan : "dibatalkan_oleh (B08)"
     pengguna |o--o{ pesanan : "refund_dicatat_oleh (T5)"
     pesanan ||--o{ item_pesanan : "id_pesanan"
     batch_produk ||--o{ item_pesanan : "id_batch_produk"
@@ -198,6 +205,7 @@ erDiagram
 
     pesanan ||--o{ pembayaran : "id_pesanan"
     pengguna |o--o{ pembayaran : "diunggah_oleh (T2)"
+    pengguna |o--o{ pembayaran : "diverifikasi_oleh (T3)"
 ```
 
 ---
@@ -211,8 +219,8 @@ erDiagram
 | **M3** | Master Batch | `batch`, `batch_produk` | Admin (`IsAdmin`), rentang `tanggal_mulai`–`tanggal_selesai` | `batch_produk.id_batch` → `batch`; `batch_produk.id_produk` → `produk` | — | Periode pre-order (`UPCOMING`/`ACTIVE`/`CLOSED`) dan kuota produk per batch. |
 | **T1** | Checkout Pesanan | `pesanan`, `item_pesanan`, `nilai_kustom_pesanan` | Aktor: `pesanan.id_pengguna` → `pengguna`; Waktu: `tanggal_pesanan`, `batas_pembayaran` | `pesanan.id_pengguna` → `pengguna`; `item_pesanan.id_pesanan` → `pesanan`; `item_pesanan.id_batch_produk` → `batch_produk`; `item_pesanan.id_varian` → `varian_produk`; `item_pesanan.id_template_kustom` → `template_kustom` | `pesanan` → `item_pesanan` → `batch_produk` → `batch` & `produk` → `kategori` | Header menyimpan kode, waktu, total, pemilik, dan batas bayar; detail menyimpan snapshot harga & kuantitas. |
 | **T2** | Unggah Bukti Pembayaran | `pembayaran` | Aktor: `pembayaran.diunggah_oleh` → `pengguna` (**A10**); Waktu: `diunggah_pada` | `pembayaran.id_pesanan` → `pesanan`; `pembayaran.diunggah_oleh` → `pengguna` (`SET NULL`) | `pembayaran` → `pesanan` → `item_pesanan` → `batch_produk` → `batch` & `produk` | Menyimpan path file privat (`local` disk), nominal, dan status `MENUNGGU VERIFIKASI`. |
-| **T3** | Verifikasi Pembayaran | `pembayaran`, `pesanan` | Aktor: *(gap `B05` — belum ada FK pemeriksa)*; Waktu: `diverifikasi_pada` | `pembayaran.id_pesanan` → `pesanan` | Sama seperti T2 | Memperbarui `pembayaran.status` (`TERVERIFIKASI`/`DITOLAK`), `diverifikasi_pada`, `catatan_verifikasi`, dan `pesanan.status`. |
-| **T4** | Penjadwalan & Serah Terima | `pesanan` | Aktor: *(gap `B08` — belum ada FK petugas penyerah)*; Waktu jadwal: `mulai_ambil`–`akhir_ambil` | `pesanan.id_pengguna` → `pengguna` (pemilik) | `pesanan` → `item_pesanan` → `batch_produk` → `batch` & `produk` | **Dicatat langsung pada tabel `pesanan`:** `lokasi_ambil`, `mulai_ambil`, `akhir_ambil`, `kontak_ambil`, dan `status` (`SIAP DIAMBIL` → `SELESAI`). |
+| **T3** | Verifikasi Pembayaran | `pembayaran`, `pesanan` | Aktor: `pembayaran.diverifikasi_oleh` → `pengguna` (**B05**); Waktu: `diverifikasi_pada` | `pembayaran.id_pesanan` → `pesanan`; `pembayaran.diverifikasi_oleh` → `pengguna` (`SET NULL`) | Sama seperti T2 | Memperbarui `pembayaran.status` (`TERVERIFIKASI`/`DITOLAK`), `diverifikasi_pada`, `diverifikasi_oleh`, `catatan_verifikasi`, dan `pesanan.status`. |
+| **T4** | Penjadwalan & Serah Terima | `pesanan` | Aktor: `pesanan.diserahkan_oleh` → `pengguna` (**B08**); Waktu jadwal: `mulai_ambil`–`akhir_ambil`; Realisasi: `diserahkan_pada` | `pesanan.id_pengguna` → `pengguna` (pemilik); `pesanan.diserahkan_oleh` → `pengguna` (`SET NULL`) | `pesanan` → `item_pesanan` → `batch_produk` → `batch` & `produk` | **Dicatat langsung pada tabel `pesanan`:** jadwal (`lokasi_ambil`, `mulai_ambil`, `akhir_ambil`, `kontak_ambil`) dipisah dari realisasi (`diserahkan_pada`, `diserahkan_oleh`) saat status `SELESAI`. |
 | **T5** | Pembatalan & Refund | `pesanan` | Aktor: `pesanan.refund_dicatat_oleh` → `pengguna` (**C05**); Waktu: `refund_dicatat_pada` | `pesanan.id_pengguna` → `pengguna`; `pesanan.refund_dicatat_oleh` → `pengguna` (`SET NULL`) | `pesanan` → `item_pesanan` → `batch_produk` → `batch` & `produk` | **Dicatat langsung pada tabel `pesanan`:** `alasan_batal`, `status_refund`, `nominal_refund`, `referensi_refund`, `refund_dicatat_pada`, dan `refund_dicatat_oleh`. |
 
 ---
@@ -241,6 +249,6 @@ Untuk menelusuri satu baris `pembayaran` (mis. `id_pembayaran = P`) hingga ke ma
 | --- | --- | --- | --- |
 | 1 | Normalisasi role pengguna | Tabel `roles` (`ADMIN`, `CUSTOMER`) telah dibuat dan dihubungkan via `pengguna.role_id` (`ON DELETE RESTRICT`). | **Selesai** — `A03` / `A07` (Anggota 1) |
 | 2 | Aktor pengunggah bukti (T2) | `pembayaran.diunggah_oleh` memiliki FK valid ke `pengguna.id_pengguna` (`ON DELETE SET NULL`). | **Selesai** — `A10` (Anggota 1) |
-| 3 | Aktor pemeriksa pembayaran (T3) | `pembayaran` belum menyimpan FK admin pemeriksa ke `pengguna.id_pengguna`. | **Terbuka** — `B05` (Anggota 2, menunggu PR `B11`) |
-| 4 | Aktor & waktu realisasi serah terima (T4) | `pesanan` baru menyimpan jadwal (`lokasi_ambil`, `mulai_ambil`, `akhir_ambil`, `kontak_ambil`), belum ada kolom/FK petugas penyerah dan timestamp aktual saat `SELESAI`. | **Terbuka** — `B08` (Anggota 2, menunggu PR `B11`) |
+| 3 | Aktor pemeriksa pembayaran (T3) | `pembayaran.diverifikasi_oleh` memiliki FK valid ke `pengguna.id_pengguna` (`ON DELETE SET NULL`). | **Selesai** — `B05` (Anggota 2) |
+| 4 | Aktor & waktu realisasi serah terima (T4) | `pesanan.diserahkan_oleh` (`ON DELETE SET NULL`) dan `pesanan.diserahkan_pada` (serta `dibatalkan_oleh`/`dibatalkan_pada`) memisahkan jadwal dari realisasi `SELESAI`. | **Selesai** — `B08` (Anggota 2) |
 | 5 | Aktor pencatat refund (T5) | `pesanan.refund_dicatat_oleh` memiliki FK valid ke `pengguna.id_pengguna` (`ON DELETE SET NULL`) dengan remediasi data historis. | **Selesai** — `C05` (Anggota 3) |

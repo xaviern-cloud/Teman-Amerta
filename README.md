@@ -12,11 +12,11 @@ Aplikasi web pre-order perlengkapan dan atribut kegiatan kampus (PKKMB AMERTA & 
 
 > Kolom NIM dan status tinjauan anggota menunggu pengisian & konfirmasi langsung oleh masing-masing anggota sebelum pengumpulan final.
 
-| Peran | Nama | NIM | Tugas Nyata & Bukti Implementasi |
-| --- | --- | --- | --- |
-| Anggota 1 (Ketua) | Bariq | `[Menunggu konfirmasi NIM]` | Autentikasi & RBAC (`roles` + `pengguna.role_id` pada `A03`/`A07`), **M1** Produk & Template Kustom, **T1** Checkout atomik, **T2** Unggah bukti (`pembayaran.diunggah_oleh` pada `A10`). |
-| Anggota 2 | Safa | `[Menunggu konfirmasi NIM]` | **M2** Kategori, **T3** Verifikasi pembayaran, **T4** Penjadwalan & serah terima, tampilan Guest/Customer. *(Catatan: sinkronisasi `B05`/`B08`/`B11` pada `origin/fitur/kategori-dan-pemenuhan` masih menunggu penggabungan ke `develop2`.)* |
-| Anggota 3 | Awan | `[Menunggu konfirmasi NIM]` | **M3** Batch (`BatchController`, `BatchCrudTest`, `BatchIndexTest`), **T5** Pembatalan & Refund (`refund_dicatat_oleh` FK, `RefundRecordTest`, `RefundBranchesTest`), Rekap per Batch (`Admin\OrderController@recap`, `BatchRecapControllerTest`), `DemoScenariosSeeder`, Suite QA (`QaIntegrationSuiteTest`), serta ERD & Dokumentasi. |
+| Nama | NIM | Peran | Master / Transaksi | Bagian yang Dikerjakan (Tugas Nyata & Bukti) |
+| --- | --- | --- | --- | --- |
+| Bariq | `082` | Anggota 1 (Ketua) | **M1**, **T1**, **T2** | Pengelolaan repository/branch, autentikasi & RBAC (`roles` + `pengguna.role_id` pada `A03`/`A07`), **M1** Produk & Template Kustom, **T1** Checkout atomik, **T2** Unggah bukti (`pembayaran.diunggah_oleh` pada `A10`). |
+| Safa | `087` | Anggota 2 | **M2**, **T3**, **T4** | **M2** Kategori, **T3** Verifikasi pembayaran, **T4** Penjadwalan & serah terima, tampilan Guest/Customer. *(Catatan: sinkronisasi `B05`/`B08`/`B11` pada `origin/fitur/kategori-dan-pemenuhan` menunggu penggabungan ke `develop2`.)* |
+| Awan | `092` | Anggota 3 | **M3**, **T5**, Rekap, Docker | **M3** Batch (`BatchController`, `BatchCrudTest`, `BatchIndexTest`), **T5** Pembatalan & Refund (`refund_dicatat_oleh` FK, `RefundRecordTest`, `RefundBranchesTest`), Rekap Query Builder (`Admin\OrderController@recap`, `BatchRecapControllerTest`), `DemoScenariosSeeder`, Suite QA (`QaIntegrationSuiteTest`), ERD & Dokumentasi, serta konfigurasi Docker (`Dockerfile`, `compose.yaml`). |
 
 ---
 
@@ -49,7 +49,21 @@ Berdasarkan [composer.json](composer.json) dan [package.json](package.json):
 
 ---
 
-## 4. Matriks Akses (Guest / Customer / Admin)
+## 4. Matriks Hak Akses (Lampiran A — Guest / Customer / Admin)
+
+Keterangan sel: **C** (*create*), **R** (*read*), **U** (*update*), **D** (*delete*), **`-`** (tidak ada akses; Guest dialihkan ke `/login`, Customer ditolak dengan `403` pada `/admin/*` dan `404` pada transaksi milik pelanggan lain).
+
+| Fitur | Guest | Customer (Role 2) | Admin (Role 1) |
+| --- | --- | --- | --- |
+| **M1** Produk & Template Kustom | R (katalog publik) | R (katalog publik) | C R U D |
+| **M2** Kategori | R (daftar kategori) | R (daftar kategori) | C R U D |
+| **M3** Batch Pre-Order | R (info batch aktif) | R (info batch aktif) | C R U D |
+| **T1** Keranjang & Checkout | - | C R U D (miliknya) | R |
+| **T2** Unggah Bukti Pembayaran | - | C R (miliknya) | R (unduh bukti privat) |
+| **T3** Verifikasi Pembayaran & Pengaturan Metode | - | R (status miliknya) | R U |
+| **T4** Penjadwalan & Serah Terima | - | R (jadwal miliknya) | R U |
+| **T5** Pembatalan & Refund | - | R (miliknya) | R U |
+| **Laporan Rekap & Ekspor** | - | - | R |
 
 Mekanisme kontrol akses pada [routes/web.php](routes/web.php) dan [IsAdmin.php](app/Http/Middleware/IsAdmin.php):
 - **Publik:** Dapat diakses tanpa login.
@@ -122,6 +136,18 @@ Mekanisme kontrol akses pada [routes/web.php](routes/web.php) dan [IsAdmin.php](
    php artisan serve
    ```
    *(Untuk pengembangan dengan hot-reload aset, jalankan `npm run dev` pada terminal terpisah.)*
+
+### Alternatif Menjalankan dengan Docker (Opsional)
+
+Repositori menyediakan [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), dan [.dockerignore](.dockerignore) (berisi service `app`, `db` PostgreSQL 16, dan `scheduler` untuk `pesanan:expire`):
+
+```bash
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan db:seed --force
+```
+
+Aplikasi dapat diakses pada `http://localhost:8000` (pastikan port `8000` dan `5432` lokal tidak sedang bentrok).
 
 ---
 
