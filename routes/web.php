@@ -70,10 +70,22 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 */
 Route::middleware(['auth'])->group(function () {
 
-    // Dashboard User Biasa
+    // Dashboard User Biasa (Customer)
+    // Admin diarahkan ke halaman admin, pelanggan melihat dashboard pribadi.
     Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->middleware('verified')->name('dashboard');
+        if (strtoupper(auth()->user()->peran) === 'ADMIN') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        $recentOrders = \App\Models\Pesanan::where('id_pengguna', auth()->id())
+            ->withCount('itemPesanan')
+            ->with(['pembayaran' => fn ($q) => $q->orderByDesc('id_pembayaran')])
+            ->orderByDesc('tanggal_pesanan')
+            ->take(3)
+            ->get();
+
+        return view('dashboard', compact('recentOrders'));
+    })->name('dashboard');
 
     Route::get('/akun/pesanan', [OrderController::class, 'myOrders'])->name('orders.mine');
     Route::get('/akun/pesanan/{pesanan}', [OrderController::class, 'myOrderShow'])->name('orders.mine.show');
