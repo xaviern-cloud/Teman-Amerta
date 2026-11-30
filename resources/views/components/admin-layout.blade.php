@@ -13,7 +13,6 @@
 <body class="storefront min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
     <aside class="admin-sidebar border-b-[6px] border-[#ffe259] bg-[#153373] text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r-[6px]">
         <div class="flex h-16 items-center gap-3 border-b border-white/15 px-5">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#153373] bg-[#ffe259] font-display text-sm font-bold text-[#153373] shadow-[2px_2px_0_#d45990]">TA</span>
             <div>
                 <p class="font-display text-sm font-bold tracking-tight text-white">TemanAmerta</p>
                 <p class="text-xs text-[#ffe259]">Panel admin</p>
