@@ -42,7 +42,7 @@ class OrderController extends Controller
     {
         abort_unless((int) $pesanan->id_pengguna === (int) $request->user()->getKey(), 404);
         $pesanan->load([
-            'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'),
+            'pembayaran' => fn ($query) => $query->with('pengunggah')->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
             'itemPesanan.nilaiKustomPesanan',
         ]);
