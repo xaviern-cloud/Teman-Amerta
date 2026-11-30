@@ -14,7 +14,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <a href="{{ route('orders.mine.show', $order) }}" class="font-semibold text-amerta-primary hover:underline">{{ $order->kode_pesanan }}</a>
-                            <p class="mt-1 text-xs text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->format('d M Y, H:i') }} · {{ $order->item_pesanan_count }} baris barang</p>
+                            <p class="mt-1 text-xs text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB · {{ $order->item_pesanan_count }} baris barang</p>
                         </div>
                         <span class="rounded-full bg-amerta-surface px-3 py-1.5 text-xs font-semibold text-amerta-navy">{{ $order->status }}</span>
                     </div>

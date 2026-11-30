@@ -17,7 +17,7 @@
         <div>
             <a href="{{ route('orders.mine') }}" class="text-sm font-semibold text-amerta-muted hover:text-amerta-primary">← Kembali ke pesanan saya</a>
             <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
-                <div><p class="text-xs font-semibold uppercase tracking-wide text-amerta-muted">Detail pesanan</p><h1 class="mt-1 font-display text-2xl font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</h1><p class="mt-1 text-sm text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($pesanan->tanggal_pesanan)->format('d M Y, H:i') }}</p></div>
+                <div><p class="text-xs font-semibold uppercase tracking-wide text-amerta-muted">Detail pesanan</p><h1 class="mt-1 font-display text-2xl font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</h1><p class="mt-1 text-sm text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($pesanan->tanggal_pesanan)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p></div>
                 <span class="rounded-full bg-amerta-surface px-3 py-1.5 text-sm font-semibold text-amerta-navy">{{ $pesanan->status }}</span>
             </div>
         </div>

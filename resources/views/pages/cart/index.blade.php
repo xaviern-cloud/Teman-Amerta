@@ -5,7 +5,7 @@
         @if (session('success'))
             <div class="rounded-lg bg-amerta-soft p-4 text-sm text-amerta-navy" role="status">{{ session('success') }}</div>
         @endif
-        @if (session('error'))
+        @if (session('error') && $cart->itemKeranjang->isNotEmpty())
             <div class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800" role="alert">{{ session('error') }}</div>
         @endif
         @error('cart')<div class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror

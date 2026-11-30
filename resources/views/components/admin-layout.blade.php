@@ -10,83 +10,56 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
-    <aside class="border-b border-amerta-border bg-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
-        <div class="flex h-16 items-center gap-3 border-b border-amerta-border px-5">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amerta-primary text-sm font-bold text-white">TA</span>
+<body class="storefront min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
+    <aside class="admin-sidebar border-b-[6px] border-[#ffe259] bg-[#153373] text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r-[6px]">
+        <div class="flex h-16 items-center gap-3 border-b border-white/15 px-5">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#153373] bg-[#ffe259] font-display text-sm font-bold text-[#153373] shadow-[2px_2px_0_#d45990]">TA</span>
             <div>
-                <p class="font-display text-sm font-bold text-amerta-navy">TemanAmerta</p>
-                <p class="text-xs text-amerta-muted">Panel admin</p>
+                <p class="font-display text-sm font-bold tracking-tight text-white">TemanAmerta</p>
+                <p class="text-xs text-[#ffe259]">Panel admin</p>
             </div>
         </div>
 
-        <nav class="flex gap-2 overflow-x-auto p-3 md:block md:space-y-1" aria-label="Menu admin">
-            <a href="{{ route('admin.dashboard') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.dashboard'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.dashboard'),
-            ])>Dashboard</a>
-            <a href="{{ route('admin.produk.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.produk.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.produk.*'),
-            ])>Produk</a>
-            <a href="{{ route('admin.kategori.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.kategori.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.kategori.*'),
-            ])>Kategori</a>
-            <a href="{{ route('admin.batch.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.batch.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.batch.*'),
-            ])>Batch pre-order</a>
-            <a href="{{ route('admin.template-kustom.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.template-kustom.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.template-kustom.*'),
-            ])>Template kustom</a>
-            <a href="{{ route('admin.pesanan.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.pesanan.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.pesanan.*'),
-            ])>Pesanan</a>
-            <a href="{{ route('admin.pembayaran.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.pembayaran.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.pembayaran.*'),
-            ])>Verifikasi pembayaran</a>
-            <a href="{{ route('admin.pengguna.index') }}" @class([
-                'block shrink-0 rounded-lg px-3 py-2.5 text-sm font-medium transition',
-                'bg-amerta-surface text-amerta-navy' => request()->routeIs('admin.pengguna.*'),
-                'text-amerta-secondary-text hover:bg-amerta-surface' => !request()->routeIs('admin.pengguna.*'),
-            ])>Pengguna</a>
+        <nav class="flex gap-2 overflow-x-auto p-3 md:flex-1 md:block md:space-y-1.5 md:overflow-y-auto" aria-label="Menu admin">
+            @php
+                $adminNav = [
+                    ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
+                    ['Produk', 'admin.produk.index', 'admin.produk.*'],
+                    ['Kategori', 'admin.kategori.index', 'admin.kategori.*'],
+                    ['Batch pre-order', 'admin.batch.index', 'admin.batch.*'],
+                    ['Template kustom', 'admin.template-kustom.index', 'admin.template-kustom.*'],
+                    ['Pesanan', 'admin.pesanan.index', 'admin.pesanan.*'],
+                    ['Verifikasi pembayaran', 'admin.pembayaran.index', 'admin.pembayaran.*'],
+                    ['Pengguna', 'admin.pengguna.index', 'admin.pengguna.*'],
+                ];
+            @endphp
+            @foreach ($adminNav as [$label, $route, $pattern])
+                <a href="{{ route($route) }}"
+                   class="admin-nav-link block shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-bold"
+                   @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
         </nav>
 
-        <div class="hidden border-t border-amerta-border p-4 md:absolute md:bottom-0 md:left-0 md:block md:w-64">
-            <p class="truncate text-sm font-semibold text-amerta-navy">{{ auth()->user()?->nama ?? 'Admin' }}</p>
-            <p class="truncate text-xs text-amerta-muted">{{ auth()->user()?->email }}</p>
+        <div class="hidden border-t border-white/15 bg-[#0f2658]/60 p-4 md:block">
+            <p class="truncate text-sm font-bold text-white">{{ auth()->user()?->nama ?? 'Admin' }}</p>
+            <p class="truncate text-xs text-white/75">{{ auth()->user()?->email }}</p>
             <form method="POST" action="{{ route('logout') }}" class="mt-3">
                 @csrf
-                <button class="text-sm font-medium text-amerta-muted hover:text-amerta-navy">Keluar</button>
+                <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-[#ffe259] hover:text-[#153373]">Keluar</button>
             </form>
         </div>
     </aside>
 
     <main class="min-w-0 flex-1">
-        <header class="flex min-h-16 items-center justify-between border-b border-amerta-border bg-white px-4 sm:px-6 lg:px-8">
-            <h1 class="font-display text-lg font-bold text-amerta-navy">{{ $header ?? 'Admin' }}</h1>
-            <form method="POST" action="{{ route('logout') }}" class="md:hidden">@csrf<button class="nav-quiet">Keluar</button></form>
-            <span class="hidden rounded-full bg-amerta-surface px-3 py-1 text-xs font-medium text-amerta-muted sm:inline-flex">TemanAmerta</span>
+        <header class="flex min-h-16 items-center justify-between gap-3 border-b-2 border-[#153373] bg-white px-4 sm:px-6 lg:px-8">
+            <h1 class="font-display text-lg font-bold text-[#153373]">{{ $header ?? 'Admin' }}</h1>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('home') }}" class="hidden rounded-lg border-2 border-[#153373] bg-amerta-surface px-3 py-1.5 text-xs font-bold text-[#153373] transition hover:-translate-y-0.5 hover:bg-[#ffe259] sm:inline-flex">Lihat toko &rarr;</a>
+                <form method="POST" action="{{ route('logout') }}" class="md:hidden">@csrf<button type="submit" class="rounded-lg border-2 border-[#153373] px-3 py-1.5 text-xs font-bold text-[#153373]">Keluar</button></form>
+            </div>
         </header>
         <div class="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
             {{ $slot }}
-        </div>
-        <div class="px-4 pb-4 md:hidden">
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="text-sm font-medium text-amerta-muted hover:text-amerta-navy">Keluar</button>
-            </form>
         </div>
     </main>
 </body>

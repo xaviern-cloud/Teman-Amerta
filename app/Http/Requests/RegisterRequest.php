@@ -16,8 +16,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'nama'     => ['required', 'string', 'max:150'],
-            'email'    => ['required', 'email', 'unique:pengguna,email'],
-            'no_hp'    => ['required', 'string', 'max:15'],
+            'email'    => ['required', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]+$/', 'unique:pengguna,email'],
+            'no_hp'    => ['required', 'string', 'regex:/^[0-9+\-\s]{8,15}$/'],
             'password' => [
                 'required',
                 'string',
@@ -37,8 +37,10 @@ class RegisterRequest extends FormRequest
             'nama.required'     => 'Nama lengkap wajib diisi.',
             'email.required'    => 'Email wajib diisi.',
             'email.email'       => 'Format email tidak valid.',
+            'email.regex'       => 'Format email harus menyertakan domain yang valid (mis. nama@domain.com).',
             'email.unique'      => 'Email sudah terdaftar.',
             'no_hp.required'    => 'Nomor HP wajib diisi.',
+            'no_hp.regex'       => 'Nomor HP harus berupa 8–15 digit angka.',
             'password.required' => 'Password wajib diisi.',
             'password.min'      => 'Password minimal 8 karakter.',
             'password.confirmed'=> 'Konfirmasi password tidak cocok.',

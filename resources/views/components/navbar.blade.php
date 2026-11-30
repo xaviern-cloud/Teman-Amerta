@@ -2,11 +2,14 @@
     $product = request()->route('produk');
     $authParams = $product ? ['produk' => $product] + \App\Support\CatalogNavigation::detailParams(request()) : [];
     $searchTerm = request()->routeIs('pages.catalog.index') ? request()->query('q') : '';
+    $cartCount = auth()->check()
+        ? (int) \App\Models\ItemKeranjang::whereHas('keranjang', fn ($q) => $q->where('id_pengguna', auth()->id()))->sum('jumlah')
+        : 0;
     $links = [
-        ['Beranda', '', 'home', ['home']],
-        ['Katalog', 'Produk', 'pages.catalog.index', ['pages.catalog.*']],
-        ['Lacak', 'Pesanan', 'orders.track.form', ['orders.track*', 'home.pesanan']],
-        ['Panduan Buku', 'Fakultas', 'panduan_buku_fakultas', ['panduan_buku_fakultas', 'guidebooks.show']],
+        ['Beranda', 'home', ['home']],
+        ['Katalog', 'pages.catalog.index', ['pages.catalog.*']],
+        ['Lacak Pesanan', 'orders.track.form', ['orders.track*', 'home.pesanan']],
+        ['Panduan', 'panduan_buku_fakultas', ['panduan_buku_fakultas', 'guidebooks.show']],
     ];
 @endphp
 <header class="shop-header">
@@ -14,9 +17,9 @@
         <a href="{{ route('home') }}" class="shop-wordmark" aria-label="Beranda TemanAmerta">TemanAmerta</a>
 
         <nav class="shop-header-nav" aria-label="Navigasi utama">
-            @foreach ($links as [$label, $secondLine, $route, $patterns])
-                <a class="shop-header-tab" href="{{ route($route) }}" @if(request()->routeIs(...$patterns)) aria-current="page" @endif>
-                    <span>{{ $label }}@if ($secondLine) <span class="block">{{ $secondLine }}</span>@endif</span>
+            @foreach ($links as [$label, $route, $patterns])
+                <a class="shop-header-tab whitespace-nowrap" href="{{ route($route) }}" @if(request()->routeIs(...$patterns)) aria-current="page" @endif>
+                    <span>{{ $label }}</span>
                 </a>
             @endforeach
         </nav>
@@ -29,10 +32,13 @@
         </form>
 
         <div class="shop-header-actions">
-            <a href="{{ route('cart.index') }}" class="shop-header-icon" aria-label="Keranjang belanja" title="Keranjang belanja" @if(request()->routeIs('cart.index')) aria-current="page" @endif>
+            <a href="{{ route('cart.index') }}" class="shop-header-icon relative" aria-label="Keranjang belanja" title="Keranjang belanja" @if(request()->routeIs('cart.index')) aria-current="page" @endif>
                 <span class="shop-cart-symbol">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h3l2.2 11h10.9l2.5-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
                 </span>
+                @if ($cartCount > 0)
+                    <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amerta-primary px-1 text-[11px] font-bold leading-none text-white">{{ $cartCount > 99 ? '99+' : $cartCount }}</span>
+                @endif
             </a>
             <details class="shop-header-account" x-on:click.outside="$el.open = false" x-on:keydown.escape="if ($el.open) { $el.open = false; $refs.accountButton.focus() }" x-data>
                 <summary class="shop-header-icon" aria-label="Menu akun" title="Menu akun" x-ref="accountButton">

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NilaiKustomPesanan;
+use App\Models\PaymentSetting;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use App\Services\PaymentReservation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentVerificationController extends Controller
 {
-    /** Tampilkan pembayaran yang menunggu pemeriksaan. */
+    /** Tampilkan pembayaran yang menunggu pemeriksaan serta pengaturan tujuan pembayaran. */
     public function index(): View
     {
         $payments = Pembayaran::query()
@@ -25,7 +27,39 @@ class PaymentVerificationController extends Controller
             ->orderBy('diunggah_pada')
             ->paginate(20);
 
-        return view('admin.pembayaran.index', compact('payments'));
+        $paymentSetting = PaymentSetting::current();
+        $activeDestination = PaymentReservation::destination();
+
+        return view('admin.pembayaran.index', compact('payments', 'paymentSetting', 'activeDestination'));
+    }
+
+    /** Perbarui metode dan rekening tujuan pembayaran yang tampil ke pelanggan. */
+    public function updateMethod(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'bank' => ['required', 'string', 'max:100'],
+            'account' => ['required', 'string', 'max:100'],
+            'recipient' => ['required', 'string', 'max:150'],
+            'instructions' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'bank.required' => 'Nama bank atau metode pembayaran wajib diisi.',
+            'account.required' => 'Nomor rekening atau tujuan pembayaran wajib diisi.',
+            'recipient.required' => 'Nama penerima wajib diisi.',
+        ]);
+
+        PaymentSetting::updateOrCreate(
+            ['id' => PaymentSetting::current()?->id ?? 1],
+            [
+                'bank' => trim($data['bank']),
+                'account' => trim($data['account']),
+                'recipient' => trim($data['recipient']),
+                'instructions' => filled($data['instructions'] ?? null) ? trim($data['instructions']) : null,
+                'updated_by' => $request->user()?->getKey(),
+            ]
+        );
+
+        return redirect()->route('admin.pembayaran.index')
+            ->with('success', 'Metode dan tujuan pembayaran berhasil diperbarui.');
     }
 
     /** Tandai pembayaran sudah sesuai dan mulai proses pemenuhan. */

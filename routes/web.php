@@ -99,6 +99,8 @@ Route::middleware(['auth'])->group(function () {
     */
     Route::middleware([IsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
 
+    Route::redirect('/', '/admin/dashboard');
+
     Route::get('/dashboard', function () {
         $totalProduk = Produk::count();
         $produkAktif = Produk::where('status', 'AKTIF')->count();
@@ -128,6 +130,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/pesanan/{pesanan}/refund', [AdminOrderController::class, 'recordRefund'])->name('pesanan.refund');
     Route::patch('/pesanan/{pesanan}/status', [AdminOrderController::class, 'updateStatus'])->name('pesanan.status');
     Route::get('/pembayaran', [PaymentVerificationController::class, 'index'])->name('pembayaran.index');
+    Route::put('/pembayaran/metode', [PaymentVerificationController::class, 'updateMethod'])->name('pembayaran.method.update');
     Route::patch('/pembayaran/{pembayaran}/verifikasi', [PaymentVerificationController::class, 'approve'])->name('pembayaran.approve');
     Route::patch('/pembayaran/{pembayaran}/tolak', [PaymentVerificationController::class, 'reject'])->name('pembayaran.reject');
     Route::get('/pembayaran/{pembayaran}/bukti', [PaymentVerificationController::class, 'downloadProof'])->name('pembayaran.bukti');

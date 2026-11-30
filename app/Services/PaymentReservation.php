@@ -2,15 +2,30 @@
 
 namespace App\Services;
 
+use App\Models\PaymentSetting;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\VarianProduk;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PaymentReservation
 {
     public static function destination(): ?array
     {
+        if (Schema::hasTable('payment_settings')) {
+            $setting = PaymentSetting::current();
+            if ($setting && filled($setting->bank) && filled($setting->account) && filled($setting->recipient)) {
+                return [
+                    'bank' => $setting->bank,
+                    'account' => $setting->account,
+                    'recipient' => $setting->recipient,
+                    'instructions' => $setting->instructions,
+                    'demo' => false,
+                ];
+            }
+        }
+
         $bank = config('payment.bank');
         $account = config('payment.account');
         $recipient = config('payment.recipient');

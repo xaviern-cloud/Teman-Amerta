@@ -85,6 +85,11 @@
                 <x-shopping-total label="Total pembayaran" :amount="$total" :units="$cart->itemKeranjang->sum('jumlah')" />
                 <div class="space-y-4 p-5 sm:p-6">
                     @if ($destination)
+                        <div class="rounded-lg border border-amerta-border bg-amerta-surface p-3.5 text-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-amerta-muted">Tujuan pembayaran</p>
+                            <p class="mt-1 font-semibold text-amerta-navy">{{ $destination['bank'] }} · {{ $destination['account'] }}</p>
+                            <p class="text-xs text-amerta-secondary-text">a.n. {{ $destination['recipient'] }}</p>
+                        </div>
                         <p class="text-sm leading-relaxed text-amerta-secondary-text">Stok dicadangkan selama {{ config('payment.minutes') }} menit. Kirim bukti sebelum batas waktu.</p>
                         @if ($destination['demo'])<p class="rounded-lg bg-amerta-soft px-4 py-3 text-sm font-semibold text-amerta-primary">Simulasi pembayaran · Jangan transfer uang.</p>@endif
                         <x-button type="submit" class="w-full">Cadangkan stok dan lanjut bayar</x-button>

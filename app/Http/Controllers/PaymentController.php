@@ -22,6 +22,11 @@ class PaymentController extends Controller
         abort_unless((int) $pesanan->id_pengguna === (int) $request->user()->getKey(), 404);
         $request->validate([
             'payment_proof' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+        ], [
+            'payment_proof.required' => 'File bukti pembayaran wajib dipilih.',
+            'payment_proof.image' => 'Bukti pembayaran harus berupa file gambar.',
+            'payment_proof.mimes' => 'Format bukti pembayaran harus JPG, PNG, atau WebP.',
+            'payment_proof.max' => 'Ukuran bukti pembayaran maksimal 5 MB.',
         ]);
 
         $path = $request->file('payment_proof')->store('payment-proofs', 'local');

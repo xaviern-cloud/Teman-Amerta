@@ -9,7 +9,6 @@
             <a href="{{ route('pages.catalog.index') }}">Lihat Katalog Produk <span aria-hidden="true">&rarr;</span></a>
             <a href="{{ route('orders.track.form') }}">Lacak Status Pesanan</a>
         </div>
-        <ul class="intro-tags" aria-label="Layanan"><li>Pembayaran manual</li><li>Custom ID Card</li><li>Verifikasi admin</li></ul>
     </div>
     <aside class="intro-batch" aria-label="Informasi batch pre-order">
         <div class="flex flex-wrap items-center gap-3">

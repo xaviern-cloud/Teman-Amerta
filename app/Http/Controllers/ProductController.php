@@ -44,8 +44,52 @@ class ProductController extends Controller
         $textFilter = static fn ($key) => is_string($request->query($key))
             ? mb_substr(trim($request->query($key)), 0, 100) : '';
         $search = $textFilter('q');
+        $selectedType = mb_strtolower($textFilter('jenis'));
         $choice = $textFilter('pilihan');
         $availableOnly = $request->boolean('tersedia');
+
+        $kategoriList = Kategori::whereHas('produk', fn ($p) => $p->where('status', 'AKTIF'))->orderBy('nama')->get();
+        $selectedCategoryModel = $selectedCategory
+            ? $kategoriList->firstWhere('id_kategori', $selectedCategory)
+            : null;
+        $isClothingCategory = $selectedCategoryModel
+            && mb_strtolower(trim($selectedCategoryModel->nama)) === 'pakaian';
+
+        $clothingTypePatterns = [
+            'baju' => ['kemeja', 'kaos', 'baju', 'jaket', 'almamater', 'jilbab', 'kerudung'],
+            'celana' => ['celana', 'rok', 'bawahan'],
+            'sepatu' => ['sepatu', 'pantofel', 'sandal'],
+        ];
+        if (!$isClothingCategory || !array_key_exists($selectedType, $clothingTypePatterns)) {
+            $selectedType = '';
+        }
+
+        $applyClothingType = static function ($q) use ($isClothingCategory, $selectedType, $clothingTypePatterns): void {
+            if (!$isClothingCategory || $selectedType === '') {
+                return;
+            }
+            $keywords = $clothingTypePatterns[$selectedType];
+            $q->where(function ($sub) use ($keywords): void {
+                foreach ($keywords as $word) {
+                    $sub->orWhereRaw('lower(produk.nama) like ?', ['%' . $word . '%']);
+                }
+            });
+        };
+
+        $canPickVariant = $selectedCategory && (!$isClothingCategory || $selectedType !== '');
+        $choices = $canPickVariant
+            ? VarianProduk::query()
+                ->join('produk', 'produk.id_produk', '=', 'varian_produk.id_produk')
+                ->where('produk.status', 'AKTIF')
+                ->where('produk.id_kategori', $selectedCategory)
+                ->tap($applyClothingType)
+                ->distinct()
+                ->orderBy('varian_produk.nama')
+                ->pluck('varian_produk.nama')
+            : collect();
+        if (!$canPickVariant || ($choice !== '' && !$choices->contains($choice))) {
+            $choice = '';
+        }
 
         $query = Produk::query()
             ->with(['kategori', 'varian', 'batchKatalog'])
@@ -55,6 +99,7 @@ class ProductController extends Controller
         if ($selectedCategory) {
             $query->where('id_kategori', $selectedCategory);
         }
+        $applyClothingType($query);
 
         if ($search !== '') {
             $literal = strtr(mb_strtolower($search), ['!' => '!!', '%' => '!%', '_' => '!_']);
@@ -71,15 +116,27 @@ class ProductController extends Controller
         if ($availableOnly) {
             $query->whereHas('batchProduk', fn ($batch) => $batch->denganSisaKuota());
         }
-        $filters = array_filter(['kategori' => $selectedCategory, 'q' => $search, 'pilihan' => $choice,
-            'tersedia' => $availableOnly ? 1 : null], fn ($v) => $v !== null && $v !== '');
+        $filters = array_filter([
+            'kategori' => $selectedCategory,
+            'jenis' => $selectedType,
+            'q' => $search,
+            'pilihan' => $choice,
+            'tersedia' => $availableOnly ? 1 : null,
+        ], fn ($v) => $v !== null && $v !== '');
         $produkList = $query->paginate(12)->appends($filters);
-        $kategoriList = Kategori::whereHas('produk', fn ($p) => $p->where('status', 'AKTIF'))->orderBy('nama')->get();
-        $choices = VarianProduk::whereHas('produk', fn ($p) => $p->where('status', 'AKTIF'))
-            ->distinct()->orderBy('nama')->pluck('nama');
 
-        return view('pages.catalog.index', compact('produkList', 'kategoriList', 'choices', 'filters',
-            'selectedCategory', 'search', 'choice', 'availableOnly'));
+        return view('pages.catalog.index', compact(
+            'produkList',
+            'kategoriList',
+            'choices',
+            'filters',
+            'selectedCategory',
+            'isClothingCategory',
+            'selectedType',
+            'search',
+            'choice',
+            'availableOnly'
+        ));
     }
 
     public function photo(Produk $produk): StreamedResponse

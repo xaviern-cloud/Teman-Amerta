@@ -1,27 +1,17 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
-                </div>
-            </div>
+<x-layouts.app title="Dashboard - TemanAmerta">
+    <section class="mx-auto max-w-3xl space-y-6 rounded-xl border border-amerta-border bg-white p-6 sm:p-8">
+        <div>
+            <p class="text-sm font-medium text-amerta-muted">Akun TemanAmerta</p>
+            <h1 class="mt-1 font-display text-2xl font-bold text-amerta-navy">Selamat datang, {{ auth()->user()?->nama }}</h1>
+            <p class="mt-2 text-sm text-amerta-secondary-text">Silakan jelajahi katalog atau pantau riwayat pesanan Anda.</p>
         </div>
 
-        <form action="{{ route('logout') }}" method="POST">
-    @csrf
-    <button type="submit" style="background: none; border: none; padding: 0; color: red; cursor: pointer; text-decoration: underline;">
-        Logout
-    </button>
-</form>
-
-<a href="{{ url('/admin/dashboard') }}">Ke daftar pengguna</a>
-
-    </div>
-</x-app-layout>
+        <div class="flex flex-wrap gap-3">
+            <x-button href="{{ route('pages.catalog.index') }}">Lihat katalog</x-button>
+            <x-button href="{{ route('orders.mine') }}" variant="secondary">Pesanan saya</x-button>
+            @if (auth()->user()?->isAdmin())
+                <x-button href="{{ route('admin.dashboard') }}" variant="secondary">Panel admin</x-button>
+            @endif
+        </div>
+    </section>
+</x-layouts.app>
