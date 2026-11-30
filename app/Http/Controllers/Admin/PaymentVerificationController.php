@@ -75,6 +75,7 @@ class PaymentVerificationController extends Controller
             $payment->update([
                 'status' => 'TERVERIFIKASI',
                 'diverifikasi_pada' => now(),
+                'diverifikasi_oleh' => auth()->id(),   // B05: catat pemeriksa
                 'catatan_verifikasi' => $data['catatan_verifikasi'] ?? null,
             ]);
             $order->update(['status' => 'DIPROSES']);
@@ -94,11 +95,12 @@ class PaymentVerificationController extends Controller
             $order = Pesanan::query()->whereKey($pembayaran->id_pesanan)->lockForUpdate()->firstOrFail();
             $payment = Pembayaran::query()->whereKey($pembayaran->id_pembayaran)->lockForUpdate()->firstOrFail();
             $this->assertLatestPending($payment, $order);
-            \App\Services\PaymentReservation::releaseStock($order);
+            PaymentReservation::releaseStock($order);
 
             $payment->update([
                 'status' => 'DITOLAK',
                 'diverifikasi_pada' => now(),
+                'diverifikasi_oleh' => auth()->id(),   // B05: catat pemeriksa
                 'catatan_verifikasi' => $data['catatan_verifikasi'],
             ]);
             $order->update(['status' => 'PEMBAYARAN DITOLAK']);
@@ -114,7 +116,7 @@ class PaymentVerificationController extends Controller
 
         return Storage::disk('local')->download(
             $pembayaran->bukti_pembayaran,
-            'bukti-' . $pembayaran->pesanan()->value('kode_pesanan') . '.' . pathinfo($pembayaran->bukti_pembayaran, PATHINFO_EXTENSION),
+            'bukti-'.$pembayaran->pesanan()->value('kode_pesanan').'.'.pathinfo($pembayaran->bukti_pembayaran, PATHINFO_EXTENSION),
         );
     }
 
@@ -125,7 +127,7 @@ class PaymentVerificationController extends Controller
 
         return Storage::disk('local')->download(
             $nilai->referensi_berkas,
-            'dokumen-pesanan-' . $nilai->id_nilai_kustom_pesanan . '.' . pathinfo($nilai->referensi_berkas, PATHINFO_EXTENSION),
+            'dokumen-pesanan-'.$nilai->id_nilai_kustom_pesanan.'.'.pathinfo($nilai->referensi_berkas, PATHINFO_EXTENSION),
         );
     }
 
@@ -138,5 +140,4 @@ class PaymentVerificationController extends Controller
             422,
             'Pembayaran ini sudah diproses atau bukan unggahan terbaru.');
     }
-
 }

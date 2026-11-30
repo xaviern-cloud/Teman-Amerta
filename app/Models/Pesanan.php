@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Pesanan extends Model
 {
     protected $table = 'pesanan';
+
     protected $primaryKey = 'id_pesanan';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -18,15 +20,26 @@ class Pesanan extends Model
         'id_pengguna',
         'batas_pembayaran',
         'tujuan_pembayaran',
-        'lokasi_ambil', 'mulai_ambil', 'akhir_ambil', 'kontak_ambil', 'alasan_batal',
+        'lokasi_ambil', 'mulai_ambil', 'akhir_ambil', 'kontak_ambil',
+        'diserahkan_pada', 'diserahkan_oleh',
+        'alasan_batal', 'dibatalkan_pada', 'dibatalkan_oleh',
         'status_refund', 'nominal_refund', 'referensi_refund', 'refund_dicatat_pada', 'refund_dicatat_oleh',
     ];
 
-    protected $casts = ['batas_pembayaran' => 'datetime', 'tujuan_pembayaran' => 'array',
-        'mulai_ambil' => 'datetime', 'akhir_ambil' => 'datetime', 'refund_dicatat_pada' => 'datetime'];
+    protected $casts = [
+        'batas_pembayaran' => 'datetime',
+        'tujuan_pembayaran' => 'array',
+        'mulai_ambil' => 'datetime',
+        'akhir_ambil' => 'datetime',
+        'diserahkan_pada' => 'datetime',
+        'dibatalkan_pada' => 'datetime',
+        'refund_dicatat_pada' => 'datetime',
+    ];
 
     public const WAITING = 'MENUNGGU PEMBAYARAN';
+
     public const EXPIRED = 'KEDALUWARSA';
+
     public const RELEASED = ['PEMBAYARAN DITOLAK', 'DIBATALKAN', self::EXPIRED];
 
     public function pengguna()
@@ -47,5 +60,17 @@ class Pesanan extends Model
     public function itemPesanan()
     {
         return $this->hasMany(ItemPesanan::class, 'id_pesanan');
+    }
+
+    /** Admin yang menyerahkan barang saat pesanan selesai. */
+    public function petugasSerahTerima()
+    {
+        return $this->belongsTo(Pengguna::class, 'diserahkan_oleh', 'id_pengguna');
+    }
+
+    /** Admin yang mencatat pembatalan pesanan. */
+    public function petugasPembatalan()
+    {
+        return $this->belongsTo(Pengguna::class, 'dibatalkan_oleh', 'id_pengguna');
     }
 }

@@ -9,13 +9,24 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     /**
-     * Tampilkan daftar seluruh kategori beserta jumlah produknya.
+     * Tampilkan daftar kategori dengan pencarian nama, urutan stabil, pagination, dan jumlah produk.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $kategori = Kategori::withCount('produk')->get();
+        $search = trim((string) $request->query('q', ''));
 
-        return view('admin.kategori.index', compact('kategori'));
+        $kategori = Kategori::query()
+            ->withCount('produk')
+            ->when($search !== '', function ($query) use ($search) {
+                $literal = strtr(mb_strtolower($search), ['!' => '!!', '%' => '!%', '_' => '!_']);
+                $query->whereRaw("lower(nama) like ? escape '!'", ['%'.$literal.'%']);
+            })
+            ->orderBy('nama')
+            ->orderBy('id_kategori')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.kategori.index', compact('kategori', 'search'));
     }
 
     /**
@@ -24,12 +35,12 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama'      => 'required|string|max:100|unique:kategori,nama',
+            'nama' => 'required|string|max:100|unique:kategori,nama',
             'deskripsi' => 'nullable|string',
         ], [
             'nama.required' => 'Nama kategori wajib diisi.',
-            'nama.unique'   => 'Nama kategori sudah digunakan.',
-            'nama.max'      => 'Nama kategori maksimal 100 karakter.',
+            'nama.unique' => 'Nama kategori sudah digunakan.',
+            'nama.max' => 'Nama kategori maksimal 100 karakter.',
         ]);
 
         Kategori::create($validated);
@@ -47,12 +58,12 @@ class CategoryController extends Controller
         $primaryKey = $kategori->getKeyName();
 
         $validated = $request->validate([
-            'nama'      => "required|string|max:100|unique:kategori,nama,{$id},{$primaryKey}",
+            'nama' => "required|string|max:100|unique:kategori,nama,{$id},{$primaryKey}",
             'deskripsi' => 'nullable|string',
         ], [
             'nama.required' => 'Nama kategori wajib diisi.',
-            'nama.unique'   => 'Nama kategori sudah digunakan.',
-            'nama.max'      => 'Nama kategori maksimal 100 karakter.',
+            'nama.unique' => 'Nama kategori sudah digunakan.',
+            'nama.max' => 'Nama kategori maksimal 100 karakter.',
         ]);
 
         $kategori->update($validated);

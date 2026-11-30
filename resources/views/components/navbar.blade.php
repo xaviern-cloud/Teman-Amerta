@@ -48,7 +48,12 @@
                 </summary>
                 <div class="shop-account-links">
                     @auth
-                        <a href="{{ route('orders.mine') }}">Pesanan saya</a>
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}">Dashboard admin</a>
+                        @else
+                            <a href="{{ route('dashboard') }}">Dashboard</a>
+                            <a href="{{ route('orders.mine') }}">Pesanan saya</a>
+                        @endif
                         <a href="{{ route('profile.edit') }}">Profil saya</a>
                         <form action="{{ route('logout') }}" method="POST">@csrf<button type="submit">Keluar</button></form>
                     @else
