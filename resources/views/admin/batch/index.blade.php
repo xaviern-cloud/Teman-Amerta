@@ -18,6 +18,21 @@
             <x-button href="{{ route('admin.batch.create') }}">Buat batch</x-button>
         </div>
 
+        <section class="rounded-xl border border-amerta-border bg-white p-4 shadow-neo-sm">
+            <form method="GET" action="{{ route('admin.batch.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <label class="flex-1 space-y-1 text-xs font-semibold text-amerta-muted">
+                    <span>Cari batch</span>
+                    <input type="search" name="q" value="{{ $search }}" placeholder="Nama batch" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2.5 text-sm text-amerta-navy focus:border-amerta-primary focus:outline-none focus:ring-4 focus:ring-emerald-500/10">
+                </label>
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="rounded-lg bg-amerta-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amerta-primary-hover">Cari</button>
+                    @if ($search !== '')
+                        <a href="{{ route('admin.batch.index') }}" class="rounded-lg border border-amerta-border px-4 py-2.5 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Reset</a>
+                    @endif
+                </div>
+            </form>
+        </section>
+
         <div class="grid gap-4 lg:grid-cols-2">
             @forelse ($batchList as $batch)
                 @php
@@ -81,8 +96,16 @@
                 </article>
             @empty
                 <div class="rounded-xl border border-dashed border-amerta-border bg-amerta-surface p-10 text-center lg:col-span-2">
-                    <h2 class="font-display text-lg font-bold text-amerta-navy">Belum ada batch pre-order</h2>
-                    <p class="mt-2 text-sm text-amerta-muted">Buat batch untuk menentukan periode dan kuota produk.</p>
+                    @if ($search !== '')
+                        <h2 class="font-display text-lg font-bold text-amerta-navy">Batch tidak ditemukan</h2>
+                        <p class="mt-2 text-sm text-amerta-muted">Tidak ada batch yang cocok dengan pencarian "{{ $search }}".</p>
+                        <div class="mt-4">
+                            <a href="{{ route('admin.batch.index') }}" class="inline-flex rounded-lg border border-amerta-border bg-white px-4 py-2 text-sm font-semibold text-amerta-navy transition hover:bg-amerta-surface">Tampilkan semua batch</a>
+                        </div>
+                    @else
+                        <h2 class="font-display text-lg font-bold text-amerta-navy">Belum ada batch pre-order</h2>
+                        <p class="mt-2 text-sm text-amerta-muted">Buat batch untuk menentukan periode dan kuota produk.</p>
+                    @endif
                 </div>
             @endforelse
         </div>

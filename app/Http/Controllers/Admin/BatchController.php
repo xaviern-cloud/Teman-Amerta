@@ -7,25 +7,31 @@ use App\Http\Requests\Admin\BatchRequest;
 use App\Models\Batch;
 use App\Models\Produk;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class BatchController extends Controller
 {
-    /** Tampilkan batch dan daftar produk yang terhubung. */
-    public function index(): View
+    /** Tampilkan batch dan daftar produk yang terhubung dengan pencarian dan urutan stabil. */
+    public function index(Request $request): View
     {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+
         $batchList = Batch::query()
+            ->searchName($search)
             ->with([
                 'batchProduk.produk',
                 'batchProduk.itemPesanan' => fn ($items) => $items->whereHas('pesanan', fn ($orders) => $orders->whereNotIn('status', \App\Models\Pesanan::RELEASED)),
             ])
             ->withCount('batchProduk')
             ->orderByDesc('tanggal_mulai')
-            ->paginate(12);
+            ->orderByDesc('id_batch')
+            ->paginate(12)
+            ->appends($search !== '' ? ['q' => $search] : []);
 
-        return view('admin.batch.index', compact('batchList'));
+        return view('admin.batch.index', compact('batchList', 'search'));
     }
 
     /** Tampilkan form pembuatan batch. */
