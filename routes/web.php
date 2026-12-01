@@ -7,9 +7,13 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\GuidebookController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomRequestController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomRequestController as AdminCustomRequestController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\BatchController;
 use App\Http\Controllers\Admin\CustomFieldController;
@@ -37,10 +41,12 @@ Route::get('/katalog', [ProductController::class, 'index'])->name('pages.catalog
 
 Route::get('/panduan_buku_fakultas', [GuidebookController::class, 'index'])->name('panduan_buku_fakultas');
 Route::get('/panduan_buku_fakultas/{templateKustom}/pdf', [GuidebookController::class, 'show'])->name('guidebooks.show');
+Route::get('/pengajuan-custom', [CustomRequestController::class, 'index'])->name('custom-requests.index');
 Route::get('/katalog/{produk}', [ProductController::class, 'show'])->name('pages.catalog.show');
 Route::get('/katalog/{produk}/foto', [ProductController::class, 'photo'])->name('pages.catalog.photo');
 
 Route::get('/teman_amerta/starter', [starter::class, 'relay']);
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
 
 
 /*
@@ -89,6 +95,11 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/akun/pesanan', [OrderController::class, 'myOrders'])->name('orders.mine');
     Route::get('/akun/pesanan/{pesanan}', [OrderController::class, 'myOrderShow'])->name('orders.mine.show');
+    Route::post('/akun/pesanan/{pesanan}/ulasan', [ReviewController::class, 'store'])->name('orders.reviews.store');
+    Route::post('/pengajuan-custom', [CustomRequestController::class, 'store'])->name('custom-requests.store');
+    Route::get('/pengajuan-custom/{pengajuan}', [CustomRequestController::class, 'show'])->name('custom-requests.show');
+    Route::post('/pengajuan-custom/{pengajuan}/pesan', [CustomRequestController::class, 'storeMessage'])->name('custom-requests.messages.store');
+    Route::get('/pengajuan-custom/{pengajuan}/referensi', [CustomRequestController::class, 'downloadReference'])->name('custom-requests.reference');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{item}', [CartController::class, 'update'])->name('cart.items.update');
@@ -97,6 +108,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/checkout/success/{pesanan}', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::post('/pesanan/{pesanan}/pembayaran', [PaymentController::class, 'resubmit'])->name('orders.payment.resubmit');
+    Route::post('/pesanan/{pesanan}/pembayaran/midtrans', [PaymentController::class, 'initiateMidtrans'])->name('orders.payment.midtrans');
 
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -156,6 +168,14 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/batch/{batch}', [BatchController::class, 'destroy'])->name('batch.destroy');
 
     Route::get('/pengguna', [ProfileController::class, 'index'])->name('pengguna.index');
+
+    Route::get('/pengajuan-custom', [AdminCustomRequestController::class, 'index'])->name('pengajuan-custom.index');
+    Route::get('/pengajuan-custom/{pengajuan}', [AdminCustomRequestController::class, 'show'])->name('pengajuan-custom.show');
+    Route::patch('/pengajuan-custom/{pengajuan}', [AdminCustomRequestController::class, 'update'])->name('pengajuan-custom.update');
+    Route::post('/pengajuan-custom/{pengajuan}/pesan', [AdminCustomRequestController::class, 'storeMessage'])->name('pengajuan-custom.messages.store');
+    Route::get('/pengajuan-custom/{pengajuan}/referensi', [AdminCustomRequestController::class, 'downloadReference'])->name('pengajuan-custom.reference');
+    Route::post('/faq', [AdminCustomRequestController::class, 'storeFaq'])->name('faq.store');
+    Route::delete('/faq/{faq}', [AdminCustomRequestController::class, 'destroyFaq'])->name('faq.destroy');
 
     // Halaman kategori memakai form tambah dan modal edit di halaman index.
     // Daftarkan hanya aksi yang benar-benar tersedia di CategoryController.

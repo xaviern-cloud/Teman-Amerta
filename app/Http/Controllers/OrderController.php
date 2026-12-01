@@ -61,10 +61,17 @@ class OrderController extends Controller
         $pesanan->load([
             'pembayaran' => fn ($query) => $query->with('pengunggah')->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
+            'itemPesanan.batchProduk.produk',
             'itemPesanan.nilaiKustomPesanan',
         ]);
 
-        return view('pages.order.show', compact('pesanan'));
+        $userReviews = \App\Models\UlasanProduk::query()
+            ->where('id_pesanan', $pesanan->id_pesanan)
+            ->where('id_pengguna', $request->user()->getKey())
+            ->get()
+            ->keyBy('id_produk');
+
+        return view('pages.order.show', compact('pesanan', 'userReviews'));
     }
 
     /** Cari status pesanan berdasarkan kode acak yang diberikan saat checkout. */

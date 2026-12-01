@@ -7,15 +7,83 @@ use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\VarianProduk;
+use App\Services\MidtransService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class PaymentController extends Controller
 {
+    /** Buat atau muat ulang token transaksi Midtrans Snap untuk pesanan menunggu pembayaran. */
+    public function initiateMidtrans(Request $request, Pesanan $pesanan, MidtransService $midtrans): RedirectResponse
+    {
+        abort_unless((int) $pesanan->id_pengguna === (int) $request->user()->getKey(), 404);
+
+        if (! MidtransService::isConfigured()) {
+            return redirect()->route('orders.mine.show', $pesanan)
+                ->withErrors(['midtrans' => 'Pembayaran Midtrans belum dikonfigurasi oleh admin.']);
+        }
+
+        try {
+            DB::transaction(function () use ($request, $pesanan, $midtrans) {
+                $order = Pesanan::query()->whereKey($pesanan->id_pesanan)->lockForUpdate()->firstOrFail();
+
+                if ($order->status === Pesanan::WAITING) {
+                    if (! $order->batas_pembayaran || $order->batas_pembayaran->lte(now())) {
+                        throw ValidationException::withMessages(['midtrans' => 'Batas pembayaran sudah lewat. Jangan lakukan pembayaran untuk pesanan ini.']);
+                    }
+                } elseif ($order->status === 'PEMBAYARAN DITOLAK') {
+                    $this->reserveAgain($order);
+                    $order->update(['status' => Pesanan::WAITING]);
+                } else {
+                    throw ValidationException::withMessages(['midtrans' => 'Status pesanan ini tidak menerima pembayaran baru.']);
+                }
+
+                $existing = $order->pembayaran()
+                    ->where('metode_pembayaran', 'midtrans')
+                    ->where('status', 'MENUNGGU PEMBAYARAN')
+                    ->whereNotNull('snap_token')
+                    ->latest('id_pembayaran')
+                    ->first();
+
+                if ($existing) {
+                    return;
+                }
+
+                $gatewayOrderId = $order->kode_pesanan . '-' . strtoupper(Str::random(6));
+                $snap = $midtrans->createSnapTransaction($order, $gatewayOrderId);
+
+                Pembayaran::create([
+                    'bukti_pembayaran' => null,
+                    'status' => 'MENUNGGU PEMBAYARAN',
+                    'jenis_pembayaran' => 'LUNAS',
+                    'metode_pembayaran' => 'midtrans',
+                    'gateway_provider' => 'midtrans',
+                    'gateway_order_id' => $gatewayOrderId,
+                    'snap_token' => $snap['token'],
+                    'gateway_redirect_url' => $snap['redirect_url'],
+                    'gateway_status' => 'pending',
+                    'nominal_pembayaran' => $order->total_pembayaran,
+                    'id_pesanan' => $order->id_pesanan,
+                    'diunggah_oleh' => $request->user()->getKey(),
+                    'diunggah_pada' => now(),
+                ]);
+            });
+        } catch (ValidationException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            return redirect()->route('orders.mine.show', $pesanan)
+                ->withErrors(['midtrans' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('orders.mine.show', $pesanan)
+            ->with('success', 'Sesi pembayaran Midtrans siap. Klik "Lanjutkan Pembayaran Midtrans" untuk memilih QRIS, VA, atau E-Wallet.');
+    }
+
     /** Terima bukti pertama atau pengganti milik pemesan. */
     public function resubmit(Request $request, Pesanan $pesanan): RedirectResponse
     {

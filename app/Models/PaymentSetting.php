@@ -11,6 +11,7 @@ class PaymentSetting extends Model
         'account',
         'recipient',
         'instructions',
+        'gateway_mode',
         'updated_by',
     ];
 

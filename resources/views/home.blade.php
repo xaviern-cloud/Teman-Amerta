@@ -15,6 +15,33 @@
                 </div>
             </section>
         @endif
+        @if ($bestSellerProducts->isNotEmpty())
+            <section id="terlaris" class="space-y-6">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div class="space-y-1">
+                        <h2 class="shop-heading">Produk terlaris</h2>
+                        <p class="text-sm text-amerta-muted">Berdasarkan jumlah pembelian &amp; minat mahasiswa.</p>
+                    </div>
+                    <a href="{{ route('pages.catalog.index', ['urut' => 'terlaris']) }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua terlaris</a>
+                </div>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                    @foreach ($bestSellerProducts as $product)
+                        <x-product-card
+                            :title="$product->nama"
+                            :availability="$product->statusKatalog()"
+                            :category="$product->kategori?->nama ?? 'Umum'"
+                            :price="'Rp ' . number_format((float) $product->hargaKatalog(), 0, ',', '.')"
+                            :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
+                            :url="route('pages.catalog.show', $product)"
+                            :sold-count="$product->total_terjual ?? 0"
+                            :rating="$product->ulasan_avg"
+                            badge="Terlaris"
+                        />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <section id="katalog" class="space-y-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="space-y-2">
@@ -33,6 +60,8 @@
                             :price="'Rp ' . number_format((float) $product->hargaKatalog(), 0, ',', '.')"
                             :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
                             :url="route('pages.catalog.show', $product)"
+                            :sold-count="$product->total_terjual ?? 0"
+                            :rating="$product->ulasan_avg"
                         />
                     @endforeach
                 </div>

@@ -20,6 +20,13 @@ class Pembayaran extends Model
         'diverifikasi_pada',
         'catatan_verifikasi',
         'jenis_pembayaran',
+        'metode_pembayaran',
+        'gateway_provider',
+        'gateway_order_id',
+        'snap_token',
+        'gateway_redirect_url',
+        'gateway_status',
+        'gateway_payload',
         'nominal_pembayaran',
         'id_pesanan',
         'diunggah_oleh',
@@ -31,6 +38,7 @@ class Pembayaran extends Model
         return [
             'diunggah_pada' => 'datetime',
             'diverifikasi_pada' => 'datetime',
+            'gateway_payload' => 'array',
         ];
     }
 

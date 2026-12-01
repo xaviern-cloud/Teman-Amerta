@@ -16,6 +16,7 @@ class Produk extends Model
         'status',
         'harga_dasar',
         'ketersediaan_dasar',
+        'views_count',
         'id_kategori',
     ];
 
@@ -37,6 +38,11 @@ class Produk extends Model
     public function templateKustom()
     {
         return $this->hasMany(TemplateKustom::class, 'id_produk');
+    }
+
+    public function ulasan()
+    {
+        return $this->hasMany(UlasanProduk::class, 'id_produk');
     }
 
     public function batchKatalog()

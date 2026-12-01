@@ -8,6 +8,7 @@
     $links = [
         ['Beranda', 'home', ['home']],
         ['Katalog', 'pages.catalog.index', ['pages.catalog.*']],
+        ['Custom & FAQ', 'custom-requests.index', ['custom-requests.*']],
         ['Lacak Pesanan', 'orders.track.form', ['orders.track*', 'home.pesanan']],
         ['Panduan', 'panduan_buku_fakultas', ['panduan_buku_fakultas', 'guidebooks.show']],
     ];
