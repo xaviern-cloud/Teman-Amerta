@@ -15,9 +15,9 @@
         </h2>
         <p class="mt-2 text-base font-medium text-amerta-secondary-text">Bebas ribet isi form Google Sheet acak-acakan. Semua transaksi transparan dan terlacak rapi!</p>
     </header>
-    <ol class="mt-12 grid list-none gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <ol class="mt-12 grid list-none gap-6 sm:grid-cols-2 lg:grid-cols-4" data-stagger-grid>
         @foreach ($steps as [$title, $description, $note, $icon])
-            <li class="relative flex flex-col rounded-2xl border-2 border-amerta-navy bg-white px-5 pb-5 pt-7 shadow-[4px_4px_0_#153373]">
+            <li class="interactive-card relative flex flex-col rounded-2xl border-2 border-amerta-navy bg-white px-5 pb-5 pt-7 shadow-[4px_4px_0_#153373]">
                 <span aria-hidden="true" @class(['absolute -left-3 -top-3 grid h-8 w-8 place-items-center rounded-lg border-2 border-amerta-navy font-display text-sm font-extrabold shadow-[2px_2px_0_#153373]', 'bg-[#FFE259]' => $loop->odd, 'bg-amerta-pink text-white' => $loop->even])>{{ sprintf('%02d', $loop->iteration) }}</span>
                 <span class="mb-4 grid h-12 w-12 place-items-center rounded-xl border-2 border-amerta-navy bg-[#EAE8E4]" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="{{ $icon }}" /></svg>

@@ -12,7 +12,7 @@
     $remaining = $batch ? min($batch->sisaKuota(), $stock ?? $batch->sisaKuota()) : null;
 @endphp
 
-<a href="{{ $href ?? $url }}" class="shop-card active:translate-y-0.5">
+<a href="{{ $href ?? $url }}" class="shop-card interactive-card" data-tilt aria-label="{{ $title }}, {{ $priceLabel }} {{ $price }}{{ $availability ? ', ' . $availability : '' }}">
     <x-product-photo :src="$image" :alt="$title" :eager="$eager" />
     <div class="shop-card-body">
         <div class="flex w-full items-center justify-between gap-2">

@@ -25,13 +25,13 @@
             </div>
         @else
             <div class="shopping-layout">
-                <div class="min-w-0 space-y-4">
+                <div class="min-w-0 space-y-4" data-stagger-grid>
                     @foreach ($cart->itemKeranjang as $item)
                         @php
                             $product = $item->batchProduk?->produk;
                             $price = (float) ($item->varian?->harga ?? $product?->harga_dasar ?? 0);
                         @endphp
-                        <article id="barang-{{ $item->getKey() }}" class="scroll-mt-32 space-y-4 rounded-xl border border-amerta-border bg-white p-4 sm:p-6">
+                        <article id="barang-{{ $item->getKey() }}" class="interactive-card scroll-mt-32 space-y-4 rounded-xl border border-amerta-border bg-white p-4 sm:p-6">
                             <div class="flex items-start justify-between gap-3">
                                 @if ($product?->status === 'AKTIF' && $product->imageUrl(160))
                                     <div class="w-12 shrink-0 overflow-hidden rounded-lg border border-amerta-border sm:w-20">

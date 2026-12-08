@@ -118,12 +118,12 @@
                     <h2 class="font-display text-xl font-bold text-amerta-navy">Batch pre-order aktif</h2>
                     <p class="mt-1 text-sm text-amerta-muted">Periode pemesanan dan sisa kuota per batch.</p>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-4 sm:grid-cols-2" data-stagger-grid>
                     @foreach ($produk->batchKatalog as $batchProduct)
                         @php
                             $remaining = $batchProduct->sisaKuota();
                         @endphp
-                        <article class="rounded-xl border border-amerta-border bg-amerta-surface p-5">
+                        <article class="interactive-card rounded-xl border border-amerta-border bg-amerta-surface p-5" data-tilt>
                             <div class="flex items-start justify-between gap-3">
                                 <h3 class="font-semibold text-amerta-navy">{{ $batchProduct->batch->nama }}</h3>
                                 <span @class([

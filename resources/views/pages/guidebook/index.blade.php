@@ -10,9 +10,9 @@
         @forelse ($groups as $faculty => $guides)
             <section class="space-y-3">
                 <h2 class="break-words font-display text-xl font-bold">{{ $faculty }}</h2>
-                <ul class="divide-y divide-amerta-border rounded-xl border border-amerta-border bg-amerta-surface">
+                <ul class="divide-y divide-amerta-border rounded-xl border border-amerta-border bg-amerta-surface" data-stagger-grid>
                     @foreach ($guides as $guide)
-                        <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                        <li class="interactive-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                             <div class="min-w-0 space-y-1">
                                 <h3 class="break-words font-semibold">{{ $guide->nama_template }}</h3>
                                 <p class="text-sm text-amerta-secondary-text">{{ $guide->tahun }} · <a class="underline underline-offset-2" href="{{ route('pages.catalog.show', $guide->produk) }}">{{ $guide->produk->nama }}</a></p>

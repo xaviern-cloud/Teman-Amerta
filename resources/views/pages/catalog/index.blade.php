@@ -69,7 +69,7 @@
             <div class="rounded-lg border border-amerta-border bg-amerta-soft p-4 text-sm font-medium text-amerta-navy" role="status">{{ session('success') }}</div>
         @endif
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" data-stagger-grid>
             @forelse ($produkList as $product)
                 @php
                     $matched = $choice !== '' ? $product->varian->firstWhere('nama', $choice) : null;

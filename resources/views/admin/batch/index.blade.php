@@ -33,14 +33,14 @@
             </form>
         </section>
 
-        <div class="grid gap-4 lg:grid-cols-2">
+        <div class="grid gap-4 lg:grid-cols-2" data-stagger-grid>
             @forelse ($batchList as $batch)
                 @php
                     $used = $batch->batchProduk->sum(fn ($item) => $item->itemPesanan->sum('jumlah'));
                     $capacity = $batch->batchProduk->sum('kuota');
                     $progress = $capacity > 0 ? min(100, (int) round(($used / $capacity) * 100)) : 0;
                 @endphp
-                <article class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm">
+                <article class="interactive-card space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-amerta-border pb-4">
                         <div>
                             <span @class([
