@@ -8,8 +8,9 @@ COPY public ./public
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 RUN npm run build
 
-# Stage 2: Install PHP production dependencies
-FROM composer:2 AS vendor
+# Stage 2: Install PHP production dependencies using PHP 8.4
+FROM php:8.4-cli-alpine AS vendor
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
