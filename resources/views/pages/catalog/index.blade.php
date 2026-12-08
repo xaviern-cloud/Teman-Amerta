@@ -70,11 +70,15 @@
                     }
                 @endphp
                 <x-product-card
+                    :product="$product"
+                    :variant="$matched"
+                    :eager="$loop->index < 2"
+                    :badge="$bestSellerIds->contains($product->getKey()) ? 'Terlaris' : null"
                     :title="$product->nama"
                     :availability="$status"
                     :choice="$matched?->nama"
                     :category="$product->kategori?->nama ?? 'Umum'"
-                    :price-label="$matched ? 'Harga pilihan' : 'Harga mulai'"
+                    :price-label="$matched ? 'Harga pilihan' : ($product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga')"
                     :price="'Rp ' . number_format((float) ($matched?->harga ?? $product->hargaKatalog()), 0, ',', '.')"
                     :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
                     :url="route('pages.catalog.show', array_filter(['produk' => $product, 'varian' => $matched?->getKey(), 'filter' => $filters, 'halaman' => $produkList->currentPage() > 1 ? $produkList->currentPage() : null]))"

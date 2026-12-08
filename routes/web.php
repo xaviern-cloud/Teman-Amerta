@@ -126,6 +126,7 @@ Route::middleware(['auth'])->group(function () {
         return view('admin.dashboard', compact('totalProduk', 'produkAktif', 'totalKategori', 'totalPesanan', 'perluVerifikasi'));
     })->name('dashboard');
 
+    Route::get('/produk/analitik', [AdminProductController::class, 'analytics'])->name('produk.analytics');
     Route::resource('produk', AdminProductController::class)->except(['show']);
 
     Route::get('/template-kustom', [CustomFieldController::class, 'index'])->name('template-kustom.index');

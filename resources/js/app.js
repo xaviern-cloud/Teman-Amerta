@@ -6,6 +6,17 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
+document.querySelectorAll('[data-product-image]').forEach((image) => {
+    const fallback = image.previousElementSibling;
+    const showFallback = () => {
+        image.hidden = true;
+        fallback.removeAttribute('aria-hidden');
+    };
+    fallback.setAttribute('aria-hidden', 'true');
+    image.addEventListener('error', showFallback, { once: true });
+    if (image.complete && image.naturalWidth === 0) showFallback();
+});
+
 const productForm = document.querySelector('[data-product-options]');
 if (productForm) {
     const { id_batch_produk: batch, id_varian: variant, jumlah: quantity } = productForm.elements;

@@ -15,6 +15,26 @@
                 </div>
             </section>
         @endif
+        <section aria-labelledby="best-sellers" class="space-y-4">
+            <h2 id="best-sellers" class="shop-heading">Produk terlaris</h2>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                @forelse ($bestSellers as $product)
+                    <x-product-card
+                        :product="$product"
+                        :title="$product->nama"
+                        :availability="$product->statusKatalog()"
+                        :category="$product->kategori?->nama ?? 'Umum'"
+                        :price-label="$product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga'"
+                        :price="'Rp ' . number_format($product->hargaKatalog(), 0, ',', '.')"
+                        :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
+                        :url="route('pages.catalog.show', $product)"
+                        badge="Terlaris"
+                    />
+                @empty
+                    <p class="col-span-full rounded-xl border border-dashed border-amerta-border bg-amerta-surface p-5 text-sm text-amerta-secondary-text">Belum ada produk tersedia dengan penjualan selesai.</p>
+                @endforelse
+            </div>
+        </section>
         <section id="katalog" class="space-y-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="space-y-2">
@@ -27,6 +47,9 @@
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                     @foreach ($featuredProducts as $product)
                         <x-product-card
+                            :product="$product"
+                            :badge="$bestSellers->contains('id_produk', $product->id_produk) ? 'Terlaris' : null"
+                            :price-label="$product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga'"
                             :title="$product->nama"
                             :availability="$product->statusKatalog()"
                             :category="$product->kategori?->nama ?? 'Umum'"

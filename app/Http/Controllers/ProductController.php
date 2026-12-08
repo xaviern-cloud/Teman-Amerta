@@ -7,6 +7,8 @@ use App\Models\Kategori;
 use App\Models\ItemKeranjang;
 use App\Models\Produk;
 use App\Models\VarianProduk;
+use App\Services\ProductAnalytics;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -14,12 +16,21 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
 {
+    public function __construct(private ProductAnalytics $analytics) {}
+
+    private function cards(): Builder
+    {
+        return Produk::query()->with(['kategori', 'varian', 'batchKatalog.batch'])
+            ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
+            ->addSelect(['unit_terjual' => $this->analytics->sales()->whereColumn('link.id_produk', 'produk.id_produk')
+                ->select([])->selectRaw('SUM(item.jumlah)')])
+            ->where('status', 'AKTIF');
+    }
+
     /** Tampilkan beranda dengan produk nyata dari katalog. */
     public function home(): View
     {
-        $featuredProducts = Produk::query()
-            ->with(['kategori', 'varian', 'batchKatalog'])
-            ->where('status', 'AKTIF')
+        $featuredProducts = $this->cards()
             ->orderByDesc('created_at')
             ->limit(3)
             ->get();
@@ -34,7 +45,10 @@ class ProductController extends Controller
             ->with(['batchProduk' => $catalogItems])
             ->orderBy('tanggal_selesai')->orderBy('id_batch')->first();
 
-        return view('home', compact('featuredProducts', 'categories', 'batch'));
+        $bestSellers = $this->analytics->bestSellers()->with(['kategori', 'varian', 'batchKatalog.batch'])
+            ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])->get();
+
+        return view('home', compact('featuredProducts', 'categories', 'batch', 'bestSellers'));
     }
 
     /** Tampilkan produk aktif dan kategori untuk katalog publik. */
@@ -91,10 +105,9 @@ class ProductController extends Controller
             $choice = '';
         }
 
-        $query = Produk::query()
-            ->with(['kategori', 'varian', 'batchKatalog'])
-            ->where('status', 'AKTIF')
-            ->orderBy('nama')->orderBy('id_produk');
+        $query = $this->cards();
+        $bestSellerIds = $this->analytics->bestSellers()->pluck('produk.id_produk');
+        $query->orderBy('nama')->orderBy('id_produk');
 
         if ($selectedCategory) {
             $query->where('id_kategori', $selectedCategory);
@@ -127,6 +140,7 @@ class ProductController extends Controller
 
         return view('pages.catalog.index', compact(
             'produkList',
+            'bestSellerIds',
             'kategoriList',
             'choices',
             'filters',
@@ -173,6 +187,8 @@ class ProductController extends Controller
                 ->whereHas('batchProduk', fn ($query) => $query->where('id_produk', $produk->getKey()))
                 ->get(['id_batch_produk', 'id_varian', 'jumlah'])
             : collect();
+
+        $this->analytics->recordView($request, $produk);
 
         return view('pages.catalog.show', compact('produk', 'selectedVariant', 'backParams', 'cartItems'));
     }

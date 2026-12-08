@@ -38,5 +38,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-
+    'sekalipay' => [
+    'api_key' => env('SEKALIPAY_API_KEY'),
+    'secret_key' => env('SEKALIPAY_SECRET_KEY'),
+    'merchant_code' => env('SEKALIPAY_MERCHANT_CODE'),
+    'base_url' => env('SEKALIPAY_BASE_URL'),
+    ],
 ];
