@@ -29,6 +29,7 @@
                     ['Template kustom', 'admin.template-kustom.index', 'admin.template-kustom.*', 'template'],
                     ['Pengajuan custom', 'admin.pengajuan-custom.index', 'admin.pengajuan-custom.*', 'template'],
                     ['Pesanan', 'admin.pesanan.index', 'admin.pesanan.*', 'pesanan'],
+                    ['Pengalaman pelanggan', 'admin.pengalaman.overview', 'admin.pengalaman.*', 'pengguna'],
                     ['Verifikasi pembayaran', 'admin.pembayaran.index', 'admin.pembayaran.*', 'pembayaran'],
                     ['Pengguna', 'admin.pengguna.index', 'admin.pengguna.*', 'pengguna'],
                 ];

@@ -29,7 +29,7 @@
                         :category="$product->kategori?->nama ?? 'Umum'"
                         :price-label="$product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga'"
                         :price="'Rp ' . number_format($product->hargaKatalog(), 0, ',', '.')"
-                        :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
+                        :image="$product->imageUrl()"
                         :url="route('pages.catalog.show', $product)"
                         badge="Terlaris"
                     />
@@ -57,10 +57,9 @@
                             :availability="$product->statusKatalog()"
                             :category="$product->kategori?->nama ?? 'Umum'"
                             :price="'Rp ' . number_format((float) $product->hargaKatalog(), 0, ',', '.')"
-                            :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
+                            :image="$product->imageUrl()"
                             :url="route('pages.catalog.show', $product)"
                             :sold-count="$product->total_terjual ?? 0"
-                            :rating="$product->ulasan_avg"
                         />
                     @endforeach
                 </div>

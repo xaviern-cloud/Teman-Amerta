@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CloudinaryCatalogClient;
 use Illuminate\Database\Eloquent\Model;
 
 class Produk extends Model
@@ -13,12 +14,31 @@ class Produk extends Model
         'nama',
         'deskripsi',
         'gambar',
+        'gambar_public_id',
+        'gambar_secure_url',
         'status',
         'harga_dasar',
         'ketersediaan_dasar',
         'views_count',
         'id_kategori',
     ];
+
+    public function cloudImageUrl(int $size = 640): ?string
+    {
+        $url = $this->gambar_secure_url;
+        if (! $this->gambar_public_id || ! $url || ! CloudinaryCatalogClient::isDeliveryUrl($url)) {
+            return null;
+        }
+
+        $size = max(128, min(1800, $size));
+
+        return str_replace('/image/upload/', "/image/upload/c_limit,w_{$size},h_{$size},q_auto,f_auto/", $url);
+    }
+
+    public function imageUrl(int $size = 640): ?string
+    {
+        return $this->cloudImageUrl($size) ?? ($this->gambar ? route('pages.catalog.photo', $this) : null);
+    }
 
     public function kategori()
     {

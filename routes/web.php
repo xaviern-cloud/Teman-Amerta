@@ -42,6 +42,7 @@ Route::get('/katalog', [ProductController::class, 'index'])->name('pages.catalog
 Route::get('/panduan_buku_fakultas', [GuidebookController::class, 'index'])->name('panduan_buku_fakultas');
 Route::get('/panduan_buku_fakultas/{templateKustom}/pdf', [GuidebookController::class, 'show'])->name('guidebooks.show');
 Route::get('/pengajuan-custom', [CustomRequestController::class, 'index'])->name('custom-requests.index');
+Route::get('/ulasan/{ulasan}/foto', [ReviewController::class, 'photo'])->name('reviews.photo');
 Route::get('/katalog/{produk}', [ProductController::class, 'show'])->name('pages.catalog.show');
 Route::get('/katalog/{produk}/foto', [ProductController::class, 'photo'])->name('pages.catalog.photo');
 
@@ -95,7 +96,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/akun/pesanan', [OrderController::class, 'myOrders'])->name('orders.mine');
     Route::get('/akun/pesanan/{pesanan}', [OrderController::class, 'myOrderShow'])->name('orders.mine.show');
-    Route::post('/akun/pesanan/{pesanan}/ulasan', [ReviewController::class, 'store'])->name('orders.reviews.store');
+    Route::post('/akun/pesanan/{pesanan}/ulasan', [ReviewController::class, 'store'])->middleware('throttle:12,1')->name('orders.reviews.store');
+    Route::delete('/akun/pesanan/{pesanan}/ulasan/{ulasan}', [ReviewController::class, 'destroy'])->middleware('throttle:12,1')->name('orders.reviews.destroy');
+    Route::get('/akun/feedback', [\App\Http\Controllers\FeedbackController::class, 'index'])->name('orders.feedback.index');
+    Route::post('/akun/pesanan/{pesanan}/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->middleware('throttle:8,1')->name('orders.feedback.store');
     Route::post('/pengajuan-custom', [CustomRequestController::class, 'store'])->name('custom-requests.store');
     Route::get('/pengajuan-custom/{pengajuan}', [CustomRequestController::class, 'show'])->name('custom-requests.show');
     Route::post('/pengajuan-custom/{pengajuan}/pesan', [CustomRequestController::class, 'storeMessage'])->name('custom-requests.messages.store');
@@ -139,6 +143,14 @@ Route::middleware(['auth'])->group(function () {
     })->name('dashboard');
 
     Route::get('/produk/analitik', [AdminProductController::class, 'analytics'])->name('produk.analytics');
+    Route::controller(\App\Http\Controllers\Admin\CustomerExperienceController::class)
+        ->prefix('pengalaman')->name('pengalaman.')->group(function () {
+            Route::get('/', 'overview')->name('overview');
+            Route::get('/ulasan', 'reviews')->name('reviews');
+            Route::patch('/ulasan/{ulasan}', 'moderate')->middleware('throttle:30,1')->name('moderate');
+            Route::get('/feedback', 'feedback')->name('feedback');
+            Route::patch('/feedback/{feedback}', 'updateFeedback')->name('update-feedback');
+        });
     Route::resource('produk', AdminProductController::class)->except(['show']);
 
     Route::get('/template-kustom', [CustomFieldController::class, 'index'])->name('template-kustom.index');

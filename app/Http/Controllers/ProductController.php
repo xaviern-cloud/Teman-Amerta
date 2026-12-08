@@ -24,7 +24,8 @@ class ProductController extends Controller
             ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
             ->addSelect(['unit_terjual' => $this->analytics->sales()->whereColumn('link.id_produk', 'produk.id_produk')
                 ->select([])->selectRaw('SUM(item.jumlah)')])
-            ->withAvg('ulasan as ulasan_avg', 'rating')
+            ->withAvg(['ulasan as ulasan_avg' => fn ($review) => $review->published()], 'rating')
+            ->withCount(['ulasan as ulasan_count' => fn ($review) => $review->published()])
             ->where('status', 'AKTIF');
     }
 
@@ -48,7 +49,8 @@ class ProductController extends Controller
 
         $bestSellers = $this->analytics->bestSellers()->with(['kategori', 'varian', 'batchKatalog.batch'])
             ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
-            ->withAvg('ulasan as ulasan_avg', 'rating')->get();
+            ->withAvg(['ulasan as ulasan_avg' => fn ($review) => $review->published()], 'rating')
+            ->withCount(['ulasan as ulasan_count' => fn ($review) => $review->published()])->get();
 
         return view('home', compact('featuredProducts', 'categories', 'batch', 'bestSellers'));
     }
@@ -168,9 +170,13 @@ class ProductController extends Controller
         ));
     }
 
-    public function photo(Produk $produk): StreamedResponse
+    public function photo(Produk $produk): StreamedResponse|\Illuminate\Http\RedirectResponse
     {
         abort_unless($produk->status === 'AKTIF' || auth()->user()?->isAdmin(), 404);
+        if ($url = $produk->cloudImageUrl(1400)) {
+            return redirect()->away($url);
+        }
+
         $disk = Storage::disk('public');
         abort_unless($produk->gambar && $disk->exists($produk->gambar), 404);
 
@@ -188,12 +194,22 @@ class ProductController extends Controller
             'templateKustom' => fn ($query) => $query->where('status', 'AKTIF')->orderBy('id_template_kustom'),
             'templateKustom.kolomKustom' => fn ($query) => $query->orderBy('urutan_tampil'),
             'batchKatalog.batch',
-            'ulasan' => fn ($query) => $query->with('pengguna')->latest('created_at'),
         ]);
 
         $soldCount = (int) $this->analytics->sales()->where('link.id_produk', $produk->getKey())->value('unit_terjual');
-        $ratingAvg = $produk->ulasan->isNotEmpty() ? round((float) $produk->ulasan->avg('rating'), 1) : null;
-        $ratingCount = $produk->ulasan->count();
+        $publicReviews = $produk->ulasan()->published();
+        $distribution = (clone $publicReviews)->selectRaw('rating, COUNT(*) as total')
+            ->groupBy('rating')->pluck('total', 'rating');
+        $ratingCount = $distribution->sum();
+        $ratingAvg = $ratingCount ? round($distribution->map(fn ($count, $stars) => $stars * $count)->sum() / $ratingCount, 1) : null;
+        $stars = $request->integer('bintang');
+        $withPhoto = $request->boolean('dengan_foto');
+        $sort = $request->query('urut_ulasan');
+        $reviews = $publicReviews->with(['pengguna:id_pengguna,nama', 'itemPesanan:id_item_pesanan,nama_varian_transaksi'])
+            ->when($stars >= 1 && $stars <= 5, fn ($query) => $query->where('rating', $stars))
+            ->when($withPhoto, fn ($query) => $query->whereNotNull('foto'))
+            ->when(in_array($sort, ['tertinggi', 'terendah'], true), fn ($query) => $query->orderBy('rating', $sort === 'tertinggi' ? 'desc' : 'asc'))
+            ->latest()->orderByDesc('id_ulasan')->paginate(8, ['*'], 'halaman_ulasan')->withQueryString()->fragment('ulasan');
 
         $selectedVariant = $produk->varian->first(fn ($variant) =>
             (int) $variant->getKey() === $request->integer('varian') && $variant->ketersediaan > 0);
@@ -212,6 +228,6 @@ class ProductController extends Controller
             $produk->increment('views_count');
         }
 
-        return view('pages.catalog.show', compact('produk', 'selectedVariant', 'backParams', 'cartItems', 'soldCount', 'ratingAvg', 'ratingCount'));
+        return view('pages.catalog.show', compact('produk', 'selectedVariant', 'backParams', 'cartItems', 'soldCount', 'ratingAvg', 'ratingCount', 'distribution', 'reviews', 'stars', 'withPhoto', 'sort'));
     }
 }

@@ -6,17 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Kategori;
 use App\Models\Produk;
+use App\Services\CatalogImages;
 use App\Services\ProductAnalytics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
 
 class ProductController extends Controller
 {
+    public function __construct(private CatalogImages $images) {}
+
     public function analytics(Request $request, ProductAnalytics $analytics): View
     {
         $period = $request->validate(['periode' => ['nullable', 'in:7,30,semua']])['periode'] ?? '30';
@@ -67,14 +69,10 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         $variants = $this->normalizeVariants($data['variants'] ?? []);
-        unset($data['variants']);
+        unset($data['variants'], $data['gambar'], $data['hapus_gambar']);
 
-        $imagePath = $request->file('gambar')?->store('produk', 'public');
-        if ($request->hasFile('gambar') && !$imagePath) {
-            throw ValidationException::withMessages(['gambar' => 'Gambar gagal disimpan. Coba unggah ulang.']);
-        }
-
-        $data['gambar'] = $imagePath;
+        $image = $request->hasFile('gambar') ? $this->images->store($request->file('gambar')) : [];
+        $data += $image;
 
         try {
             $produk = DB::transaction(function () use ($data, $variants) {
@@ -84,9 +82,7 @@ class ProductController extends Controller
                 return $produk;
             });
         } catch (Throwable $exception) {
-            if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
-            }
+            $this->images->delete($image);
 
             throw $exception;
         }
@@ -114,23 +110,15 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         $variants = $this->normalizeVariants($data['variants'] ?? []);
-        unset($data['variants']);
-
-        $newImagePath = $request->file('gambar')?->store('produk', 'public');
-        if ($request->hasFile('gambar') && !$newImagePath) {
-            throw ValidationException::withMessages(['gambar' => 'Gambar gagal disimpan. Coba unggah ulang.']);
-        }
-
-        $oldImagePath = $produk->gambar;
-        if ($newImagePath) {
-            $data['gambar'] = $newImagePath;
-        } else {
-            unset($data['gambar']);
-        }
+        unset($data['variants'], $data['gambar'], $data['hapus_gambar']);
+        $newImage = $request->hasFile('gambar') ? $this->images->store($request->file('gambar')) : [];
+        $mediaChange = $newImage ?: ($request->boolean('hapus_gambar') ? CatalogImages::EMPTY : []);
 
         try {
-            DB::transaction(function () use ($produk, $data, $variants) {
-                $produk->update($data);
+            $oldImage = DB::transaction(function () use ($produk, $data, $variants, $mediaChange) {
+                $produk = Produk::query()->lockForUpdate()->findOrFail($produk->getKey());
+                $previous = $mediaChange ? $produk->only(array_keys(CatalogImages::EMPTY)) : [];
+                $produk->update($data + $mediaChange);
                 $submittedIds = collect($variants)
                     ->pluck('id_varian')
                     ->filter()
@@ -165,18 +153,15 @@ class ProductController extends Controller
                     }
                 }
 
+                return $previous;
             });
         } catch (Throwable $exception) {
-            if ($newImagePath) {
-                Storage::disk('public')->delete($newImagePath);
-            }
+            $this->images->delete($newImage);
 
             throw $exception;
         }
 
-        if ($newImagePath && $oldImagePath) {
-            Storage::disk('public')->delete($oldImagePath);
-        }
+        $this->images->delete($oldImage);
 
         return redirect()->route('admin.produk.index')
             ->with('success', "Produk '{$produk->nama}' berhasil diperbarui.");
@@ -192,12 +177,14 @@ class ProductController extends Controller
             return back()->with('error', 'Produk tidak dapat dihapus karena sudah terhubung dengan batch, template, atau transaksi.');
         }
 
-        $imagePath = $produk->gambar;
-        DB::transaction(fn () => $produk->delete());
+        $image = DB::transaction(function () use ($produk) {
+            $locked = Produk::query()->lockForUpdate()->findOrFail($produk->getKey());
+            $image = $locked->only(array_keys(CatalogImages::EMPTY));
+            $locked->delete();
 
-        if ($imagePath) {
-            Storage::disk('public')->delete($imagePath);
-        }
+            return $image;
+        });
+        $this->images->delete($image);
 
         return redirect()->route('admin.produk.index')
             ->with('success', "Produk '{$produk->nama}' berhasil dihapus.");

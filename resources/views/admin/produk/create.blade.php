@@ -76,16 +76,21 @@
 
                 <label class="space-y-1.5 text-sm font-medium text-amerta-navy">
                     <span>Foto produk <span class="text-amerta-muted">(JPG, PNG, atau WebP, maks. 4 MB)</span></span>
-                    <span class="block aspect-[16/10] w-full max-w-48 overflow-hidden rounded-lg bg-gray-200">
+                    <span class="block aspect-square w-full max-w-48 overflow-hidden rounded-lg bg-amerta-surface">
                         <img id="photo-preview" alt="Pratinjau foto produk" class="h-full w-full object-contain"
-                            @if ($produk->gambar) src="{{ route('pages.catalog.photo', $produk) }}" @else hidden @endif>
+                            @if ($isEditing && $produk->imageUrl(400)) src="{{ $produk->imageUrl(400) }}" @else hidden @endif>
                     </span>
                     <input type="file" name="gambar" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2 text-sm text-amerta-navy file:mr-3 file:rounded-md file:border-0 file:bg-amerta-primary file:px-3 file:py-2 file:font-semibold file:text-white">
                     @error('gambar')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
-                    @if ($isEditing && $produk->gambar)
+                    @if ($isEditing && $produk->imageUrl())
                         <span class="block text-xs text-amerta-muted">Foto saat ini tersimpan. Unggah file baru untuk menggantinya.</span>
                     @endif
                 </label>
+                @if ($isEditing && $produk->imageUrl())
+                    <label class="flex items-center gap-2 text-sm font-semibold">
+                        <input type="checkbox" name="hapus_gambar" value="1" @checked(old('hapus_gambar'))> Hapus foto saat ini ketika disimpan
+                    </label>
+                @endif
             </div>
         </section>
 

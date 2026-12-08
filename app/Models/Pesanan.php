@@ -3,9 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Pesanan extends Model
 {
+    public function scopeEligibleForFeedback(Builder $query): Builder
+    {
+        return $query->where('status', 'SELESAI')->whereNull('status_refund')
+            ->whereHas('pembayaran', fn (Builder $payment) => $payment->where('status', 'TERVERIFIKASI'));
+    }
+
+    public function feedbackLayanan(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(FeedbackLayanan::class, 'id_pesanan');
+    }
+
     protected $table = 'pesanan';
 
     protected $primaryKey = 'id_pesanan';

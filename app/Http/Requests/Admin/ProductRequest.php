@@ -8,8 +8,7 @@ class ProductRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Route admin sudah dilindungi middleware IsAdmin.
-        return true;
+        return $this->user()?->isAdmin() === true;
     }
 
     public function rules(): array
@@ -21,7 +20,8 @@ class ProductRequest extends FormRequest
             'harga_dasar' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'ketersediaan_dasar' => ['nullable', 'integer', 'min:0'],
             'id_kategori' => ['required', 'integer', 'exists:kategori,id_kategori'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:max_width=6000,max_height=6000'],
+            'hapus_gambar' => ['sometimes', 'boolean'],
             'variants' => ['nullable', 'array', 'max:30'],
             'variants.*.id_varian' => ['nullable', 'integer', 'distinct', 'exists:varian_produk,id_varian'],
             'variants.*.nama' => ['nullable', 'string', 'max:100'],

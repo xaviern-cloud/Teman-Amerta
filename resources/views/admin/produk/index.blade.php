@@ -49,8 +49,8 @@
                             <tr class="align-middle">
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
-                                        @if ($product->gambar)
-                                            <img src="{{ route('pages.catalog.photo', $product) }}" alt="" class="h-12 w-12 rounded-lg border border-amerta-border object-cover">
+                                        @if ($product->imageUrl(160))
+                                            <img src="{{ $product->imageUrl(160) }}" loading="lazy" alt="" class="h-12 w-12 rounded-lg border border-amerta-border object-contain">
                                         @else
                                             <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-amerta-surface text-xs text-amerta-muted">Foto</div>
                                         @endif

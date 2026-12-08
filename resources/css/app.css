@@ -640,3 +640,20 @@ button[type="submit"]:not(:disabled):not(.shop-header-search button):active,
         transition-duration: 0.01ms !important;
     }
 }
+[x-cloak] { display: none !important; }
+
+.rating-option:has(input:checked),
+.rating-option:has(~ .rating-option input:checked) {
+    color: #a1500a;
+}
+
+.rating-options:hover .rating-option { color: #64748b; }
+.rating-options .rating-option:hover,
+.rating-options .rating-option:has(~ .rating-option:hover) {
+    color: #a1500a;
+}
+
+.rating-option:focus-within {
+    outline: 2px solid #153373;
+    outline-offset: 2px;
+}

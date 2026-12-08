@@ -154,6 +154,14 @@ class BestSellerAndReviewTest extends TestCase
             'id_batch_produk' => $bp->id_batch_produk,
         ]);
 
+        Pembayaran::create([
+            'id_pesanan' => $completedOrder->getKey(),
+            'status' => 'TERVERIFIKASI',
+            'nominal_pembayaran' => $completedOrder->total_pembayaran,
+            'jenis_pembayaran' => 'LUNAS',
+            'bukti_pembayaran' => 'test.png',
+        ]);
+
         // Bukan pemilik -> 404.
         $this->actingAs($other)
             ->post(route('orders.reviews.store', $completedOrder), [
@@ -174,9 +182,9 @@ class BestSellerAndReviewTest extends TestCase
 
         $this->get(route('pages.catalog.show', $product))
             ->assertOk()
-            ->assertSee('Maba Pembeli')
+            ->assertSee('Pembelian terverifikasi')
             ->assertSee('Jahitan rapi dan ukuran pas!')
-            ->assertSee('5.0');
+            ->assertSee('5,0');
     }
 
     public function test_catalog_photo_placeholder_and_seeded_svg_rendering(): void
