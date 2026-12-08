@@ -6,8 +6,8 @@
         @if (session('success'))<div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>@endif
         @if ($errors->any())<div class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{{ $errors->first() }}</div>@endif
         <header class="space-y-2 text-center">
-            <p class="text-sm font-semibold text-amerta-primary">Informasi pesanan</p>
-            <h1 class="font-display text-3xl font-bold text-amerta-navy">Lacak pesanan</h1>
+            <p class="anim-box-popup text-sm font-semibold text-amerta-primary">Informasi pesanan</p>
+            <h1 class="anim-text-flow font-display text-3xl font-bold text-amerta-navy">Lacak pesanan</h1>
             <p class="text-sm text-amerta-muted">Masukkan kode pesanan yang diberikan setelah checkout.</p>
         </header>
 

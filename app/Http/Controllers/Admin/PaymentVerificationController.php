@@ -7,6 +7,7 @@ use App\Models\NilaiKustomPesanan;
 use App\Models\PaymentSetting;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use App\Services\MidtransService;
 use App\Services\PaymentReservation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,23 +15,105 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class PaymentVerificationController extends Controller
 {
-    /** Tampilkan pembayaran yang menunggu pemeriksaan serta pengaturan tujuan pembayaran. */
-    public function index(): View
+    /** Tampilkan pembayaran yang menunggu pemeriksaan, monitoring transaksi, serta pengaturan metode. */
+    public function index(Request $request): View
     {
         $payments = Pembayaran::query()
             ->with(['pesanan.pengguna'])
             ->where('status', 'MENUNGGU VERIFIKASI')
             ->whereHas('pesanan', fn ($query) => $query->where('status', 'MENUNGGU VERIFIKASI'))
             ->orderBy('diunggah_pada')
-            ->paginate(20);
+            ->paginate(20, ['*'], 'pending_page');
 
+        $provider = (string) $request->query('provider', 'all');
+        $statusFilter = (string) $request->query('status', 'all');
+        $search = trim((string) $request->query('q', ''));
+
+        $monitoredPayments = Pembayaran::query()
+            ->with(['pesanan.pengguna'])
+            ->when($provider === 'manual', fn ($q) => $q->where(fn ($sub) => $sub->where('metode_pembayaran', 'manual')->orWhereNull('metode_pembayaran')))
+            ->when($provider === 'midtrans', fn ($q) => $q->where('metode_pembayaran', 'midtrans'))
+            ->when($statusFilter === 'pending', fn ($q) => $q->whereIn('status', ['MENUNGGU PEMBAYARAN', 'MENUNGGU VERIFIKASI']))
+            ->when($statusFilter === 'verified', fn ($q) => $q->where('status', 'TERVERIFIKASI'))
+            ->when($statusFilter === 'rejected', fn ($q) => $q->where('status', 'DITOLAK')->whereHas('pesanan', fn ($o) => $o->where('status', '!=', Pesanan::EXPIRED)))
+            ->when($statusFilter === 'expired', fn ($q) => $q->where(fn ($sub) => $sub->where('gateway_status', 'expire')->orWhereHas('pesanan', fn ($o) => $o->where('status', Pesanan::EXPIRED))))
+            ->when($statusFilter === 'refund', fn ($q) => $q->whereHas('pesanan', fn ($o) => $o->whereNotNull('status_refund')))
+            ->when($statusFilter === 'reconciliation', fn ($q) => $q->where('needs_reconciliation', true))
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%' . $search . '%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('gateway_order_id', 'ilike', $like)
+                        ->orWhere('gateway_transaction_id', 'ilike', $like)
+                        ->orWhereHas('pesanan', fn ($o) => $o->where('kode_pesanan', 'ilike', $like))
+                        ->orWhereHas('pesanan.pengguna', fn ($u) => $u->where('nama', 'ilike', $like)->orWhere('email', 'ilike', $like));
+                });
+            })
+            ->orderByDesc('id_pembayaran')
+            ->paginate(20, ['*'], 'monitor_page')
+            ->withQueryString();
+
+        $reconciliationCount = Pembayaran::query()->where('needs_reconciliation', true)->count();
         $paymentSetting = PaymentSetting::current();
         $activeDestination = PaymentReservation::destination();
 
-        return view('admin.pembayaran.index', compact('payments', 'paymentSetting', 'activeDestination'));
+        return view('admin.pembayaran.index', compact(
+            'payments',
+            'monitoredPayments',
+            'reconciliationCount',
+            'provider',
+            'statusFilter',
+            'search',
+            'paymentSetting',
+            'activeDestination'
+        ));
+    }
+
+    /** Sinkronkan status satu transaksi Midtrans langsung dari GET Status API. */
+    public function syncMidtrans(Pembayaran $pembayaran, MidtransService $midtrans): RedirectResponse
+    {
+        if ($pembayaran->metode_pembayaran !== 'midtrans' || ! $pembayaran->gateway_order_id) {
+            return redirect()->route('admin.pembayaran.index')
+                ->withErrors(['midtrans' => 'Transaksi ini bukan pembayaran Midtrans.']);
+        }
+
+        try {
+            $statusData = $midtrans->getTransactionStatus($pembayaran->gateway_order_id);
+        } catch (Throwable $exception) {
+            return redirect()->route('admin.pembayaran.index')
+                ->withErrors(['midtrans' => 'Gagal sinkronisasi ke Midtrans: ' . $exception->getMessage()]);
+        }
+
+        if (! ($statusData['found'] ?? false)) {
+            $pembayaran->update(['last_synced_at' => now()]);
+
+            return redirect()->route('admin.pembayaran.index')
+                ->with('success', 'Midtrans Status API mengembalikan 404 (sesi Snap belum dipilih atau belum ada transaksi).');
+        }
+
+        $updated = $midtrans->syncPaymentFromStatus($pembayaran, $statusData, 'admin_sync');
+
+        return redirect()->route('admin.pembayaran.index')
+            ->with('success', "Status transaksi {$updated->gateway_order_id} disinkronkan: {$updated->status} ({$updated->gateway_status}).");
+    }
+
+    /** Tandai masalah rekonsiliasi telah ditangani admin setelah pemeriksaan. */
+    public function resolveReconciliation(Request $request, Pembayaran $pembayaran): RedirectResponse
+    {
+        $data = $request->validate([
+            'reconciliation_note' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+
+        $pembayaran->update([
+            'needs_reconciliation' => false,
+            'reconciliation_note' => trim($data['reconciliation_note']) . ' (Diselesaikan oleh ' . ($request->user()?->nama ?? 'Admin') . ')',
+        ]);
+
+        return redirect()->route('admin.pembayaran.index')
+            ->with('success', 'Status rekonsiliasi transaksi berhasil diperbarui.');
     }
 
     /** Perbarui metode dan rekening tujuan pembayaran yang tampil ke pelanggan. */
@@ -67,6 +150,7 @@ class PaymentVerificationController extends Controller
     /** Tandai pembayaran sudah sesuai dan mulai proses pemenuhan. */
     public function approve(Request $request, Pembayaran $pembayaran): RedirectResponse
     {
+        abort_if($pembayaran->metode_pembayaran === 'midtrans', 422, 'Pembayaran Midtrans hanya dapat diverifikasi melalui sinkronisasi API resmi Midtrans.');
         $data = $request->validate(['catatan_verifikasi' => ['nullable', 'string', 'max:2000']]);
 
         DB::transaction(function () use ($pembayaran, $data) {

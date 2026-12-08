@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Models\PaymentSetting;
+use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\VarianProduk;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 class PaymentReservation
 {
@@ -42,18 +44,102 @@ class PaymentReservation
 
     public static function expireDue(): void
     {
+        $midtrans = app(MidtransService::class);
+        $midtransReady = MidtransService::isConfigured();
+
         Pesanan::where('status', Pesanan::WAITING)->where('batas_pembayaran', '<=', now())
-            ->select('id_pesanan')->chunkById(100, function ($orders) {
+            ->select('id_pesanan')->chunkById(100, function ($orders) use ($midtrans, $midtransReady) {
                 foreach ($orders as $candidate) {
+                    $activeMidtrans = Pembayaran::query()
+                        ->where('id_pesanan', $candidate->getKey())
+                        ->where('metode_pembayaran', 'midtrans')
+                        ->where('status', 'MENUNGGU PEMBAYARAN')
+                        ->whereNotNull('gateway_order_id')
+                        ->latest('id_pembayaran')
+                        ->first();
+
+                    if ($activeMidtrans && $midtransReady) {
+                        try {
+                            $statusData = $midtrans->getTransactionStatus($activeMidtrans->gateway_order_id);
+                        } catch (Throwable $exception) {
+                            // Jangan lepaskan stok berdasarkan asumsi saat API Midtrans gagal/timeout.
+                            $activeMidtrans->update([
+                                'needs_reconciliation' => true,
+                                'reconciliation_note' => 'Timeout/gagal memeriksa status Midtrans saat expiry: ' . $exception->getMessage(),
+                            ]);
+
+                            continue;
+                        }
+
+                        if ($statusData['found'] ?? false) {
+                            $synced = $midtrans->syncPaymentFromStatus($activeMidtrans, $statusData, 'scheduler_expiry');
+                            if ($synced->status === 'TERVERIFIKASI' || $synced->pesanan()->value('status') !== Pesanan::WAITING) {
+                                continue;
+                            }
+
+                            if (($statusData['transaction_status'] ?? '') === 'pending') {
+                                $midtrans->expireTransaction($activeMidtrans->gateway_order_id);
+                            }
+                        } else {
+                            // Snap session 404: customer belum memilih metode pembayaran saat batas waktu habis.
+                            $midtrans->expireTransaction($activeMidtrans->gateway_order_id);
+                        }
+                    }
+
                     DB::transaction(function () use ($candidate) {
                         $order = Pesanan::whereKey($candidate->getKey())->lockForUpdate()->first();
                         if ($order?->status === Pesanan::WAITING && $order->batas_pembayaran->lte(now())) {
                             self::releaseStock($order);
                             $order->update(['status' => Pesanan::EXPIRED]);
+
+                            Pembayaran::query()
+                                ->where('id_pesanan', $order->id_pesanan)
+                                ->where('metode_pembayaran', 'midtrans')
+                                ->where('status', 'MENUNGGU PEMBAYARAN')
+                                ->update([
+                                    'status' => 'DITOLAK',
+                                    'expired_at' => now(),
+                                    'diverifikasi_pada' => now(),
+                                    'catatan_verifikasi' => 'Sesi pembayaran melewati batas waktu 30 menit.',
+                                ]);
                         }
                     }, 3);
                 }
             }, 'id_pesanan');
+    }
+
+    /** Rekonsiliasi terjadwal untuk pembayaran Midtrans yang masih pending atau ditandai perlu rekonsiliasi. */
+    public static function reconcilePendingMidtrans(): int
+    {
+        if (! MidtransService::isConfigured()) {
+            return 0;
+        }
+
+        $midtrans = app(MidtransService::class);
+        $count = 0;
+
+        Pembayaran::query()
+            ->where('metode_pembayaran', 'midtrans')
+            ->whereNotNull('gateway_order_id')
+            ->where(function ($query) {
+                $query->where('status', 'MENUNGGU PEMBAYARAN')
+                    ->orWhere('needs_reconciliation', true);
+            })
+            ->orderBy('id_pembayaran')
+            ->limit(50)
+            ->get()
+            ->each(function (Pembayaran $payment) use ($midtrans, &$count) {
+                try {
+                    $statusData = $midtrans->getTransactionStatus($payment->gateway_order_id);
+                    if ($statusData['found'] ?? false) {
+                        $midtrans->syncPaymentFromStatus($payment, $statusData, 'scheduled_reconcile');
+                        $count++;
+                    }
+                } catch (Throwable) {
+                }
+            });
+
+        return $count;
     }
 
     /** Caller holds the order lock and changes its status in the same transaction. */

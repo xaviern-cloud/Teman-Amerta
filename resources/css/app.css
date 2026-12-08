@@ -28,6 +28,7 @@
         background: var(--amerta-background);
         color: var(--amerta-text);
         font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: background-color 480ms ease, color 360ms ease;
     }
 
     button,
@@ -1099,10 +1100,313 @@ html.dark main header h1 {
     color: var(--amerta-text) !important;
 }
 
+/* 1. Celestial Theme Switcher Overlay */
+.amerta-celestial-toast {
+    position: fixed;
+    top: 5.5rem;
+    right: 1.5rem;
+    z-index: 70;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: 9999px;
+    border: 2px solid #153373;
+    background: #fffdf4;
+    color: #153373;
+    box-shadow: 0 12px 28px rgb(21 51 115 / 18%), 3px 3px 0 #153373;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+    transition: opacity 240ms ease, transform 320ms var(--amerta-ease-spring);
+}
+
+.amerta-celestial-toast.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.amerta-celestial-toast.is-dark-scene {
+    background: #131e33;
+    color: #ffe259;
+    border-color: #354c78;
+    box-shadow: 0 14px 32px rgb(0 0 0 / 50%), 3px 3px 0 #050a14;
+}
+
+.amerta-celestial-scene {
+    position: relative;
+    width: 34px;
+    height: 28px;
+    overflow: hidden;
+    flex: none;
+}
+
+.amerta-celestial-toast:not(.is-dark-scene) .celestial-dark,
+.amerta-celestial-toast.is-dark-scene .celestial-light {
+    display: none;
+}
+
+@keyframes amerta-moon-rise {
+    0% { opacity: 0; transform: translate(-8px, 16px) rotate(-28deg) scale(0.75); }
+    65% { opacity: 1; transform: translate(1px, -2px) rotate(6deg) scale(1.06); }
+    100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes amerta-star-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.65); }
+    50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes amerta-sun-spin {
+    0% { opacity: 0; transform: scale(0.65) rotate(-60deg); }
+    60% { opacity: 1; transform: scale(1.08) rotate(25deg); }
+    100% { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+
+@keyframes amerta-cloud-drift {
+    0% { opacity: 0; transform: translateX(-14px); }
+    35% { opacity: 0.95; }
+    100% { opacity: 0.95; transform: translateX(8px); }
+}
+
+.amerta-celestial-toast.is-active .celestial-moon {
+    transform-origin: center;
+    animation: amerta-moon-rise 560ms var(--amerta-ease-spring) forwards;
+}
+
+.amerta-celestial-toast.is-active .celestial-star-1 {
+    transform-origin: center;
+    animation: amerta-star-twinkle 700ms ease-in-out 120ms infinite;
+}
+
+.amerta-celestial-toast.is-active .celestial-star-2 {
+    transform-origin: center;
+    animation: amerta-star-twinkle 700ms ease-in-out 300ms infinite;
+}
+
+.amerta-celestial-toast.is-active .celestial-sun {
+    transform-origin: center;
+    animation: amerta-sun-spin 680ms var(--amerta-ease-spring) forwards;
+}
+
+.amerta-celestial-toast.is-active .celestial-cloud {
+    animation: amerta-cloud-drift 760ms ease-out forwards;
+}
+
+/* 2. Hero Typography & Reusable Flow / Box Popup Utilities */
+.anim-text-flow {
+    display: inline-block;
+    transition:
+        opacity 540ms var(--amerta-ease-spring),
+        transform 600ms var(--amerta-ease-spring),
+        letter-spacing 600ms var(--amerta-ease-spring),
+        clip-path 540ms var(--amerta-ease-spring);
+}
+
+.js-flow-ready .anim-text-flow:not(.is-in-view):not(.is-out-view) {
+    opacity: 0;
+    transform: translateY(18px);
+    letter-spacing: 0.015em;
+    clip-path: inset(0 0 20% 0);
+}
+
+.js-flow-ready .anim-text-flow.is-in-view {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0% 0);
+}
+
+.js-flow-ready .anim-text-flow.is-out-view {
+    opacity: 0;
+    transform: translateY(-14px);
+    clip-path: inset(18% 0 0 0);
+}
+
+.anim-box-popup {
+    --box-rotate: 0deg;
+    display: inline-block;
+    transform-origin: center center;
+    transition: opacity 280ms ease;
+}
+
+.storefront .amerta-intro h1 strong.anim-box-popup {
+    --box-rotate: -1deg;
+}
+
+@keyframes amerta-box-spring {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(8px) rotate(calc(var(--box-rotate, 0deg) - 2deg));
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-2px) rotate(calc(var(--box-rotate, 0deg) + 0.8deg));
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotate(var(--box-rotate, 0deg));
+    }
+}
+
+.js-flow-ready .anim-box-popup:not(.is-in-view) {
+    opacity: 0;
+    transform: scale(0.85) translateY(8px) rotate(calc(var(--box-rotate, 0deg) - 2deg));
+}
+
+.js-flow-ready .anim-box-popup.is-in-view {
+    animation: amerta-box-spring 560ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--popup-delay, 0ms) both;
+}
+
+/* 3. Primary CTA Action Micro-Feedback */
+.intro-actions a[data-cta-action] {
+    position: relative;
+}
+
+.amerta-cta-feedback {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px) scale(0.92);
+    z-index: 40;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    padding: 0.4rem 0.75rem;
+    border-radius: 9999px;
+    border: 2px solid #153373;
+    background: #ffe259;
+    color: #153373;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 #153373;
+    opacity: 0;
+    transition: opacity 180ms ease, transform 240ms var(--amerta-ease-spring);
+}
+
+.amerta-cta-feedback.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@keyframes amerta-bag-bounce {
+    0% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(-4px) scale(1.1) rotate(-6deg); }
+    65% { transform: translateY(1px) scale(0.96) rotate(4deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes amerta-bag-item-drop {
+    0% { opacity: 0; transform: translateY(-8px) scale(0.6); }
+    50% { opacity: 1; transform: translateY(-1px) scale(1.1); }
+    100% { opacity: 1; transform: translateY(2px) scale(1); }
+}
+
+.cta-bag-icon {
+    animation: amerta-bag-bounce 480ms var(--amerta-ease-spring) forwards;
+}
+
+.cta-bag-dot {
+    animation: amerta-bag-item-drop 420ms ease-out forwards;
+}
+
+@keyframes amerta-truck-drive {
+    0% { transform: translateX(-8px); opacity: 0.4; }
+    55% { transform: translateX(4px); opacity: 1; }
+    100% { transform: translateX(8px); opacity: 1; }
+}
+
+@keyframes amerta-radar-scan {
+    0%, 100% { transform: scale(0.92) rotate(-8deg); opacity: 0.75; }
+    50% { transform: scale(1.14) rotate(8deg); opacity: 1; }
+}
+
+.cta-truck-icon {
+    animation: amerta-truck-drive 520ms var(--amerta-ease-spring) forwards;
+}
+
+.cta-radar-icon {
+    transform-origin: center;
+    animation: amerta-radar-scan 480ms ease-in-out infinite;
+}
+
+/* 4. Global Top Progress Bar, Preloader & Page Transitions */
+#amerta-top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #ffe259 0%, #d45990 55%, #ffe259 100%);
+    transition: width 260ms var(--amerta-ease-spring), opacity 220ms ease;
+}
+
+#amerta-top-progress.is-running {
+    opacity: 1;
+}
+
+#amerta-preloader {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9998;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    border: 2px solid #153373;
+    background: #ffe259;
+    color: #153373;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 #153373;
+    transition: opacity 240ms ease, transform 240ms ease;
+}
+
+#amerta-preloader.is-done {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px);
+}
+
+@keyframes amerta-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.amerta-page-main {
+    animation: amerta-page-enter 280ms var(--amerta-ease-spring) both;
+}
+
+.amerta-page-main.is-exiting {
+    animation: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .amerta-ripple,
     .shop-nav-liquid-pill.is-liquid-stretching,
     .shop-nav-liquid-ripple.is-rippling,
+    .amerta-page-main,
+    .anim-box-popup.is-in-view,
+    .cta-bag-icon,
+    .cta-bag-dot,
+    .cta-truck-icon,
+    .cta-radar-icon,
     [role="status"]:not([x-show]),
     [role="alert"],
     .amerta-notify,

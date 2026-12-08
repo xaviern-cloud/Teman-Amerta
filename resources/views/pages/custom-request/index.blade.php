@@ -1,8 +1,8 @@
 <x-layouts.app title="Pengajuan Produk Custom & FAQ - TemanAmerta">
     <section class="mx-auto max-w-5xl space-y-8">
         <header class="space-y-2">
-            <p class="text-sm font-semibold text-amerta-primary">Layanan Maba</p>
-            <h1 class="font-display text-3xl font-bold text-amerta-navy">Pengajuan Produk Custom &amp; FAQ</h1>
+            <p class="anim-box-popup text-sm font-semibold text-amerta-primary">Layanan Maba</p>
+            <h1 class="anim-text-flow font-display text-3xl font-bold text-amerta-navy">Pengajuan Produk Custom &amp; FAQ</h1>
             <p class="text-sm text-amerta-muted">Butuh perlengkapan atau desain khusus di luar katalog? Ajukan di sini atau baca pertanyaan yang sering diajukan.</p>
         </header>
 

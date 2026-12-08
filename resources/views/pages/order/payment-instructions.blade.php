@@ -5,56 +5,183 @@
     $destination = \App\Services\PaymentReservation::destination() ?? $pesanan->tujuan_pembayaran;
     $gatewayMode = $destination['gateway_mode'] ?? 'hybrid';
     $midtransReady = \App\Services\MidtransService::isConfigured();
-    $showMidtrans = $midtransReady && in_array($gatewayMode, ['hybrid', 'midtrans'], true);
-    $showManual = in_array($gatewayMode, ['hybrid', 'manual'], true) || ! $midtransReady;
+    $midtransMismatch = \App\Services\MidtransService::environmentMismatch();
+    $showMidtrans = ($midtransReady || $midtransMismatch !== null) && in_array($gatewayMode, ['hybrid', 'midtrans'], true);
+    $showManual = in_array($gatewayMode, ['hybrid', 'manual'], true) || (! $midtransReady && $midtransMismatch === null);
     $latestMidtrans = $pesanan->pembayaran
         ->where('metode_pembayaran', 'midtrans')
         ->where('status', 'MENUNGGU PEMBAYARAN')
+        ->sortByDesc('id_pembayaran')
         ->first();
 @endphp
-<section x-data="{ expired: {{ $remaining === 0 ? 'true' : 'false' }} }"
-    x-init="setTimeout(() => expired = true, {{ $remaining }} * 1000)"
-    class="grid gap-6 rounded-xl border border-amerta-border bg-amerta-surface p-5 sm:p-6 md:grid-cols-2">
-    <p x-show="expired" @if ($remaining > 0) style="display:none" @endif role="status" class="md:col-span-2">
-        Waktu pembayaran habis. Jangan transfer untuk pesanan ini. Jika sudah membayar, hubungi panitia dengan kode pesananmu.
-    </p>
-    @if ($remaining > 0)
-    <div x-show="!expired" class="space-y-4">
-        <h2 class="font-display text-xl font-bold">Selesaikan pembayaran</h2>
-        @if (!empty($destination['demo']) && $showManual)
-            <p class="rounded-lg bg-white p-3 text-sm font-semibold text-amerta-primary">Simulasi lokal. Jangan transfer uang. Gunakan gambar contoh sebagai bukti.</p>
-        @endif
-        <dl class="space-y-3 text-sm">
-            <div><dt class="text-amerta-muted">Total pembayaran</dt><dd class="text-2xl font-bold">Rp {{ number_format($pesanan->total_pembayaran, 0, ',', '.') }}</dd></div>
-            @if ($showManual)
-                <div><dt class="text-amerta-muted">Bank / Metode dan nomor tujuan</dt><dd class="font-semibold">{{ $destination['bank'] }} · {{ $destination['account'] }}</dd></div>
-                <div><dt class="text-amerta-muted">Nama penerima</dt><dd>{{ $destination['recipient'] }}</dd></div>
-                @if (!empty($destination['instructions']))
-                    <div><dt class="text-amerta-muted">Catatan pembayaran</dt><dd>{{ $destination['instructions'] }}</dd></div>
-                @endif
-            @endif
-            <div><dt class="text-amerta-muted">Batas unggah bukti / pembayaran</dt><dd class="font-semibold">{{ $pesanan->batas_pembayaran->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB</dd></div>
-        </dl>
+<section
+    x-data="{
+        expired: {{ $remaining === 0 ? 'true' : 'false' }},
+        secondsLeft: {{ $remaining }},
+        snapBusy: false,
+        snapMessage: '',
+        snapError: '',
+        formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        },
+        openSnap(token) {
+            if (this.snapBusy || this.expired) return;
+            if (!window.snap) {
+                this.snapError = 'Jendela Midtrans Snap belum siap. Muat ulang halaman atau gunakan tautan pembayaran langsung.';
+                return;
+            }
+            this.snapBusy = true;
+            this.snapError = '';
+            this.snapMessage = 'Membuka jendela pembayaran Midtrans...';
+            window.snap.pay(token, {
+                onSuccess: () => {
+                    this.snapMessage = 'Pembayaran diterima. Memverifikasi status ke Midtrans...';
+                    this.$refs.refreshForm?.submit();
+                },
+                onPending: () => {
+                    this.snapMessage = 'Menunggu penyelesaian pembayaran. Menyinkronkan status...';
+                    this.$refs.refreshForm?.submit();
+                },
+                onError: () => {
+                    this.snapBusy = false;
+                    this.snapError = 'Terjadi kendala pada proses pembayaran Midtrans. Silakan coba lagi atau periksa status.';
+                },
+                onClose: () => {
+                    this.snapBusy = false;
+                    this.snapMessage = 'Jendela pembayaran ditutup. Kamu dapat melanjutkan pembayaran kapan saja sebelum batas waktu.';
+                }
+            });
+        }
+    }"
+    x-init="
+        if (secondsLeft > 0) {
+            const timer = setInterval(() => {
+                if (secondsLeft > 1) {
+                    secondsLeft--;
+                } else {
+                    secondsLeft = 0;
+                    expired = true;
+                    clearInterval(timer);
+                }
+            }, 1000);
+        }
+    "
+    class="grid gap-6 rounded-xl border-2 border-amerta-navy bg-amerta-surface p-5 shadow-[4px_4px_0_#153373] sm:p-6 md:grid-cols-2">
+
+    <div x-show="expired" @if ($remaining > 0) style="display:none" @endif role="status" class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 md:col-span-2">
+        <strong>Waktu pembayaran habis.</strong> Jangan transfer untuk pesanan ini. Jika sudah membayar, klik segarkan status atau hubungi panitia dengan kode pesanan <strong>{{ $pesanan->kode_pesanan }}</strong>.
     </div>
 
-    <div x-show="!expired" class="space-y-4 self-end">
-        @if ($showMidtrans)
-            <div class="space-y-3 rounded-lg border border-amerta-border bg-white p-4">
-                <div>
-                    <p class="text-sm font-bold text-amerta-navy">Bayar Otomatis via Midtrans</p>
-                    <p class="mt-0.5 text-xs text-amerta-muted">Mendukung QRIS, Virtual Account, dan E-Wallet (verifikasi otomatis).</p>
+    @if ($remaining > 0)
+    <div x-show="!expired" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold text-amerta-navy">Selesaikan pembayaran</h2>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amerta-navy bg-[#ffe259] px-3 py-1 text-xs font-extrabold text-amerta-navy">
+                <span>Sisa waktu</span>
+                <span x-text="formatTime(secondsLeft)" class="tabular-nums"></span>
+            </span>
+        </div>
+
+        @if (!empty($destination['demo']) && $showManual)
+            <p class="rounded-lg border border-amerta-border bg-white p-3 text-sm font-semibold text-amerta-primary">Simulasi lokal. Jangan transfer uang. Gunakan gambar contoh sebagai bukti.</p>
+        @endif
+
+        <dl class="space-y-3 rounded-lg border border-amerta-border bg-white p-4 text-sm">
+            <div class="flex items-center justify-between gap-2">
+                <dt class="text-amerta-muted">Kode pesanan</dt>
+                <dd class="font-mono font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <dt class="text-amerta-muted">Status tagihan</dt>
+                <dd><span class="rounded-full bg-amerta-soft px-2.5 py-0.5 text-xs font-bold text-amerta-primary">{{ $pesanan->status }}</span></dd>
+            </div>
+            <div class="border-t border-amerta-border pt-2">
+                <dt class="text-amerta-muted">Total pembayaran</dt>
+                <dd class="text-2xl font-extrabold text-amerta-navy">Rp {{ number_format($pesanan->total_pembayaran, 0, ',', '.') }}</dd>
+            </div>
+            @if ($showManual)
+                <div class="border-t border-amerta-border pt-2">
+                    <dt class="text-amerta-muted">Bank / Metode dan nomor tujuan</dt>
+                    <dd class="font-semibold text-amerta-navy">{{ $destination['bank'] }} · {{ $destination['account'] }}</dd>
                 </div>
+                <div>
+                    <dt class="text-amerta-muted">Nama penerima</dt>
+                    <dd class="text-amerta-navy">{{ $destination['recipient'] }}</dd>
+                </div>
+                @if (!empty($destination['instructions']))
+                    <div>
+                        <dt class="text-amerta-muted">Catatan pembayaran</dt>
+                        <dd class="text-amerta-secondary-text">{{ $destination['instructions'] }}</dd>
+                    </div>
+                @endif
+            @endif
+            <div class="border-t border-amerta-border pt-2">
+                <dt class="text-amerta-muted">Batas pembayaran</dt>
+                <dd class="font-semibold text-amerta-navy">{{ $pesanan->batas_pembayaran->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB</dd>
+            </div>
+        </dl>
+
+        <p class="text-xs leading-relaxed text-amerta-muted">
+            Bantuan: Simpan kode pesanan <strong>{{ $pesanan->kode_pesanan }}</strong>. Pembayaran otomatis via Midtrans akan terverifikasi tanpa perlu mengunggah bukti transfer.
+        </p>
+    </div>
+
+    <div x-show="!expired" class="space-y-4 self-start">
+        @if ($showMidtrans)
+            <div class="space-y-3 rounded-xl border-2 border-amerta-navy bg-white p-4 shadow-[3px_3px_0_#153373]">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <p class="text-sm font-extrabold text-amerta-navy">Bayar Otomatis via Midtrans</p>
+                        <p class="mt-0.5 text-xs text-amerta-muted">Prioritas QRIS dinamis. Mendukung QRIS, Virtual Account, &amp; E-Wallet (verifikasi otomatis).</p>
+                    </div>
+                    <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-[11px] font-extrabold text-amerta-navy">QRIS</span>
+                </div>
+
+                @if ($midtransMismatch)
+                    <div class="rounded-lg bg-red-50 p-3 text-xs font-semibold text-red-700" role="alert">{{ $midtransMismatch }}</div>
+                @endif
+
+                @error('midtrans')
+                    <div class="rounded-lg bg-red-50 p-3 text-xs font-semibold text-red-700" role="alert">{{ $message }}</div>
+                @enderror
+
+                <p x-show="snapMessage" x-text="snapMessage" style="display:none" class="rounded-lg bg-amerta-soft p-2.5 text-xs font-medium text-amerta-navy" role="status"></p>
+                <p x-show="snapError" x-text="snapError" style="display:none" class="rounded-lg bg-red-50 p-2.5 text-xs font-semibold text-red-700" role="alert"></p>
+
                 @if ($latestMidtrans?->snap_token)
-                    <x-button type="button" id="midtrans-pay-btn" class="w-full" onclick="window.snap && window.snap.pay('{{ $latestMidtrans->snap_token }}', { onSuccess: () => window.location.reload(), onPending: () => window.location.reload(), onError: () => window.location.reload() })">
-                        Lanjutkan Pembayaran Midtrans
+                    <div class="rounded-lg bg-amerta-surface p-3 text-xs text-amerta-secondary-text">
+                        <p>ID Tagihan: <strong class="font-mono text-amerta-navy">{{ $latestMidtrans->gateway_order_id }}</strong></p>
+                        <p class="mt-0.5">Status Gateway: <strong class="uppercase text-amerta-primary">{{ $latestMidtrans->gateway_status ?? 'pending' }}</strong></p>
+                    </div>
+
+                    <x-button type="button" id="midtrans-pay-btn" class="w-full" x-bind:disabled="snapBusy" x-on:click="openSnap('{{ $latestMidtrans->snap_token }}')">
+                        <span x-show="!snapBusy">Lanjutkan Pembayaran Midtrans</span>
+                        <span x-show="snapBusy" style="display:none">Memproses Midtrans...</span>
                     </x-button>
-                    @if ($latestMidtrans->gateway_redirect_url)
-                        <a href="{{ $latestMidtrans->gateway_redirect_url }}" target="_blank" rel="noopener" class="block text-center text-xs font-semibold text-amerta-primary hover:underline">Buka halaman pembayaran Midtrans &rarr;</a>
-                    @endif
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <form x-ref="refreshForm" action="{{ route('orders.payment.midtrans.refresh', $pesanan) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-xs font-bold text-amerta-navy underline underline-offset-2 hover:text-amerta-primary">Refresh Status Pembayaran</button>
+                        </form>
+                        @if ($latestMidtrans->gateway_redirect_url)
+                            <a href="{{ $latestMidtrans->gateway_redirect_url }}" target="_blank" rel="noopener" class="text-xs font-semibold text-amerta-primary hover:underline">Buka halaman Midtrans &rarr;</a>
+                        @endif
+                    </div>
+
                     <script src="{{ \App\Services\MidtransService::snapJsUrl() }}" data-client-key="{{ config('payment.midtrans.client_key') }}"></script>
                 @else
-                    <form action="{{ route('orders.payment.midtrans', $pesanan) }}" method="POST">
+                    <form action="{{ route('orders.payment.midtrans', $pesanan) }}" method="POST" class="space-y-3">
                         @csrf
+                        <label class="block text-xs font-semibold text-amerta-navy">
+                            <span>Pilih saluran pembayaran</span>
+                            <select name="channel" class="account-input mt-1 text-sm">
+                                <option value="qris">QRIS Dinamis (Direkomendasikan)</option>
+                                <option value="all">Semua Metode (QRIS, Virtual Account, E-Wallet)</option>
+                            </select>
+                        </label>
                         <x-button type="submit" class="w-full">Bayar via Midtrans (QRIS / VA)</x-button>
                     </form>
                 @endif
@@ -62,12 +189,12 @@
         @endif
 
         @if ($showManual)
-            <form action="{{ route('orders.payment.resubmit', $pesanan) }}" method="POST" enctype="multipart/form-data" class="space-y-3 rounded-lg bg-white p-4">
+            <form action="{{ route('orders.payment.resubmit', $pesanan) }}" method="POST" enctype="multipart/form-data" class="space-y-3 rounded-xl border border-amerta-border bg-white p-4">
                 @csrf
-                <label class="block text-sm font-semibold" for="payment-proof">Unggah bukti pembayaran manual</label>
+                <label class="block text-sm font-semibold text-amerta-navy" for="payment-proof">Unggah bukti pembayaran manual</label>
                 <input id="payment-proof" type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required class="block w-full text-sm">
                 @error('payment_proof')<p class="text-xs font-medium text-red-600" role="alert">{{ $message }}</p>@enderror
-                <p class="text-xs text-amerta-muted">JPG, PNG, atau WebP hingga 5 MB.</p>
+                <p class="text-xs text-amerta-muted">JPG, PNG, atau WebP hingga 5 MB. Diverifikasi manual oleh admin.</p>
                 <x-button type="submit" variant="{{ $showMidtrans ? 'secondary' : 'primary' }}" class="w-full">Kirim bukti pembayaran</x-button>
             </form>
         @endif

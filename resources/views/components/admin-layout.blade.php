@@ -21,6 +21,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="storefront min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
+    <div id="amerta-top-progress" aria-hidden="true"></div>
     <aside class="admin-sidebar border-b-[6px] border-[#ffe259] bg-[#153373] text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r-[6px]">
         <div class="flex h-16 items-center gap-3 border-b border-white/15 px-5">
             <div>
@@ -65,7 +66,7 @@
         </div>
     </aside>
 
-    <main class="min-w-0 flex-1">
+    <main class="amerta-page-main min-w-0 flex-1">
         <header class="flex min-h-16 items-center justify-between gap-3 border-b-2 border-[#153373] bg-white px-4 sm:px-6 lg:px-8">
             <h1 class="font-display text-lg font-bold text-[#153373]">{{ $header ?? 'Admin' }}</h1>
             <div class="flex items-center gap-3">

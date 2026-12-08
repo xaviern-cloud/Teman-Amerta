@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
-        $middleware->validateCsrfTokens(except: ['webhooks/midtrans']);
+        $middleware->validateCsrfTokens(except: ['webhooks/midtrans', 'api/webhooks/midtrans']);
         $middleware->web(prepend: [\App\Http\Middleware\ExpireLocalReservations::class]);
 
         // Register middleware kustom di sini

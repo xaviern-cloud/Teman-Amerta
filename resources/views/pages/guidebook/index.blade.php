@@ -1,7 +1,7 @@
 <x-layouts.app title="Panduan fakultas · TemanAmerta">
     <div class="mx-auto max-w-5xl space-y-8">
         <header class="space-y-2">
-            <h1 class="font-display text-3xl font-bold text-amerta-navy sm:text-4xl">Panduan fakultas</h1>
+            <h1 class="anim-text-flow font-display text-3xl font-bold text-amerta-navy sm:text-4xl">Panduan fakultas</h1>
             @if ($groups->isNotEmpty())
                 <p class="text-amerta-secondary-text">Buka panduan panitia sesuai fakultas dan tahun kegiatanmu.</p>
             @endif

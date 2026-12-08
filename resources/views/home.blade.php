@@ -4,7 +4,7 @@
 
         @if ($categories->isNotEmpty())
             <section aria-labelledby="home-categories">
-                <h2 id="home-categories" class="shop-heading">Belanja per kategori</h2>
+                <h2 id="home-categories" class="shop-heading anim-text-flow">Belanja per kategori</h2>
                 <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-stagger-grid>
                     @foreach ($categories as $category)
                         <a class="shop-category-link interactive-card" href="{{ route('pages.catalog.index', ['kategori' => $category->id_kategori]) }}">
@@ -17,7 +17,7 @@
         @endif
         <section aria-labelledby="best-sellers" class="scroll-mt-36 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="best-sellers" class="shop-heading">Produk terlaris</h2>
+                <h2 id="best-sellers" class="shop-heading anim-text-flow">Produk terlaris</h2>
                 <a href="{{ route('pages.catalog.index', ['urut' => 'terlaris']) }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua terlaris</a>
             </div>
             <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-stagger-grid>
@@ -41,7 +41,7 @@
         <section id="katalog" class="space-y-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="space-y-2">
-                    <h2 class="shop-heading">Produk terbaru</h2>
+                    <h2 class="shop-heading anim-text-flow">Produk terbaru</h2>
                 </div>
                 <a href="{{ route('pages.catalog.index') }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua produk</a>
             </div>

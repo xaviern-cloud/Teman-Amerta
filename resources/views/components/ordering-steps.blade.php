@@ -9,8 +9,8 @@
 
 <section aria-labelledby="ordering-steps-title" class="px-3 pb-12 pt-10 font-sans text-amerta-navy sm:px-6 sm:pb-20">
     <header class="mx-auto max-w-xl text-center">
-        <span class="inline-block rounded-lg border-2 border-amerta-navy bg-[#FFD9E4] px-3 py-1 text-xs font-extrabold uppercase tracking-wide shadow-[2px_2px_0_#153373]">Alur Pemesanan Mudah</span>
-        <h2 id="ordering-steps-title" class="mt-2 font-display text-3xl font-bold leading-tight sm:text-[40px]">
+        <span class="anim-box-popup inline-block rounded-lg border-2 border-amerta-navy bg-[#FFD9E4] px-3 py-1 text-xs font-extrabold uppercase tracking-wide shadow-[2px_2px_0_#153373]">Alur Pemesanan Mudah</span>
+        <h2 id="ordering-steps-title" class="anim-text-flow mt-2 font-display text-3xl font-bold leading-tight sm:text-[40px]">
             4 Langkah Praktis Sampai Barang di Tanganmu
         </h2>
         <p class="mt-2 text-base font-medium text-amerta-secondary-text">Bebas ribet isi form Google Sheet acak-acakan. Semua transaksi transparan dan terlacak rapi!</p>

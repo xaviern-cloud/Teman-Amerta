@@ -288,6 +288,50 @@ document.querySelectorAll('[role="status"]:not([x-show])').forEach((banner) => {
     banner.appendChild(closeBtn);
 });
 
+// Celestial theme switcher toast (crescent moon + stars / sunburst + cloud)
+let celestialTimer = null;
+const showCelestialTransition = (isDark) => {
+    if (prefersReducedMotion.matches) return;
+    let toast = document.getElementById('amerta-celestial-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'amerta-celestial-toast';
+        toast.className = 'amerta-celestial-toast';
+        toast.setAttribute('aria-hidden', 'true');
+        toast.innerHTML = `
+            <span class="amerta-celestial-scene">
+                <svg class="celestial-dark h-7 w-8" viewBox="0 0 36 28" fill="none">
+                    <path class="celestial-moon" d="M20.5 5.5A8.5 8.5 0 1 0 28.5 18.2A7 7 0 0 1 20.5 5.5Z" fill="#FFE259" stroke="#FFE259" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path class="celestial-star-1" d="M7 6l1 2.2L10.2 9 8 10l-1 2.2L6 10l-2.2-1L6 8.2Z" fill="#FFE259"/>
+                    <circle class="celestial-star-2" cx="29" cy="7" r="1.4" fill="#F49AC2"/>
+                </svg>
+                <svg class="celestial-light h-7 w-8" viewBox="0 0 36 28" fill="none">
+                    <g class="celestial-sun">
+                        <circle cx="15" cy="13" r="5.5" fill="#F59E0B" stroke="#153373" stroke-width="1.5"/>
+                        <path d="M15 3v2.5M15 20.5V23M5 13h2.5M22.5 13H25M7.9 5.9l1.8 1.8M20.3 18.3l1.8 1.8M22.1 5.9l-1.8 1.8M9.7 18.3l-1.8 1.8" stroke="#153373" stroke-width="1.6" stroke-linecap="round"/>
+                    </g>
+                    <path class="celestial-cloud" d="M17 22h11.5a3 3 0 0 0 .4-5.97A4.2 4.2 0 0 0 21 15a3.5 3.5 0 0 0-3.5 3.5c0 .18.02.35.04.52A2.5 2.5 0 0 0 17 22Z" fill="#FFFFFF" stroke="#153373" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="text-xs font-extrabold tracking-tight" data-celestial-label></span>
+        `;
+        document.body.appendChild(toast);
+    }
+
+    toast.classList.toggle('is-dark-scene', isDark);
+    const label = toast.querySelector('[data-celestial-label]');
+    if (label) label.textContent = isDark ? 'Mode Malam Aktif' : 'Mode Terang Aktif';
+
+    toast.classList.remove('is-active');
+    void toast.offsetWidth;
+    toast.classList.add('is-active');
+
+    if (celestialTimer) window.clearTimeout(celestialTimer);
+    celestialTimer = window.setTimeout(() => {
+        toast.classList.remove('is-active');
+    }, 880);
+};
+
 // Dark mode toggle with localStorage persistence and system preference sync
 const themeButtons = document.querySelectorAll('[data-theme-toggle]');
 if (themeButtons.length > 0) {
@@ -306,6 +350,7 @@ if (themeButtons.length > 0) {
         btn.addEventListener('click', () => {
             const nextDark = !document.documentElement.classList.contains('dark');
             syncThemeButtons(nextDark);
+            showCelestialTransition(nextDark);
             try {
                 localStorage.setItem('amerta-theme', nextDark ? 'dark' : 'light');
             } catch (_) {}
@@ -425,3 +470,157 @@ if (liquidNav) {
         });
     });
 }
+
+// Scroll-triggered Typography Flow & Elastic Box Pop-up (.anim-text-flow, .anim-box-popup)
+const flowNodes = document.querySelectorAll('.anim-text-flow, .anim-box-popup');
+if (flowNodes.length > 0 && !prefersReducedMotion.matches && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-flow-ready');
+    const seenFlow = new WeakSet();
+
+    const flowObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            const el = entry.target;
+            if (entry.isIntersecting) {
+                seenFlow.add(el);
+                el.classList.remove('is-out-view');
+                el.classList.add('is-in-view');
+            } else if (seenFlow.has(el) && el.classList.contains('anim-text-flow')) {
+                el.classList.remove('is-in-view');
+                el.classList.add('is-out-view');
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -16px 0px' });
+
+    flowNodes.forEach((node) => flowObserver.observe(node));
+}
+
+// Global Page Loading Progress Bar, Preloader & Smooth Page Transitions
+const topProgress = document.getElementById('amerta-top-progress');
+const preloader = document.getElementById('amerta-preloader');
+const pageMain = document.querySelector('.amerta-page-main');
+
+const startTopProgress = () => {
+    if (!topProgress) return;
+    topProgress.classList.add('is-running');
+    topProgress.style.width = '28%';
+    requestAnimationFrame(() => {
+        topProgress.style.width = '76%';
+    });
+};
+
+const finishTopProgress = () => {
+    if (preloader) {
+        preloader.classList.add('is-done');
+    }
+    if (topProgress) {
+        topProgress.classList.remove('is-running');
+        topProgress.style.width = '0%';
+    }
+    if (pageMain) {
+        pageMain.classList.remove('is-exiting');
+    }
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', finishTopProgress, { once: true });
+} else {
+    finishTopProgress();
+}
+
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        finishTopProgress();
+        document.querySelectorAll('.amerta-cta-feedback').forEach((el) => el.remove());
+    }
+});
+
+// Primary CTA Micro-Interactions (Shopping Bag & Delivery Truck + Radar Scan) before navigation
+document.querySelectorAll('a[data-cta-action]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (link.target === '_blank' || prefersReducedMotion.matches) return;
+
+        const action = link.dataset.ctaAction;
+        const href = link.getAttribute('href');
+        if (!href) return;
+
+        event.preventDefault();
+        startTopProgress();
+
+        link.querySelectorAll('.amerta-cta-feedback').forEach((el) => el.remove());
+        const badge = document.createElement('span');
+        badge.className = 'amerta-cta-feedback';
+        badge.setAttribute('aria-hidden', 'true');
+
+        if (action === 'catalog') {
+            badge.innerHTML = `
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                    <circle class="cta-bag-dot" cx="12" cy="7" r="2.2" fill="#A43369"/>
+                    <g class="cta-bag-icon">
+                        <path d="M5 9h14l-1.2 11H6.2L5 9Z" fill="#FFFFFF" stroke="#153373" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M9 9V6.5a3 3 0 0 1 6 0V9" stroke="#153373" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                </svg>
+                <span>Membuka katalog...</span>
+            `;
+        } else {
+            badge.innerHTML = `
+                <svg class="h-4 w-5 shrink-0" viewBox="0 0 28 24" fill="none">
+                    <g class="cta-truck-icon">
+                        <rect x="2" y="8" width="12" height="9" rx="1.5" fill="#FFFFFF" stroke="#153373" stroke-width="1.8"/>
+                        <path d="M14 11h4.5l2.5 3v3h-7v-6Z" fill="#F49AC2" stroke="#153373" stroke-width="1.8" stroke-linejoin="round"/>
+                        <circle cx="6.5" cy="18.5" r="1.8" fill="#153373"/>
+                        <circle cx="17.5" cy="18.5" r="1.8" fill="#153373"/>
+                    </g>
+                    <g class="cta-radar-icon">
+                        <circle cx="22" cy="6.5" r="3.2" fill="#FFE259" stroke="#153373" stroke-width="1.6"/>
+                        <path d="m24.3 8.8 2 2" stroke="#153373" stroke-width="1.8" stroke-linecap="round"/>
+                    </g>
+                </svg>
+                <span>Melacak pesanan...</span>
+            `;
+        }
+
+        link.appendChild(badge);
+        requestAnimationFrame(() => badge.classList.add('is-visible'));
+
+        const delay = action === 'track' ? 560 : 500;
+        window.setTimeout(() => {
+            if (pageMain) pageMain.classList.add('is-exiting');
+            window.location.assign(href);
+        }, delay);
+    });
+});
+
+// Smooth internal page exit transition
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.hasAttribute('data-cta-action') || link.hasAttribute('data-no-transition')) return;
+    if (link.target === '_blank' || link.hasAttribute('download')) return;
+
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) return;
+
+    let url;
+    try {
+        url = new URL(link.href, window.location.href);
+    } catch (_) {
+        return;
+    }
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+
+    event.preventDefault();
+    startTopProgress();
+
+    if (!prefersReducedMotion.matches && pageMain) {
+        pageMain.classList.add('is-exiting');
+        window.setTimeout(() => {
+            window.location.assign(link.href);
+        }, 190);
+    } else {
+        window.location.assign(link.href);
+    }
+});

@@ -48,7 +48,8 @@ Route::get('/katalog/{produk}', [ProductController::class, 'show'])->name('pages
 Route::get('/katalog/{produk}/foto', [ProductController::class, 'photo'])->name('pages.catalog.photo');
 
 Route::get('/teman_amerta/starter', [starter::class, 'relay']);
-Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->middleware('throttle:60,1')->name('webhooks.midtrans');
+Route::post('/api/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->middleware('throttle:60,1')->name('api.webhooks.midtrans');
 
 
 /*
@@ -113,7 +114,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/checkout/success/{pesanan}', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::post('/pesanan/{pesanan}/pembayaran', [PaymentController::class, 'resubmit'])->name('orders.payment.resubmit');
-    Route::post('/pesanan/{pesanan}/pembayaran/midtrans', [PaymentController::class, 'initiateMidtrans'])->name('orders.payment.midtrans');
+    Route::post('/pesanan/{pesanan}/pembayaran/midtrans', [PaymentController::class, 'initiateMidtrans'])->middleware('throttle:12,1')->name('orders.payment.midtrans');
+    Route::post('/pesanan/{pesanan}/pembayaran/midtrans/refresh', [PaymentController::class, 'refreshMidtrans'])->middleware('throttle:12,1')->name('orders.payment.midtrans.refresh');
 
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -179,6 +181,8 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/pesanan/{pesanan}/status', [AdminOrderController::class, 'updateStatus'])->name('pesanan.status');
     Route::get('/pembayaran', [PaymentVerificationController::class, 'index'])->name('pembayaran.index');
     Route::put('/pembayaran/metode', [PaymentVerificationController::class, 'updateMethod'])->name('pembayaran.method.update');
+    Route::post('/pembayaran/{pembayaran}/sync', [PaymentVerificationController::class, 'syncMidtrans'])->middleware('throttle:30,1')->name('pembayaran.sync');
+    Route::post('/pembayaran/{pembayaran}/reconcile', [PaymentVerificationController::class, 'resolveReconciliation'])->name('pembayaran.reconcile');
     Route::patch('/pembayaran/{pembayaran}/verifikasi', [PaymentVerificationController::class, 'approve'])->name('pembayaran.approve');
     Route::patch('/pembayaran/{pembayaran}/tolak', [PaymentVerificationController::class, 'reject'])->name('pembayaran.reject');
     Route::get('/pembayaran/{pembayaran}/bukti', [PaymentVerificationController::class, 'downloadProof'])->name('pembayaran.bukti');
