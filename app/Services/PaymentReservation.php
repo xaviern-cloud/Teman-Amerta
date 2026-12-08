@@ -21,6 +21,7 @@ class PaymentReservation
                     'account' => $setting->account,
                     'recipient' => $setting->recipient,
                     'instructions' => $setting->instructions,
+                    'gateway_mode' => $setting->gateway_mode ?: 'hybrid',
                     'demo' => false,
                 ];
             }

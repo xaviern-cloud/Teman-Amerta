@@ -2,9 +2,9 @@
     <section class="space-y-8">
         <x-shop-banner :catalog="true" />
 
-            <details class="shop-filters shop-search" @if($selectedCategory || $selectedType !== '' || $choice !== '' || $availableOnly) open @endif>
+            <details class="shop-filters shop-search" @if($selectedCategory || $selectedType !== '' || $choice !== '' || $sort !== 'nama' || $availableOnly) open @endif>
                 <summary>Filter produk <span class="shop-chevron" aria-hidden="true"></span></summary>
-                <form id="catalog-filter" method="GET" action="{{ route('pages.catalog.index') }}" class="grid items-end gap-4 pb-1 sm:grid-cols-2 {{ $isClothingCategory ? 'lg:grid-cols-[1fr_1fr_1fr_auto_auto]' : 'lg:grid-cols-[1fr_1fr_auto_auto]' }}">
+                <form id="catalog-filter" method="GET" action="{{ route('pages.catalog.index') }}" class="grid items-end gap-4 pb-1 sm:grid-cols-2 {{ $isClothingCategory ? 'lg:grid-cols-[1fr_1fr_1fr_1fr_auto_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_auto_auto]' }}">
                     @if ($search !== '')
                         <input type="hidden" name="q" value="{{ $search }}">
                     @endif
@@ -45,6 +45,15 @@
                             @endif
                         </select>
                     </label>
+                    <label class="min-w-0 text-sm font-semibold">Urutkan
+                        <select name="urut" class="account-input" onchange="this.form.submit();">
+                            <option value="nama" @selected($sort === 'nama')>Nama A–Z</option>
+                            <option value="terlaris" @selected($sort === 'terlaris')>Terlaris</option>
+                            <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
+                            <option value="termurah" @selected($sort === 'termurah')>Harga termurah</option>
+                            <option value="termahal" @selected($sort === 'termahal')>Harga termahal</option>
+                        </select>
+                    </label>
                     <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="tersedia" value="1" @checked($availableOnly) onchange="this.form.submit();" class="rounded border-amerta-border text-amerta-primary focus:ring-amerta-primary"> Hanya yang bisa dipesan</label>
                     <x-button type="submit" variant="secondary">Terapkan</x-button>
                 </form>
@@ -82,6 +91,7 @@
                     :price="'Rp ' . number_format((float) ($matched?->harga ?? $product->hargaKatalog()), 0, ',', '.')"
                     :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
                     :url="route('pages.catalog.show', array_filter(['produk' => $product, 'varian' => $matched?->getKey(), 'filter' => $filters, 'halaman' => $produkList->currentPage() > 1 ? $produkList->currentPage() : null]))"
+                    :rating="$product->ulasan_avg"
                 />
             @empty
                 <div class="rounded-lg border border-dashed border-amerta-border bg-amerta-surface p-10 text-center col-span-full">

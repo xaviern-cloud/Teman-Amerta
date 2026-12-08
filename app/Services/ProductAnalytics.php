@@ -70,22 +70,22 @@ class ProductAnalytics
             ->orderByDesc('penjualan.unit_terjual')->orderBy('produk.id_produk')->limit(4);
     }
 
-    public function recordView(Request $request, Produk $product): void
+    public function recordView(Request $request, Produk $product): bool
     {
         if ($request->user()?->isAdmin() || ! $request->isMethod('GET')) {
-            return;
+            return false;
         }
 
         $now = now();
         $key = hash_hmac('sha256', implode(':', [$request->session()->getId(), $product->getKey(), intdiv($now->timestamp, 1800)]), config('app.key'));
 
-        DB::table('aktivitas_produk')->insertOrIgnore([
+        return DB::table('aktivitas_produk')->insertOrIgnore([
             'id_produk' => $product->getKey(),
             'id_pengguna' => $request->user()?->getKey(),
             'jenis' => 'PRODUCT_VIEW',
             'kunci_view' => $key,
             'terjadi_pada' => $now,
-        ]);
+        ]) === 1;
     }
 
     public function recordCart(Request $request, int $productId, int $quantity): void

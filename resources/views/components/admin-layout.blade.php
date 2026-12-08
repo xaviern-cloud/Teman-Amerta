@@ -27,6 +27,7 @@
                     ['Kategori', 'admin.kategori.index', 'admin.kategori.*', 'kategori'],
                     ['Batch pre-order', 'admin.batch.index', 'admin.batch.*', 'batch'],
                     ['Template kustom', 'admin.template-kustom.index', 'admin.template-kustom.*', 'template'],
+                    ['Pengajuan custom', 'admin.pengajuan-custom.index', 'admin.pengajuan-custom.*', 'template'],
                     ['Pesanan', 'admin.pesanan.index', 'admin.pesanan.*', 'pesanan'],
                     ['Verifikasi pembayaran', 'admin.pembayaran.index', 'admin.pembayaran.*', 'pembayaran'],
                     ['Pengguna', 'admin.pengguna.index', 'admin.pengguna.*', 'pengguna'],

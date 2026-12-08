@@ -24,6 +24,7 @@ class ProductController extends Controller
             ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
             ->addSelect(['unit_terjual' => $this->analytics->sales()->whereColumn('link.id_produk', 'produk.id_produk')
                 ->select([])->selectRaw('SUM(item.jumlah)')])
+            ->withAvg('ulasan as ulasan_avg', 'rating')
             ->where('status', 'AKTIF');
     }
 
@@ -46,7 +47,8 @@ class ProductController extends Controller
             ->orderBy('tanggal_selesai')->orderBy('id_batch')->first();
 
         $bestSellers = $this->analytics->bestSellers()->with(['kategori', 'varian', 'batchKatalog.batch'])
-            ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])->get();
+            ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
+            ->withAvg('ulasan as ulasan_avg', 'rating')->get();
 
         return view('home', compact('featuredProducts', 'categories', 'batch', 'bestSellers'));
     }
@@ -60,6 +62,10 @@ class ProductController extends Controller
         $search = $textFilter('q');
         $selectedType = mb_strtolower($textFilter('jenis'));
         $choice = $textFilter('pilihan');
+        $sort = mb_strtolower($textFilter('urut'));
+        if (! in_array($sort, ['terlaris', 'terbaru', 'termurah', 'termahal', 'nama'], true)) {
+            $sort = 'nama';
+        }
         $availableOnly = $request->boolean('tersedia');
 
         $kategoriList = Kategori::whereHas('produk', fn ($p) => $p->where('status', 'AKTIF'))->orderBy('nama')->get();
@@ -107,7 +113,14 @@ class ProductController extends Controller
 
         $query = $this->cards();
         $bestSellerIds = $this->analytics->bestSellers()->pluck('produk.id_produk');
-        $query->orderBy('nama')->orderBy('id_produk');
+        match ($sort) {
+            'terlaris' => $query->orderByRaw('unit_terjual DESC NULLS LAST'),
+            'terbaru' => $query->orderByDesc('produk.created_at'),
+            'termurah' => $query->orderBy('produk.harga_dasar'),
+            'termahal' => $query->orderByDesc('produk.harga_dasar'),
+            default => $query->orderBy('produk.nama'),
+        };
+        $query->orderBy('produk.id_produk');
 
         if ($selectedCategory) {
             $query->where('id_kategori', $selectedCategory);
@@ -134,6 +147,7 @@ class ProductController extends Controller
             'jenis' => $selectedType,
             'q' => $search,
             'pilihan' => $choice,
+            'urut' => $sort !== 'nama' ? $sort : null,
             'tersedia' => $availableOnly ? 1 : null,
         ], fn ($v) => $v !== null && $v !== '');
         $produkList = $query->paginate(12)->appends($filters);
@@ -149,6 +163,7 @@ class ProductController extends Controller
             'selectedType',
             'search',
             'choice',
+            'sort',
             'availableOnly'
         ));
     }
@@ -162,7 +177,7 @@ class ProductController extends Controller
         return $disk->response($produk->gambar);
     }
 
-    /** Tampilkan detail produk beserta varian dan stoknya. */
+    /** Tampilkan detail produk beserta varian, stok, aktivitas, dan ulasan pembeli. */
     public function show(Request $request, Produk $produk): View
     {
         abort_unless($produk->status === 'AKTIF', 404);
@@ -173,7 +188,12 @@ class ProductController extends Controller
             'templateKustom' => fn ($query) => $query->where('status', 'AKTIF')->orderBy('id_template_kustom'),
             'templateKustom.kolomKustom' => fn ($query) => $query->orderBy('urutan_tampil'),
             'batchKatalog.batch',
+            'ulasan' => fn ($query) => $query->with('pengguna')->latest('created_at'),
         ]);
+
+        $soldCount = (int) $this->analytics->sales()->where('link.id_produk', $produk->getKey())->value('unit_terjual');
+        $ratingAvg = $produk->ulasan->isNotEmpty() ? round((float) $produk->ulasan->avg('rating'), 1) : null;
+        $ratingCount = $produk->ulasan->count();
 
         $selectedVariant = $produk->varian->first(fn ($variant) =>
             (int) $variant->getKey() === $request->integer('varian') && $variant->ketersediaan > 0);
@@ -188,8 +208,10 @@ class ProductController extends Controller
                 ->get(['id_batch_produk', 'id_varian', 'jumlah'])
             : collect();
 
-        $this->analytics->recordView($request, $produk);
+        if ($this->analytics->recordView($request, $produk)) {
+            $produk->increment('views_count');
+        }
 
-        return view('pages.catalog.show', compact('produk', 'selectedVariant', 'backParams', 'cartItems'));
+        return view('pages.catalog.show', compact('produk', 'selectedVariant', 'backParams', 'cartItems', 'soldCount', 'ratingAvg', 'ratingCount'));
     }
 }

@@ -41,6 +41,7 @@ class PaymentVerificationController extends Controller
             'account' => ['required', 'string', 'max:100'],
             'recipient' => ['required', 'string', 'max:150'],
             'instructions' => ['nullable', 'string', 'max:1000'],
+            'gateway_mode' => ['nullable', 'in:hybrid,midtrans,manual'],
         ], [
             'bank.required' => 'Nama bank atau metode pembayaran wajib diisi.',
             'account.required' => 'Nomor rekening atau tujuan pembayaran wajib diisi.',
@@ -54,6 +55,7 @@ class PaymentVerificationController extends Controller
                 'account' => trim($data['account']),
                 'recipient' => trim($data['recipient']),
                 'instructions' => filled($data['instructions'] ?? null) ? trim($data['instructions']) : null,
+                'gateway_mode' => $data['gateway_mode'] ?? 'hybrid',
                 'updated_by' => $request->user()?->getKey(),
             ]
         );

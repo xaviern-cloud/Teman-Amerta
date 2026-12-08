@@ -182,5 +182,34 @@
                 @endforeach
             </section>
         @endif
+
+        <section class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amerta-border pb-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-amerta-navy">Feedback &amp; ulasan pembeli</h2>
+                    <p class="mt-1 text-xs text-amerta-muted">{{ number_format($soldCount) }} terjual · {{ number_format((int) $produk->views_count) }} kali dilihat</p>
+                </div>
+                @if ($ratingAvg !== null)
+                    <div class="rounded-lg bg-amerta-surface px-3.5 py-2 text-sm font-bold text-amerta-navy">
+                        ★ {{ number_format($ratingAvg, 1) }} <span class="font-normal text-amerta-muted">({{ $ratingCount }} ulasan)</span>
+                    </div>
+                @endif
+            </div>
+
+            @forelse ($produk->ulasan as $review)
+                <article class="space-y-1.5 border-b border-amerta-border pb-3 last:border-0 last:pb-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <strong class="text-amerta-navy">{{ $review->pengguna?->nama ?? 'Pembeli' }}</strong>
+                        <span class="text-xs font-bold text-amber-700">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                    </div>
+                    @if ($review->komentar)
+                        <p class="text-sm text-amerta-secondary-text">{{ $review->komentar }}</p>
+                    @endif
+                    <p class="text-xs text-amerta-muted">{{ $review->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
+                </article>
+            @empty
+                <p class="text-sm text-amerta-muted">Belum ada feedback pembeli untuk produk ini.</p>
+            @endforelse
+        </section>
     </div>
 </x-layouts.app>

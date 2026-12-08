@@ -16,11 +16,14 @@
             </section>
         @endif
         <section aria-labelledby="best-sellers" class="space-y-4">
-            <h2 id="best-sellers" class="shop-heading">Produk terlaris</h2>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="best-sellers" class="shop-heading">Produk terlaris</h2>
+                <a href="{{ route('pages.catalog.index', ['urut' => 'terlaris']) }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua terlaris</a>
+            </div>
             <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 @forelse ($bestSellers as $product)
                     <x-product-card
-                        :product="$product"
+                        :product="$product" :rating="$product->ulasan_avg"
                         :title="$product->nama"
                         :availability="$product->statusKatalog()"
                         :category="$product->kategori?->nama ?? 'Umum'"
@@ -47,7 +50,7 @@
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                     @foreach ($featuredProducts as $product)
                         <x-product-card
-                            :product="$product"
+                            :product="$product" :rating="$product->ulasan_avg"
                             :badge="$bestSellers->contains('id_produk', $product->id_produk) ? 'Terlaris' : null"
                             :price-label="$product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga'"
                             :title="$product->nama"
@@ -56,6 +59,8 @@
                             :price="'Rp ' . number_format((float) $product->hargaKatalog(), 0, ',', '.')"
                             :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
                             :url="route('pages.catalog.show', $product)"
+                            :sold-count="$product->total_terjual ?? 0"
+                            :rating="$product->ulasan_avg"
                         />
                     @endforeach
                 </div>

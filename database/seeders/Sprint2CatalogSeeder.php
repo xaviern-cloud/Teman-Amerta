@@ -67,6 +67,10 @@ class Sprint2CatalogSeeder extends Seeder
                             'harga_dasar' => $price, 'ketersediaan_dasar' => 100,
                         ]);
                     }
+                    $imagePath = 'products/' . \Illuminate\Support\Str::slug($name) . '.svg';
+                    if (!$product->gambar && \Illuminate\Support\Facades\Storage::disk('public')->exists($imagePath)) {
+                        $product->update(['gambar' => $imagePath]);
+                    }
 
                     foreach ($matches as $copy) {
                         if ($copy->is($product) || $copy->status !== 'AKTIF' || $copy->deskripsi !== self::LEGACY) {

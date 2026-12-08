@@ -2,7 +2,7 @@
     'category' => '', 'title' => '', 'choice' => null, 'price' => '',
     'priceLabel' => 'Harga mulai', 'badge' => null, 'availability' => null,
     'image' => null, 'url' => null, 'href' => null,
-    'product' => null, 'variant' => null, 'eager' => false,
+    'product' => null, 'variant' => null, 'eager' => false, 'rating' => null,
 ])
 
 @php
@@ -15,7 +15,12 @@
 <a href="{{ $href ?? $url }}" class="shop-card active:translate-y-0.5">
     <x-product-photo :src="$image" :alt="$title" :eager="$eager" />
     <div class="shop-card-body">
-        <span class="text-xs font-medium text-amerta-secondary-text">{{ $category }}</span>
+        <div class="flex w-full items-center justify-between gap-2">
+            <span class="text-xs font-medium text-amerta-secondary-text">{{ $category }}</span>
+            @if ($rating)
+                <span class="inline-flex items-center gap-0.5 text-xs font-bold text-amber-700">★ {{ number_format((float) $rating, 1) }}</span>
+            @endif
+        </div>
         <h3 class="shop-card-title">{{ $title }}</h3>
         @if ($badge)
             <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-xs font-bold text-amerta-navy">{{ $badge }}</span>

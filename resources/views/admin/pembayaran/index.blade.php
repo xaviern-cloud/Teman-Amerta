@@ -47,6 +47,25 @@
                         placeholder="Contoh: Cantumkan kode pesanan pada berita transfer" class="account-input">
                     @error('instructions')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
+                <div>
+                    <label for="payment-gateway-mode" class="block text-sm font-semibold text-amerta-navy">Mode Pembayaran Pelanggan</label>
+                    <select id="payment-gateway-mode" name="gateway_mode" class="account-input">
+                        @php($currentMode = old('gateway_mode', $paymentSetting?->gateway_mode ?? 'hybrid'))
+                        <option value="hybrid" @selected($currentMode === 'hybrid')>Hybrid (Midtrans + Transfer Manual)</option>
+                        <option value="midtrans" @selected($currentMode === 'midtrans')>Midtrans Snap Saja</option>
+                        <option value="manual" @selected($currentMode === 'manual')>Transfer Manual Saja</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <p class="rounded-lg bg-amerta-surface px-3 py-2 text-xs text-amerta-secondary-text">
+                        Status Midtrans:
+                        @if (\App\Services\MidtransService::isConfigured())
+                            <strong class="text-emerald-700">Terkonfigurasi ({{ config('payment.midtrans.is_production') ? 'Production' : 'Sandbox' }})</strong>
+                        @else
+                            <strong class="text-amber-700">Kunci .env belum diisi</strong>
+                        @endif
+                    </p>
+                </div>
                 <div class="sm:col-span-2 flex justify-end">
                     <x-button type="submit">Simpan metode pembayaran</x-button>
                 </div>
