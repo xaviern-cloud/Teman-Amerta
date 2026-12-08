@@ -66,6 +66,7 @@
                         <label class="space-y-1 text-xs font-medium text-amerta-muted">
                             <span>Kuota unit</span>
                             <input type="number" name="products[{{ $product->id_produk }}][kuota]" value="{{ old("products.{$product->id_produk}.kuota", $pivot->kuota ?? 100) }}" min="1" class="w-full rounded-lg border border-amerta-border bg-amerta-surface px-3 py-2 text-sm text-amerta-navy">
+                            @error("products.{$product->id_produk}.kuota")<span class="block text-xs text-red-600">{{ $message }}</span>@enderror
                         </label>
                         <label class="flex items-center gap-2 text-sm font-medium text-amerta-navy">
                             <input type="checkbox" name="products[{{ $product->id_produk }}][ketersediaan]" value="1" @checked(old("products.{$product->id_produk}.ketersediaan", $pivot?->ketersediaan ?? true)) class="rounded border-amerta-border text-amerta-primary focus:ring-emerald-500/20">

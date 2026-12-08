@@ -20,8 +20,25 @@ class OrderController extends Controller
                 ->where('kode_pesanan', strtoupper($code))
                 ->first();
         }
+        $savedOrders = $this->savedOrdersForUser($request);
 
-        return view('pages.order.track', compact('order'));
+        return view('pages.order.track', compact('order', 'savedOrders'));
+    }
+
+    /** Ambil daftar pesanan yang tersimpan pada akun pengguna saat ini. */
+    private function savedOrdersForUser(Request $request)
+    {
+        if (!$request->user()) {
+            return collect();
+        }
+
+        return Pesanan::query()
+            ->where('id_pengguna', $request->user()->getKey())
+            ->with(['pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran')])
+            ->withCount('itemPesanan')
+            ->orderByDesc('tanggal_pesanan')
+            ->limit(10)
+            ->get();
     }
 
     /** Tampilkan riwayat pesanan akun yang sedang login. */
@@ -42,12 +59,19 @@ class OrderController extends Controller
     {
         abort_unless((int) $pesanan->id_pengguna === (int) $request->user()->getKey(), 404);
         $pesanan->load([
-            'pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran'),
+            'pembayaran' => fn ($query) => $query->with('pengunggah')->orderByDesc('id_pembayaran'),
             'itemPesanan.batchProduk.batch',
+            'itemPesanan.batchProduk.produk',
             'itemPesanan.nilaiKustomPesanan',
         ]);
 
-        return view('pages.order.show', compact('pesanan'));
+        $userReviews = \App\Models\UlasanProduk::query()
+            ->where('id_pesanan', $pesanan->id_pesanan)
+            ->where('id_pengguna', $request->user()->getKey())
+            ->get()
+            ->keyBy('id_produk');
+
+        return view('pages.order.show', compact('pesanan', 'userReviews'));
     }
 
     /** Cari status pesanan berdasarkan kode acak yang diberikan saat checkout. */
@@ -67,6 +91,8 @@ class OrderController extends Controller
                 ->withInput();
         }
 
-        return view('pages.order.track', compact('order'));
+        $savedOrders = $this->savedOrdersForUser($request);
+
+        return view('pages.order.track', compact('order', 'savedOrders'));
     }
 }

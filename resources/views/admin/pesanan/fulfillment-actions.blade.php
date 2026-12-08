@@ -1,5 +1,48 @@
 @include('pages.order.fulfillment')
 
+@if ($pesanan->status === 'SELESAI')
+    <section class="space-y-3 rounded-xl border border-amerta-border bg-amerta-surface p-5">
+        <h2 class="font-display text-lg font-bold text-amerta-navy">Realisasi serah terima</h2>
+        <dl class="space-y-2 text-sm">
+            <div>
+                <dt class="text-amerta-muted">Waktu selesai (WIB)</dt>
+                <dd class="font-semibold text-amerta-navy">{{ $pesanan->diserahkan_pada ? $pesanan->diserahkan_pada->timezone('Asia/Jakarta')->format('d/m/Y H:i') : 'Belum tercatat (data historis)' }}</dd>
+            </div>
+            <div>
+                <dt class="text-amerta-muted">Petugas penyerahan</dt>
+                <dd class="font-medium text-amerta-navy">{{ $pesanan->petugasSerahTerima?->nama ?? '—' }}</dd>
+            </div>
+            @if ($pesanan->lokasi_ambil)
+                <div>
+                    <dt class="text-amerta-muted">Lokasi pengambilan</dt>
+                    <dd>{{ $pesanan->lokasi_ambil }}</dd>
+                </div>
+            @endif
+            @if ($pesanan->mulai_ambil && $pesanan->akhir_ambil)
+                <div>
+                    <dt class="text-amerta-muted">Jadwal rencana (WIB)</dt>
+                    <dd>{{ $pesanan->mulai_ambil->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} – {{ $pesanan->akhir_ambil->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}</dd>
+                </div>
+            @endif
+            @if ($pesanan->kontak_ambil)
+                <div>
+                    <dt class="text-amerta-muted">Kontak pengambilan</dt>
+                    <dd>{{ $pesanan->kontak_ambil }}</dd>
+                </div>
+            @endif
+        </dl>
+    </section>
+@elseif ($pesanan->status === 'DIBATALKAN')
+    <p class="text-xs text-amerta-muted">
+        Dibatalkan oleh {{ $pesanan->petugasPembatalan?->nama ?? '—' }}
+        @if ($pesanan->dibatalkan_pada)
+            · {{ $pesanan->dibatalkan_pada->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
+        @else
+            · Waktu belum tercatat
+        @endif
+    </p>
+@endif
+
 @if (in_array('SIAP DIAMBIL', $nextStatuses))
     <form action="{{ route('admin.pesanan.status', $pesanan) }}" method="POST" class="space-y-3 border-t border-amerta-border pt-4">
         @csrf @method('PATCH')

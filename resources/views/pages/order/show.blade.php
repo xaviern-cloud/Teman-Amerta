@@ -17,7 +17,7 @@
         <div>
             <a href="{{ route('orders.mine') }}" class="text-sm font-semibold text-amerta-muted hover:text-amerta-primary">← Kembali ke pesanan saya</a>
             <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
-                <div><p class="text-xs font-semibold uppercase tracking-wide text-amerta-muted">Detail pesanan</p><h1 class="mt-1 font-display text-2xl font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</h1><p class="mt-1 text-sm text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($pesanan->tanggal_pesanan)->format('d M Y, H:i') }}</p></div>
+                <div><p class="text-xs font-semibold uppercase tracking-wide text-amerta-muted">Detail pesanan</p><h1 class="mt-1 font-display text-2xl font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</h1><p class="mt-1 text-sm text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($pesanan->tanggal_pesanan)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p></div>
                 <span class="rounded-full bg-amerta-surface px-3 py-1.5 text-sm font-semibold text-amerta-navy">{{ $pesanan->status }}</span>
             </div>
         </div>
@@ -26,7 +26,7 @@
             <section class="rounded-xl border border-amerta-border bg-white p-5 sm:p-6" aria-label="Progres pesanan">
                 <ol class="grid gap-4 sm:grid-cols-4">
                     @foreach ($steps as $index => $step)
-                        @php($stepNumber = $index + 1)
+                        @php $stepNumber = $index + 1; @endphp
                         <li class="flex items-center gap-3 sm:block sm:text-center">
                             <span @class([
                                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold sm:mx-auto',
@@ -88,13 +88,58 @@
                     @forelse ($pesanan->pembayaran as $payment)
                         <article class="rounded-lg border border-amerta-border p-3">
                             <div class="flex flex-wrap justify-between gap-2 text-sm"><span class="font-semibold text-amerta-navy">{{ $payment->status }}</span><span class="text-amerta-muted">Rp {{ number_format((float) $payment->nominal_pembayaran, 0, ',', '.') }}</span></div>
-                            <p class="mt-1 text-xs text-amerta-muted">{{ $payment->diunggah_pada ? \Illuminate\Support\Carbon::parse($payment->diunggah_pada)->format('d M Y, H:i') : 'Tanggal unggah tidak tersedia' }}</p>
+                            <p class="mt-1 text-xs text-amerta-muted">{{ $payment->diunggah_pada ? \Illuminate\Support\Carbon::parse($payment->diunggah_pada)->format('d M Y, H:i') : 'Tanggal unggah tidak tersedia' }} · {{ $payment->pengunggah?->nama ?? 'Pengunggah tidak tercatat (data lama)' }}</p>
                             @if ($payment->catatan_verifikasi)<p class="mt-2 rounded-md bg-amerta-surface p-2 text-sm text-amerta-secondary-text">Catatan panitia: {{ $payment->catatan_verifikasi }}</p>@endif
                         </article>
                     @empty
                         <p class="text-sm text-amerta-muted">Belum ada pembayaran.</p>
                     @endforelse
                 </section>
+
+                @if ($pesanan->status === 'SELESAI')
+                    <section class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 sm:p-6">
+                        <div>
+                            <h2 class="font-semibold text-amerta-navy">Feedback &amp; rating produk</h2>
+                            <p class="mt-1 text-xs text-amerta-muted">Bagikan pengalamanmu untuk membantu mahasiswa lain memilih perlengkapan.</p>
+                        </div>
+                        @php
+                            $reviewableProducts = $pesanan->itemPesanan
+                                ->map(fn ($item) => $item->batchProduk?->produk)
+                                ->filter()
+                                ->unique('id_produk');
+                        @endphp
+                        @foreach ($reviewableProducts as $reviewedProduct)
+                            @php
+                                $existingReview = ($userReviews ?? collect())->get($reviewedProduct->id_produk);
+                            @endphp
+                            <form action="{{ route('orders.reviews.store', $pesanan) }}" method="POST" class="space-y-3 rounded-lg border border-amerta-border bg-amerta-surface p-4">
+                                @csrf
+                                <input type="hidden" name="id_produk" value="{{ $reviewedProduct->id_produk }}">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="font-semibold text-amerta-navy">{{ $reviewedProduct->nama }}</p>
+                                    @if ($existingReview)
+                                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Sudah dinilai ({{ $existingReview->rating }}★)</span>
+                                    @endif
+                                </div>
+                                <div class="grid gap-3 sm:grid-cols-[12rem_1fr]">
+                                    <label class="block text-sm font-medium text-amerta-navy">Rating
+                                        <select name="rating" required class="account-input">
+                                            @for ($star = 5; $star >= 1; $star--)
+                                                <option value="{{ $star }}" @selected((int) old('rating', $existingReview?->rating ?? 5) === $star)>{{ $star }} Bintang {{ str_repeat('★', $star) }}</option>
+                                            @endfor
+                                        </select>
+                                    </label>
+                                    <label class="block text-sm font-medium text-amerta-navy">Komentar (opsional)
+                                        <input type="text" name="komentar" maxlength="1000" value="{{ old('komentar', $existingReview?->komentar) }}" placeholder="Tulis kualitas bahan, ukuran, atau pelayanan..." class="account-input">
+                                    </label>
+                                </div>
+                                <div class="flex justify-end">
+                                    <x-button type="submit" variant="secondary">{{ $existingReview ? 'Perbarui feedback' : 'Kirim feedback' }}</x-button>
+                                </div>
+                            </form>
+                        @endforeach
+                    </section>
+                @endif
             </div>
 
             <aside class="h-fit space-y-4 rounded-xl border border-amerta-border bg-white p-5 lg:sticky lg:top-24">

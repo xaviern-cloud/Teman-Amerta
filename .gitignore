@@ -24,3 +24,6 @@ Thumbs.db
 npm-debug.log
 yarn-error.log
 /.zed
+/.agents/
+/.codex/
+/boost.json

@@ -1,4 +1,5 @@
 @php($order = $order ?? null)
+@php($savedOrders = $savedOrders ?? collect())
 
 <x-layouts.app title="Lacak Pesanan - TemanAmerta">
     <section class="mx-auto max-w-3xl space-y-6">
@@ -29,7 +30,7 @@
                     <div>
                         <p class="text-xs font-medium uppercase tracking-wide text-amerta-muted">{{ $order->kode_pesanan }}</p>
                         <h2 class="mt-1 font-display text-xl font-bold text-amerta-navy">Status: {{ $order->status }}</h2>
-                        <p class="mt-1 text-sm text-amerta-muted">Dibuat {{ \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->format('d M Y, H:i') }}</p>
+                        <p class="mt-1 text-sm text-amerta-muted">Dibuat {{ \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
                     </div>
                     <span class="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">{{ $order->pembayaran->first()?->status ?? 'Pembayaran belum tercatat' }}</span>
                 </div>
@@ -71,5 +72,37 @@
                 @endif
             </article>
         @endisset
+
+        @auth
+            <section class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-amerta-navy">Pesanan tersimpan di akunmu</h2>
+                        <p class="text-xs text-amerta-muted">Pilih langsung tanpa perlu mengetik ulang kode pesanan.</p>
+                    </div>
+                    <a href="{{ route('orders.mine') }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua</a>
+                </div>
+
+                @if ($savedOrders->isNotEmpty())
+                    <div class="divide-y divide-amerta-border">
+                        @foreach ($savedOrders as $saved)
+                            <div class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-amerta-navy">{{ $saved->kode_pesanan }} <span class="font-normal text-amerta-muted">· {{ $saved->item_pesanan_count }} item</span></p>
+                                    <p class="text-xs text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($saved->tanggal_pesanan)->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB · Rp {{ number_format((float) $saved->total_pembayaran, 0, ',', '.') }}</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="rounded-full bg-amerta-surface px-2.5 py-1 text-xs font-semibold text-amerta-navy">{{ $saved->status }}</span>
+                                    <a href="{{ route('orders.track.form', ['kode_pesanan' => $saved->kode_pesanan]) }}" class="rounded-lg border border-amerta-border px-3 py-1.5 text-xs font-semibold text-amerta-navy hover:bg-amerta-surface">Lacak</a>
+                                    <a href="{{ route('orders.mine.show', $saved) }}" class="rounded-lg bg-amerta-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-amerta-primary-hover">Detail</a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-sm text-amerta-muted">Belum ada pesanan tersimpan di akun ini. <a href="{{ route('pages.catalog.index') }}" class="font-semibold text-amerta-primary hover:underline">Belanja sekarang</a>.</p>
+                @endif
+            </section>
+        @endauth
     </section>
 </x-layouts.app>

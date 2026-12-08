@@ -6,12 +6,13 @@ use App\Models\Pengguna;
 use App\Models\Batch;
 use App\Models\BatchProduk;
 use App\Models\Produk;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
-/** Membuat satu akun pelanggan lokal untuk mencoba alur Sprint 6. */
+/** Membuat dua akun pelanggan lokal untuk menguji alur dan kepemilikan Sprint 6. */
 class Sprint6CustomerSeeder extends Seeder
 {
     public function run(): void
@@ -21,15 +22,33 @@ class Sprint6CustomerSeeder extends Seeder
         }
 
         DB::transaction(function () {
-            Pengguna::query()->firstOrCreate(
-                ['email' => 'pelanggan.sprint6@temanamerta.test'],
+            $customerRoleId = Role::query()->where('kode', Role::CUSTOMER)->value('id');
+
+            $demoCustomers = [
                 [
+                    'email' => 'pelanggan.sprint6@temanamerta.test',
                     'nama' => 'Pelanggan Demo TemanAmerta',
                     'no_hp' => '081234567890',
-                    'peran' => 'CUSTOMER',
-                    'password' => Hash::make('AmertaPelanggan#2026'),
                 ],
-            );
+                [
+                    'email' => 'pelanggan2.sprint6@temanamerta.test',
+                    'nama' => 'Pelanggan Kedua TemanAmerta',
+                    'no_hp' => '081234567891',
+                ],
+            ];
+
+            foreach ($demoCustomers as $customer) {
+                Pengguna::query()->firstOrCreate(
+                    ['email' => $customer['email']],
+                    [
+                        'nama' => $customer['nama'],
+                        'no_hp' => $customer['no_hp'],
+                        'role_id' => $customerRoleId,
+                        'peran' => Role::CUSTOMER,
+                        'password' => Hash::make('AmertaPelanggan#2026'),
+                    ],
+                );
+            }
 
             $today = now()->startOfDay();
             $batch = Batch::query()->updateOrCreate(

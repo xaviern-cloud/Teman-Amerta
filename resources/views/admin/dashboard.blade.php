@@ -10,10 +10,19 @@
         </section>
 
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Ringkasan TemanAmerta">
-            @foreach ([['label' => 'Total produk', 'value' => $totalProduk], ['label' => 'Produk aktif', 'value' => $produkAktif], ['label' => 'Kategori', 'value' => $totalKategori], ['label' => 'Total pesanan', 'value' => $totalPesanan], ['label' => 'Perlu verifikasi', 'value' => $perluVerifikasi]] as $metric)
+            @foreach ([
+                ['Total produk', $totalProduk, 'produk'],
+                ['Produk aktif', $produkAktif, 'aktif'],
+                ['Kategori', $totalKategori, 'kategori'],
+                ['Total pesanan', $totalPesanan, 'pesanan'],
+                ['Perlu verifikasi', $perluVerifikasi, 'pembayaran'],
+            ] as [$label, $value, $icon])
                 <article class="rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm">
-                    <p class="text-sm font-medium text-amerta-muted">{{ $metric['label'] }}</p>
-                    <p class="mt-2 font-display text-3xl font-bold text-amerta-navy">{{ number_format($metric['value']) }}</p>
+                    <div class="flex items-center gap-2.5">
+                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amerta-soft text-amerta-primary"><x-admin-icon :name="$icon" /></span>
+                        <p class="text-sm font-medium text-amerta-secondary-text">{{ $label }}</p>
+                    </div>
+                    <p class="mt-2 font-display text-3xl font-bold text-amerta-navy">{{ number_format($value) }}</p>
                 </article>
             @endforeach
         </section>
@@ -25,27 +34,27 @@
             </div>
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <a href="{{ route('admin.produk.index') }}" class="rounded-xl border border-amerta-border bg-white p-5 transition hover:border-amerta-primary hover:shadow-neo-sm">
-                    <h3 class="font-semibold text-amerta-navy">Kelola produk</h3>
+                    <h3 class="flex items-center gap-2.5 font-semibold text-amerta-navy"><x-admin-icon name="produk" class="text-amerta-primary" />Kelola produk</h3>
                     <p class="mt-1 text-sm leading-relaxed text-amerta-muted">Tambah produk, ubah harga, atur stok dan varian.</p>
                     <span class="mt-4 inline-flex text-sm font-semibold text-amerta-primary">Buka produk <span class="ml-1" aria-hidden="true">→</span></span>
                 </a>
                 <a href="{{ route('admin.kategori.index') }}" class="rounded-xl border border-amerta-border bg-white p-5 transition hover:border-amerta-primary hover:shadow-neo-sm">
-                    <h3 class="font-semibold text-amerta-navy">Kelola kategori</h3>
+                    <h3 class="flex items-center gap-2.5 font-semibold text-amerta-navy"><x-admin-icon name="kategori" class="text-amerta-primary" />Kelola kategori</h3>
                     <p class="mt-1 text-sm leading-relaxed text-amerta-muted">Atur pengelompokan produk di katalog pelanggan.</p>
                     <span class="mt-4 inline-flex text-sm font-semibold text-amerta-primary">Buka kategori <span class="ml-1" aria-hidden="true">→</span></span>
                 </a>
                 <a href="{{ route('admin.pengguna.index') }}" class="rounded-xl border border-amerta-border bg-white p-5 transition hover:border-amerta-primary hover:shadow-neo-sm">
-                    <h3 class="font-semibold text-amerta-navy">Lihat pengguna</h3>
+                    <h3 class="flex items-center gap-2.5 font-semibold text-amerta-navy"><x-admin-icon name="pengguna" class="text-amerta-primary" />Lihat pengguna</h3>
                     <p class="mt-1 text-sm leading-relaxed text-amerta-muted">Tinjau akun yang sudah terdaftar di TemanAmerta.</p>
                     <span class="mt-4 inline-flex text-sm font-semibold text-amerta-primary">Buka pengguna <span class="ml-1" aria-hidden="true">→</span></span>
                 </a>
                 <a href="{{ route('admin.pesanan.index') }}" class="rounded-xl border border-amerta-border bg-white p-5 transition hover:border-amerta-primary hover:shadow-neo-sm">
-                    <h3 class="font-semibold text-amerta-navy">Kelola pesanan</h3>
+                    <h3 class="flex items-center gap-2.5 font-semibold text-amerta-navy"><x-admin-icon name="pesanan" class="text-amerta-primary" />Kelola pesanan</h3>
                     <p class="mt-1 text-sm leading-relaxed text-amerta-muted">Tinjau data pesanan dan perbarui tahap pemenuhan.</p>
                     <span class="mt-4 inline-flex text-sm font-semibold text-amerta-primary">Buka pesanan <span class="ml-1" aria-hidden="true">→</span></span>
                 </a>
                 <a href="{{ route('admin.pembayaran.index') }}" class="rounded-xl border border-amerta-border bg-white p-5 transition hover:border-amerta-primary hover:shadow-neo-sm">
-                    <h3 class="font-semibold text-amerta-navy">Verifikasi pembayaran</h3>
+                    <h3 class="flex items-center gap-2.5 font-semibold text-amerta-navy"><x-admin-icon name="pembayaran" class="text-amerta-primary" />Verifikasi pembayaran</h3>
                     <p class="mt-1 text-sm leading-relaxed text-amerta-muted">Periksa bukti pembayaran dan catat hasil verifikasi.</p>
                     <span class="mt-4 inline-flex text-sm font-semibold text-amerta-primary">Buka verifikasi <span class="ml-1" aria-hidden="true">→</span></span>
                 </a>

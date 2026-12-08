@@ -8,7 +8,7 @@ Taruh file `composer.json`, `composer.lock`, `package.json`, `.env.example`, dan
 - Composer: 2.x
 - Node.js: gunakan versi yang kompatibel dengan Vite 8; samakan versi antar anggota tim
 - npm: samakan versi mayor antar anggota tim
-- Database: MySQL (konfigurasi `.env.example` sudah diarahkan ke MySQL)
+- Database: **PostgreSQL 16+** (konfigurasi `.env.example` sudah diarahkan ke `pgsql` port `5432`; pastikan ekstensi PHP `pdo_pgsql` aktif). Lihat panduan lengkap di [README.md](README.md).
 
 ## Setelah clone repository
 

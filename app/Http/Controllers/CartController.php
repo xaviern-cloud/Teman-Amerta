@@ -21,6 +21,7 @@ class CartController extends Controller
     public function index(Request $request): View
     {
         $cart = $this->cartFor($request)->load([
+            'itemKeranjang' => fn ($query) => $query->orderBy('id_item_keranjang'),
             'itemKeranjang.batchProduk.batch',
             'itemKeranjang.batchProduk.produk',
             'itemKeranjang.varian',
