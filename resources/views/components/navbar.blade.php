@@ -1,7 +1,6 @@
 @php
     $product = request()->route('produk');
     $authParams = $product ? ['produk' => $product] + \App\Support\CatalogNavigation::detailParams(request()) : [];
-    $searchTerm = request()->routeIs('pages.catalog.index') ? request()->query('q') : '';
     $cartCount = auth()->check()
         ? (int) \App\Models\ItemKeranjang::whereHas('keranjang', fn ($q) => $q->where('id_pengguna', auth()->id()))->sum('jumlah')
         : 0;
@@ -25,12 +24,7 @@
             @endforeach
         </nav>
 
-        <form id="catalog-search" class="shop-header-search" method="GET" action="{{ route('pages.catalog.index') }}" role="search" aria-label="Cari produk di katalog">
-            <input type="search" name="q" maxlength="100" aria-label="Cari atribut ospek" placeholder="Cari atribut ospek..." value="{{ is_string($searchTerm) ? mb_substr($searchTerm, 0, 100) : '' }}">
-            <button type="submit" aria-label="Cari produk">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5" stroke-linecap="round"/></svg>
-            </button>
-        </form>
+        <x-global-search />
 
         <div class="shop-header-actions">
             <a href="{{ route('cart.index') }}" class="shop-header-icon relative" aria-label="Keranjang belanja" title="Keranjang belanja" @if(request()->routeIs('cart.index')) aria-current="page" @endif>

@@ -4,7 +4,8 @@
 
             <details class="shop-filters shop-search" @if($selectedCategory || $selectedType !== '' || $choice !== '' || $sort !== 'nama' || $availableOnly) open @endif>
                 <summary>Filter produk <span class="shop-chevron" aria-hidden="true"></span></summary>
-                <form id="catalog-filter" method="GET" action="{{ route('pages.catalog.index') }}" class="grid items-end gap-4 pb-1 sm:grid-cols-2 {{ $isClothingCategory ? 'lg:grid-cols-[1fr_1fr_1fr_1fr_auto_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_auto_auto]' }}">
+                <form id="catalog-filter" method="GET" action="{{ route('pages.catalog.index') }}" class="grid items-end gap-4 pb-1 sm:grid-cols-2 lg:grid-cols-3">
+                    <input type="hidden" name="tampilan" value="{{ $viewMode }}"><input type="hidden" name="jumlah" value="{{ $perPage }}"><input type="hidden" name="urut" value="{{ $sort }}">
                     @if ($search !== '')
                         <input type="hidden" name="q" value="{{ $search }}">
                     @endif
@@ -45,31 +46,17 @@
                             @endif
                         </select>
                     </label>
-                    <label class="min-w-0 text-sm font-semibold">Urutkan
-                        <select name="urut" class="account-input" onchange="this.form.submit();">
-                            <option value="nama" @selected($sort === 'nama')>Nama A–Z</option>
-                            <option value="terlaris" @selected($sort === 'terlaris')>Terlaris</option>
-                            <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
-                            <option value="termurah" @selected($sort === 'termurah')>Harga termurah</option>
-                            <option value="termahal" @selected($sort === 'termahal')>Harga termahal</option>
-                        </select>
-                    </label>
                     <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="tersedia" value="1" @checked($availableOnly) onchange="this.form.submit();" class="rounded border-amerta-border text-amerta-primary focus:ring-amerta-primary"> Hanya yang bisa dipesan</label>
                     <x-button type="submit" variant="secondary">Terapkan</x-button>
                 </form>
             </details>
 
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="shop-heading">{{ $filters ? 'Hasil pencarian' : 'Semua produk' }}</h2>
-            <div class="flex items-center gap-3 text-sm"><span>{{ $produkList->total() }} produk</span>
-                @if ($filters)<a href="{{ route('pages.catalog.index') }}" class="font-semibold text-amerta-primary underline underline-offset-4">Reset filter</a>@endif
-            </div>
-        </div>
+        @include('pages.catalog.toolbar')
         @if (session('success'))
             <div class="rounded-lg border border-amerta-border bg-amerta-soft p-4 text-sm font-medium text-amerta-navy" role="status">{{ session('success') }}</div>
         @endif
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <div data-catalog-view="{{ $viewMode }}" @class(['grid gap-3 sm:gap-4', 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' => $viewMode === 'grid'])>
             @forelse ($produkList as $product)
                 @php
                     $matched = $choice !== '' ? $product->varian->firstWhere('nama', $choice) : null;
@@ -80,6 +67,7 @@
                 @endphp
                 <x-product-card
                     :product="$product"
+                    :mode="$viewMode"
                     :variant="$matched"
                     :eager="$loop->index < 2"
                     :badge="$bestSellerIds->contains($product->getKey()) ? 'Terlaris' : null"
@@ -89,8 +77,8 @@
                     :category="$product->kategori?->nama ?? 'Umum'"
                     :price-label="$matched ? 'Harga pilihan' : ($product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga')"
                     :price="'Rp ' . number_format((float) ($matched?->harga ?? $product->hargaKatalog()), 0, ',', '.')"
-                    :image="$product->imageUrl()"
-                    :url="route('pages.catalog.show', array_filter(['produk' => $product, 'varian' => $matched?->getKey(), 'filter' => $filters, 'halaman' => $produkList->currentPage() > 1 ? $produkList->currentPage() : null]))"
+                    :image="$viewMode === 'compact' ? null : $product->imageUrl($viewMode === 'list' ? 320 : 640)"
+                    :url="route('pages.catalog.show', array_filter(['produk' => $product, 'varian' => $matched?->getKey(), 'filter' => $filters + $preferences, 'halaman' => $produkList->currentPage() > 1 ? $produkList->currentPage() : null]))"
                     :rating="$product->ulasan_avg"
                 />
             @empty

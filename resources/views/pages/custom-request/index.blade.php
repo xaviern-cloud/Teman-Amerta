@@ -68,7 +68,7 @@
                 @endauth
             </section>
 
-            <section class="space-y-4 rounded-xl border border-amerta-border bg-amerta-surface p-5 sm:p-6">
+            <section id="faq" class="scroll-mt-36 space-y-4 rounded-xl border border-amerta-border bg-amerta-surface p-5 sm:p-6">
                 <div>
                     <h2 class="font-display text-xl font-bold text-amerta-navy">FAQ (Pertanyaan Umum)</h2>
                     <p class="mt-1 text-xs text-amerta-muted">Klik pertanyaan di bawah untuk melihat jawaban cepat.</p>
@@ -76,7 +76,7 @@
 
                 <div class="space-y-2.5">
                     @forelse ($faqs as $faq)
-                        <details class="rounded-lg border border-amerta-border bg-white p-3.5" @if($loop->first) open @endif>
+                        <details id="faq-{{ $faq->getKey() }}" class="scroll-mt-36 rounded-lg border border-amerta-border bg-white p-3.5" @if($loop->first) open @endif>
                             <summary class="cursor-pointer font-semibold text-amerta-navy">
                                 <span class="mr-2 rounded bg-amerta-soft px-2 py-0.5 text-[11px] font-bold text-amerta-primary">{{ $faq->kategori }}</span>
                                 {{ $faq->pertanyaan }}

@@ -2,7 +2,7 @@
     'category' => '', 'title' => '', 'choice' => null, 'price' => '',
     'priceLabel' => 'Harga mulai', 'badge' => null, 'availability' => null,
     'image' => null, 'url' => null, 'href' => null,
-    'product' => null, 'variant' => null, 'eager' => false, 'rating' => null,
+    'product' => null, 'variant' => null, 'eager' => false, 'rating' => null, 'mode' => 'grid',
 ])
 
 @php
@@ -12,10 +12,14 @@
     $remaining = $batch ? min($batch->sisaKuota(), $stock ?? $batch->sisaKuota()) : null;
 @endphp
 
-<a href="{{ $href ?? $url }}" class="shop-card active:translate-y-0.5">
-    <x-product-photo :src="$image" :alt="$title" :eager="$eager" />
+<a href="{{ $href ?? $url }}" class="shop-card shop-card--{{ $mode }} active:translate-y-0.5">
+    @if ($mode !== 'compact')
+        <div @class(['w-full' => $mode === 'grid', 'w-20 shrink-0 self-start sm:w-36' => $mode === 'list'])>
+            <x-product-photo :src="$image" :alt="$title" :eager="$eager" :compact="$mode === 'list'" />
+        </div>
+    @endif
     <div class="shop-card-body">
-        <div class="flex w-full items-center justify-between gap-2">
+        <div class="flex w-full flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-medium text-amerta-secondary-text">{{ $category }}</span>
             @if ($rating)
                 <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700"><span aria-hidden="true">★</span> {{ number_format((float) $rating, 1, ',', '.') }} <span class="font-normal text-amerta-secondary-text">({{ $product?->ulasan_count ?? 0 }} ulasan)</span></span>
@@ -24,6 +28,11 @@
             @endif
         </div>
         <h3 class="shop-card-title">{{ $title }}</h3>
+        @if ($mode === 'list' && $product)
+            <p class="line-clamp-2 break-words text-xs text-amerta-secondary-text">{{ $product->deskripsi }}</p>
+        @elseif ($mode === 'compact' && !$choice && $product?->varian->isNotEmpty())
+            <p class="line-clamp-2 text-xs text-amerta-secondary-text">{{ $product->varian->count() }} varian</p>
+        @endif
         @if ($badge)
             <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-xs font-bold text-amerta-navy">{{ $badge }}</span>
         @endif

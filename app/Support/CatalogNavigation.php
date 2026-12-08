@@ -11,7 +11,7 @@ class CatalogNavigation
     {
         $input = $request->query('filter');
         $filters = collect(is_array($input) ? $input : [])
-            ->only(['q', 'pilihan', 'kategori', 'jenis', 'urut', 'tersedia'])
+            ->only(['q', 'pilihan', 'kategori', 'jenis', 'urut', 'tersedia', 'tampilan', 'jumlah'])
             ->filter(fn ($value) => is_string($value) && mb_strlen($value) <= 100)->all();
 
         return array_filter([

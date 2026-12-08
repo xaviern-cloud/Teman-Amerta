@@ -10,6 +10,7 @@ RUN npm run build
 
 # Stage 2: Install PHP production dependencies using PHP 8.4
 FROM php:8.4-cli-alpine AS vendor
+RUN apk add --no-cache libzip-dev $PHPIZE_DEPS && docker-php-ext-install zip
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY composer.json composer.lock ./

@@ -7,6 +7,7 @@ Aplikasi web pre-order perlengkapan dan atribut kegiatan kampus (PKKMB AMERTA & 
 - **Catatan setup ringkas:** [README_SETUP_TEMANAMERTA.md](README_SETUP_TEMANAMERTA.md)
 - **Ulasan, feedback, dan moderasi:** [Sprint 2](docs/SPRINT-2-ULASAN.md)
 - **Penyimpanan gambar katalog dan konfigurasi Railway:** [Cloudinary](docs/CLOUDINARY-KATALOG.md)
+- **Impor CSV/XLSX, tampilan katalog, dan pencarian global:** [Sprint 3.1](docs/SPRINT-3.1.md)
 
 ---
 

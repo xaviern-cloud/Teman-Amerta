@@ -2,6 +2,8 @@
     <x-slot name="title">Kategori - TemanAmerta</x-slot>
     <x-slot name="header">Kategori</x-slot>
 
+    <x-admin-import-actions module="kategori" label="Impor kategori" />
+
     <div class="grid gap-6 xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.7fr)]">
         <section class="h-fit space-y-5 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm">
             <div>

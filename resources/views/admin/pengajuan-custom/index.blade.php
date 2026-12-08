@@ -2,6 +2,8 @@
     <x-slot name="title">Pengajuan Custom &amp; FAQ - Admin TemanAmerta</x-slot>
     <x-slot name="header">Pengajuan custom &amp; FAQ</x-slot>
 
+    <x-admin-import-actions module="faq" label="Impor FAQ" />
+
     <div class="space-y-8">
         @if (session('success'))
             <div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>

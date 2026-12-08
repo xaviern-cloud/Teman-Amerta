@@ -15,7 +15,7 @@
                 </div>
             </section>
         @endif
-        <section aria-labelledby="best-sellers" class="space-y-4">
+        <section aria-labelledby="best-sellers" class="scroll-mt-36 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="best-sellers" class="shop-heading">Produk terlaris</h2>
                 <a href="{{ route('pages.catalog.index', ['urut' => 'terlaris']) }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua terlaris</a>

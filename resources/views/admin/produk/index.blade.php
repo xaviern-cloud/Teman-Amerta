@@ -2,6 +2,9 @@
     <x-slot name="title">Kelola Produk - TemanAmerta</x-slot>
     <x-slot name="header">Produk</x-slot>
 
+    <x-admin-import-actions module="produk" label="Impor produk" />
+    <x-admin-import-actions module="varian" label="Impor varian" />
+
     <div class="space-y-5">
         <x-button href="{{ route('admin.produk.analytics') }}">Lihat analitik produk</x-button>
         @if (session('success'))

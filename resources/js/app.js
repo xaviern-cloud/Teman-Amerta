@@ -4,7 +4,83 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
+Alpine.data('websiteSearch', (endpoint) => ({
+    query: '',
+    open: false,
+    loading: false,
+    failed: false,
+    results: [],
+    active: -1,
+    revision: 0,
+    init() {
+        this.query = this.$refs.input.getAttribute('value') ?? '';
+    },
+    show() {
+        if (this.open) return;
+        this.open = true;
+        this.load();
+    },
+    async load() {
+        if (!this.open) return;
+        const request = ++this.revision;
+        this.loading = true;
+        this.failed = false;
+        this.active = -1;
+        const url = new URL(endpoint);
+        url.searchParams.set('q', this.query);
+
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('Pencarian gagal');
+            const data = await response.json();
+            if (request === this.revision) this.results = data.results;
+        } catch {
+            if (request === this.revision) {
+                this.failed = true;
+                this.results = [];
+            }
+        } finally {
+            if (request === this.revision) this.loading = false;
+        }
+    },
+    select(direction) {
+        if (!this.open) return this.show();
+        if (this.loading || !this.results.length) return;
+        const length = this.results.length;
+        this.active = this.active < 0 ? (direction > 0 ? 0 : length - 1) : (this.active + direction + length) % length;
+        document.getElementById('website-option-' + this.active)?.scrollIntoView({ block: 'nearest' });
+    },
+    clear() {
+        this.query = '';
+        this.$refs.input.focus();
+        this.load();
+    },
+    close(focus) {
+        if (!this.open) return;
+        if (focus) this.$refs.input.focus();
+        this.open = false;
+        this.loading = false;
+        this.active = -1;
+        this.revision++;
+    },
+    shortcut(event) {
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k'
+            || event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+        event.preventDefault();
+        this.$refs.input.focus();
+    },
+}));
+
 Alpine.start();
+
+function openFaqAtHash() {
+    const id = location.hash.slice(1);
+    if (!/^faq-\d+$/.test(id)) return;
+    const faq = document.getElementById(id);
+    if (faq instanceof HTMLDetailsElement) faq.open = true;
+}
+openFaqAtHash();
+window.addEventListener('hashchange', openFaqAtHash);
 
 document.querySelectorAll('[data-product-image]').forEach((image) => {
     const fallback = image.previousElementSibling;

@@ -42,6 +42,7 @@ Route::get('/katalog', [ProductController::class, 'index'])->name('pages.catalog
 Route::get('/panduan_buku_fakultas', [GuidebookController::class, 'index'])->name('panduan_buku_fakultas');
 Route::get('/panduan_buku_fakultas/{templateKustom}/pdf', [GuidebookController::class, 'show'])->name('guidebooks.show');
 Route::get('/pengajuan-custom', [CustomRequestController::class, 'index'])->name('custom-requests.index');
+Route::get('/cari', \App\Http\Controllers\WebsiteSearchController::class)->middleware('throttle:90,1')->name('website.search');
 Route::get('/ulasan/{ulasan}/foto', [ReviewController::class, 'photo'])->name('reviews.photo');
 Route::get('/katalog/{produk}', [ProductController::class, 'show'])->name('pages.catalog.show');
 Route::get('/katalog/{produk}/foto', [ProductController::class, 'photo'])->name('pages.catalog.photo');
@@ -128,6 +129,16 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware([IsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
 
     Route::redirect('/', '/admin/dashboard');
+
+    Route::controller(\App\Http\Controllers\Admin\CatalogImportController::class)
+        ->prefix('impor')->name('import.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/template/{modul}/{format}', 'download')->name('download');
+            Route::post('/preview', 'upload')->middleware('throttle:12,1,catalog-import-upload')->name('upload');
+            Route::get('/preview/{token}', 'preview')->name('preview');
+            Route::get('/preview/{token}/error', 'errors')->name('errors');
+            Route::post('/preview/{token}/konfirmasi', 'confirm')->middleware('throttle:12,1,catalog-import-confirm')->name('confirm');
+        });
 
     Route::get('/dashboard', function () {
         $totalProduk = Produk::count();

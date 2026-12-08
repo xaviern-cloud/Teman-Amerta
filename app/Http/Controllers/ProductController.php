@@ -62,6 +62,13 @@ class ProductController extends Controller
         $textFilter = static fn ($key) => is_string($request->query($key))
             ? mb_substr(trim($request->query($key)), 0, 100) : '';
         $search = $textFilter('q');
+        $viewMode = $request->query('tampilan');
+        $viewMode = in_array($viewMode, ['grid', 'list', 'compact'], true)
+            ? $viewMode : $request->session()->get('catalog.view', 'grid');
+        $perPage = filter_var($request->query('jumlah'), FILTER_VALIDATE_INT);
+        $perPage = in_array($perPage, [12, 24, 36, 48], true)
+            ? $perPage : $request->session()->get('catalog.per_page', 12);
+        $request->session()->put(['catalog.view' => $viewMode, 'catalog.per_page' => $perPage]);
         $selectedType = mb_strtolower($textFilter('jenis'));
         $choice = $textFilter('pilihan');
         $sort = mb_strtolower($textFilter('urut'));
@@ -131,7 +138,12 @@ class ProductController extends Controller
 
         if ($search !== '') {
             $literal = strtr(mb_strtolower($search), ['!' => '!!', '%' => '!%', '_' => '!_']);
-            $query->whereRaw("lower(produk.nama) like ? escape '!'", ['%' . $literal . '%']);
+            $needle = '%'.$literal.'%';
+            $query->where(fn ($product) => $product
+                ->whereRaw("lower(produk.nama) like ? escape '!'", [$needle])
+                ->orWhereRaw("lower(produk.deskripsi) like ? escape '!'", [$needle])
+                ->orWhereHas('kategori', fn ($category) => $category->whereRaw("lower(nama) like ? escape '!'", [$needle]))
+                ->orWhereHas('varian', fn ($variant) => $variant->whereRaw("lower(nama) like ? escape '!'", [$needle])));
         }
         if ($choice !== '') {
             $query->whereHas('varian', fn ($v) => $v->where('nama', $choice)
@@ -152,7 +164,8 @@ class ProductController extends Controller
             'urut' => $sort !== 'nama' ? $sort : null,
             'tersedia' => $availableOnly ? 1 : null,
         ], fn ($v) => $v !== null && $v !== '');
-        $produkList = $query->paginate(12)->appends($filters);
+        $preferences = ['tampilan' => $viewMode, 'jumlah' => $perPage];
+        $produkList = $query->paginate($perPage)->appends($filters + $preferences);
 
         return view('pages.catalog.index', compact(
             'produkList',
@@ -160,6 +173,9 @@ class ProductController extends Controller
             'kategoriList',
             'choices',
             'filters',
+            'preferences',
+            'viewMode',
+            'perPage',
             'selectedCategory',
             'isClothingCategory',
             'selectedType',

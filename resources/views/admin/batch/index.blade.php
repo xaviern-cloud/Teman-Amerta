@@ -2,6 +2,9 @@
     <x-slot name="title">Batch Pre-order - TemanAmerta</x-slot>
     <x-slot name="header">Batch pre-order</x-slot>
 
+    <x-admin-import-actions module="batch" label="Impor batch" />
+    <x-admin-import-actions module="batch-produk" label="Impor produk dalam batch" />
+
     <div class="space-y-5">
         @if (session('success'))
             <div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>

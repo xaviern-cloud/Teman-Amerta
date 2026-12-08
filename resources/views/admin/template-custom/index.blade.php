@@ -2,6 +2,9 @@
     <x-slot name="title">Template Kustom - TemanAmerta</x-slot>
     <x-slot name="header">Template kustom</x-slot>
 
+    <x-admin-import-actions module="template" label="Impor template kustom" />
+    <x-admin-import-actions module="kolom" label="Impor kolom kustom" />
+
     <div class="space-y-5">
         @if (session('success'))
             <div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>
