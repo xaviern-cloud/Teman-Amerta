@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ProductAnalytics;
+
 use App\Models\BatchProduk;
 use App\Models\ItemKeranjang;
 use App\Models\Keranjang;
@@ -34,7 +36,7 @@ class CartController extends Controller
     }
 
     /** Tambahkan produk, batch, varian, dan template terpilih ke keranjang. */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ProductAnalytics $analytics): RedirectResponse
     {
         $data = $request->validate([
             'id_batch_produk' => ['required', 'integer', 'exists:batch_produk,id_batch_produk'],
@@ -82,7 +84,7 @@ class CartController extends Controller
         }
 
         $cart = $this->cartFor($request);
-        DB::transaction(function () use ($cart, $batchProduct, $variant, $template, $data) {
+        DB::transaction(function () use ($cart, $batchProduct, $variant, $template, $data, $request, $analytics) {
             Keranjang::whereKey($cart->getKey())->lockForUpdate()->firstOrFail();
             $this->checkQuantity($cart, $batchProduct, $variant, (int) $data['jumlah']);
             $cart->itemKeranjang()->create([
@@ -91,6 +93,7 @@ class CartController extends Controller
                 'id_varian' => $variant?->id_varian,
                 'id_template_kustom' => $template?->id_template_kustom,
             ]);
+            $analytics->recordCart($request, $batchProduct->id_produk, (int) $data['jumlah']);
         });
 
         $navigation = CatalogNavigation::detailParams($request);

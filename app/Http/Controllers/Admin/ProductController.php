@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Kategori;
 use App\Models\Produk;
+use App\Services\ProductAnalytics;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -15,6 +17,14 @@ use Throwable;
 
 class ProductController extends Controller
 {
+    public function analytics(Request $request, ProductAnalytics $analytics): View
+    {
+        $period = $request->validate(['periode' => ['nullable', 'in:7,30,semua']])['periode'] ?? '30';
+        $since = $period === 'semua' ? null : now()->startOfDay()->subDays((int) $period - 1);
+
+        return view('admin.produk.analytics', ['period' => $period] + $analytics->summary($since));
+    }
+
     /** Tampilkan produk admin dengan pencarian dan filter kategori. */
     public function index(): View
     {

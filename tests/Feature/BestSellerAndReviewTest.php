@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Batch;
 use App\Models\ItemPesanan;
 use App\Models\Kategori;
+use App\Models\Pembayaran;
 use App\Models\Pengguna;
 use App\Models\Pesanan;
 use App\Models\Produk;
@@ -53,6 +54,13 @@ class BestSellerAndReviewTest extends TestCase
             'total_pembayaran' => 115000,
             'status' => 'SELESAI',
             'id_pengguna' => $customer->id_pengguna,
+        ]);
+        Pembayaran::create([
+            'id_pesanan' => $order->getKey(),
+            'status' => 'TERVERIFIKASI',
+            'nominal_pembayaran' => $order->total_pembayaran,
+            'jenis_pembayaran' => 'LUNAS',
+            'bukti_pembayaran' => 'test.png',
         ]);
         ItemPesanan::create([
             'nama_produk_transaksi' => $lessSold->nama,
@@ -185,7 +193,7 @@ class BestSellerAndReviewTest extends TestCase
 
         $this->get(route('pages.catalog.show', $noPhoto))
             ->assertOk()
-            ->assertSee('Foto produk belum diunggah');
+            ->assertSee('Foto belum tersedia');
 
         Storage::fake('public');
         Storage::disk('public')->put('products/test-item.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>');

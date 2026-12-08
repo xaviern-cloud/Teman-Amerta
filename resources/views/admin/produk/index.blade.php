@@ -3,6 +3,7 @@
     <x-slot name="header">Produk</x-slot>
 
     <div class="space-y-5">
+        <x-button href="{{ route('admin.produk.analytics') }}">Lihat analitik produk</x-button>
         @if (session('success'))
             <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800" role="status">{{ session('success') }}</div>
         @endif

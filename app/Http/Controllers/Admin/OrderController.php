@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ProductAnalytics;
+
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Services\PaymentReservation;
@@ -115,7 +117,7 @@ class OrderController extends Controller
         };
     }
 
-    public function updateStatus(Request $request, Pesanan $pesanan): RedirectResponse
+    public function updateStatus(Request $request, Pesanan $pesanan, ProductAnalytics $analytics): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', 'in:SIAP DIAMBIL,SELESAI,DIBATALKAN'],
@@ -126,7 +128,7 @@ class OrderController extends Controller
             'alasan_batal' => ['exclude_unless:status,DIBATALKAN', 'required', 'string', 'min:5', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($request, $pesanan, $data) {
+        DB::transaction(function () use ($request, $pesanan, $data, $analytics) {
             $order = Pesanan::whereKey($pesanan->getKey())->lockForUpdate()->firstOrFail();
             if (! in_array($data['status'], $this->nextStatuses($order->status), true)) {
                 throw ValidationException::withMessages(['status' => 'Status pesanan sudah berubah. Periksa kembali rinciannya.']);
@@ -163,6 +165,9 @@ class OrderController extends Controller
                 ]);
             }
             $order->update($data);
+            if ($order->status === 'SELESAI') {
+                $analytics->recordPurchase($order);
+            }
         });
 
         return redirect()->route('admin.pesanan.show', $pesanan)->with('success', 'Informasi pesanan telah diperbarui.');

@@ -7,31 +7,32 @@ use App\Models\Kategori;
 use App\Models\ItemKeranjang;
 use App\Models\Produk;
 use App\Models\VarianProduk;
+use App\Services\ProductAnalytics;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
 {
-    /** Tampilkan beranda dengan produk terlaris dan produk terbaru dari katalog. */
+    public function __construct(private ProductAnalytics $analytics) {}
+
+    private function cards(): Builder
+    {
+        return Produk::query()->with(['kategori', 'varian', 'batchKatalog.batch'])
+            ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
+            ->addSelect(['unit_terjual' => $this->analytics->sales()->whereColumn('link.id_produk', 'produk.id_produk')
+                ->select([])->selectRaw('SUM(item.jumlah)')])
+            ->withAvg('ulasan as ulasan_avg', 'rating')
+            ->where('status', 'AKTIF');
+    }
+
+    /** Tampilkan beranda dengan produk nyata dari katalog. */
     public function home(): View
     {
-        $bestSellerProducts = $this->withBuyerActivityStats(
-            Produk::query()->with(['kategori', 'varian', 'batchKatalog'])->where('status', 'AKTIF')
-        )
-            ->orderByDesc('total_terjual')
-            ->orderByDesc('produk.views_count')
-            ->orderBy('produk.id_produk')
-            ->limit(3)
-            ->get();
-
-        $featuredProducts = $this->withBuyerActivityStats(
-            Produk::query()->with(['kategori', 'varian', 'batchKatalog'])->where('status', 'AKTIF')
-        )
-            ->orderByDesc('produk.created_at')
+        $featuredProducts = $this->cards()
+            ->orderByDesc('created_at')
             ->limit(3)
             ->get();
         $categories = Kategori::query()
@@ -45,30 +46,11 @@ class ProductController extends Controller
             ->with(['batchProduk' => $catalogItems])
             ->orderBy('tanggal_selesai')->orderBy('id_batch')->first();
 
-        return view('home', compact('bestSellerProducts', 'featuredProducts', 'categories', 'batch'));
-    }
+        $bestSellers = $this->analytics->bestSellers()->with(['kategori', 'varian', 'batchKatalog.batch'])
+            ->withExists(['templateKustom as bisa_kustom' => fn ($query) => $query->where('status', 'AKTIF')])
+            ->withAvg('ulasan as ulasan_avg', 'rating')->get();
 
-    /** Gabungkan agregasi jumlah terjual (aktivitas pembeli) dan rating ulasan per produk. */
-    private function withBuyerActivityStats(Builder $query): Builder
-    {
-        $salesSub = DB::table('item_pesanan')
-            ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.id_pesanan')
-            ->join('batch_produk', 'batch_produk.id_batch_produk', '=', 'item_pesanan.id_batch_produk')
-            ->whereIn('pesanan.status', ['DIPROSES', 'SIAP DIAMBIL', 'SELESAI'])
-            ->groupBy('batch_produk.id_produk')
-            ->selectRaw('batch_produk.id_produk, COALESCE(SUM(item_pesanan.jumlah), 0) as total_terjual');
-
-        $reviewsSub = DB::table('ulasan_produk')
-            ->groupBy('id_produk')
-            ->selectRaw('id_produk, AVG(rating) as ulasan_avg, COUNT(*) as ulasan_count');
-
-        return $query
-            ->leftJoinSub($salesSub, 'sales_stats', fn ($join) => $join->on('sales_stats.id_produk', '=', 'produk.id_produk'))
-            ->leftJoinSub($reviewsSub, 'review_stats', fn ($join) => $join->on('review_stats.id_produk', '=', 'produk.id_produk'))
-            ->select('produk.*')
-            ->selectRaw('COALESCE(sales_stats.total_terjual, 0) as total_terjual')
-            ->selectRaw('review_stats.ulasan_avg as ulasan_avg')
-            ->selectRaw('COALESCE(review_stats.ulasan_count, 0) as ulasan_count');
+        return view('home', compact('featuredProducts', 'categories', 'batch', 'bestSellers'));
     }
 
     /** Tampilkan produk aktif dan kategori untuk katalog publik. */
@@ -129,17 +111,16 @@ class ProductController extends Controller
             $choice = '';
         }
 
-        $query = $this->withBuyerActivityStats(
-            Produk::query()->with(['kategori', 'varian', 'batchKatalog'])->where('status', 'AKTIF')
-        );
-
+        $query = $this->cards();
+        $bestSellerIds = $this->analytics->bestSellers()->pluck('produk.id_produk');
         match ($sort) {
-            'terlaris' => $query->orderByDesc('total_terjual')->orderByDesc('produk.views_count')->orderBy('produk.nama'),
-            'terbaru' => $query->orderByDesc('produk.created_at')->orderByDesc('produk.id_produk'),
-            'termurah' => $query->orderBy('produk.harga_dasar')->orderBy('produk.nama'),
-            'termahal' => $query->orderByDesc('produk.harga_dasar')->orderBy('produk.nama'),
-            default => $query->orderBy('produk.nama')->orderBy('produk.id_produk'),
+            'terlaris' => $query->orderByRaw('unit_terjual DESC NULLS LAST'),
+            'terbaru' => $query->orderByDesc('produk.created_at'),
+            'termurah' => $query->orderBy('produk.harga_dasar'),
+            'termahal' => $query->orderByDesc('produk.harga_dasar'),
+            default => $query->orderBy('produk.nama'),
         };
+        $query->orderBy('produk.id_produk');
 
         if ($selectedCategory) {
             $query->where('id_kategori', $selectedCategory);
@@ -173,6 +154,7 @@ class ProductController extends Controller
 
         return view('pages.catalog.index', compact(
             'produkList',
+            'bestSellerIds',
             'kategoriList',
             'choices',
             'filters',
@@ -199,7 +181,6 @@ class ProductController extends Controller
     public function show(Request $request, Produk $produk): View
     {
         abort_unless($produk->status === 'AKTIF', 404);
-        $produk->increment('views_count');
 
         $produk->load([
             'kategori',
@@ -210,12 +191,7 @@ class ProductController extends Controller
             'ulasan' => fn ($query) => $query->with('pengguna')->latest('created_at'),
         ]);
 
-        $soldCount = (int) DB::table('item_pesanan')
-            ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.id_pesanan')
-            ->join('batch_produk', 'batch_produk.id_batch_produk', '=', 'item_pesanan.id_batch_produk')
-            ->where('batch_produk.id_produk', $produk->getKey())
-            ->whereIn('pesanan.status', ['DIPROSES', 'SIAP DIAMBIL', 'SELESAI'])
-            ->sum('item_pesanan.jumlah');
+        $soldCount = (int) $this->analytics->sales()->where('link.id_produk', $produk->getKey())->value('unit_terjual');
         $ratingAvg = $produk->ulasan->isNotEmpty() ? round((float) $produk->ulasan->avg('rating'), 1) : null;
         $ratingCount = $produk->ulasan->count();
 
@@ -231,6 +207,10 @@ class ProductController extends Controller
                 ->whereHas('batchProduk', fn ($query) => $query->where('id_produk', $produk->getKey()))
                 ->get(['id_batch_produk', 'id_varian', 'jumlah'])
             : collect();
+
+        if ($this->analytics->recordView($request, $produk)) {
+            $produk->increment('views_count');
+        }
 
         return view('pages.catalog.show', compact('produk', 'selectedVariant', 'backParams', 'cartItems', 'soldCount', 'ratingAvg', 'ratingCount'));
     }
