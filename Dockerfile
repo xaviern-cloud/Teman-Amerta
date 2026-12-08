@@ -30,7 +30,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) pdo_pgsql pgsql gd zip intl bcmath \
-    && a2enmod rewrite \
+    && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
+    && a2enmod mpm_prefork rewrite \
     && rm -rf /var/lib/apt/lists/*
 
 # Point Apache DocumentRoot to Laravel's public/ directory
@@ -46,4 +47,4 @@ RUN mkdir -p storage/app/public storage/app/private storage/framework/cache stor
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
-CMD ["bash", "-c", "php artisan storage:link --force || true; exec apache2-foreground"]
+CMD ["bash", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*; php artisan storage:link --force || true; exec apache2-foreground"]
