@@ -10,7 +10,7 @@
             <a href="{{ route('orders.track.form') }}">Lacak Status Pesanan</a>
         </div>
     </div>
-    <aside class="intro-batch" aria-label="Informasi batch pre-order">
+    <aside class="intro-batch interactive-card" data-tilt data-reveal-card aria-label="Informasi batch pre-order">
         <div class="flex flex-wrap items-center gap-3">
             <span class="batch-sticker">Batch AMERTA{{ $batch ? ' ' . $batch->tanggal_mulai->format('Y') : '' }}</span>
             <span class="text-xs font-bold text-amerta-primary">{{ $batch ? '● PO dibuka' : 'PO tutup' }}</span>

@@ -56,7 +56,8 @@
             <div class="rounded-lg border border-amerta-border bg-amerta-soft p-4 text-sm font-medium text-amerta-navy" role="status">{{ session('success') }}</div>
         @endif
 
-        <div data-catalog-view="{{ $viewMode }}" @class(['grid gap-3 sm:gap-4', 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' => $viewMode === 'grid'])>
+        <div data-catalog-view="{{ $viewMode }}" @if ($viewMode === 'grid') data-stagger-grid @endif
+            @class(['grid gap-3 sm:gap-4', 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' => $viewMode === 'grid'])>
             @forelse ($produkList as $product)
                 @php
                     $matched = $choice !== '' ? $product->varian->firstWhere('nama', $choice) : null;

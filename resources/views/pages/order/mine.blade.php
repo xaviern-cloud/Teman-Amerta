@@ -11,9 +11,9 @@
 
         @if (session('success'))<div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>@endif
 
-        <div class="space-y-4">
+        <div class="space-y-4" data-stagger-grid>
             @forelse ($orders as $order)
-                <article class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
+                <article class="interactive-card space-y-4 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <a href="{{ route('orders.mine.show', $order) }}" class="font-semibold text-amerta-primary hover:underline">{{ $order->kode_pesanan }}</a>

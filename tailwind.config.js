@@ -3,6 +3,7 @@ import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    darkMode: 'class',
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -45,6 +46,10 @@ export default {
                 'brutal-sm': '0 2px 8px rgb(21 51 115 / 7%)',
                 'brutal-md': '0 8px 24px rgb(21 51 115 / 8%)',
                 'brutal-lg': '0 16px 40px rgb(21 51 115 / 12%)',
+                'card-hover': '0 14px 30px -6px rgb(21 51 115 / 14%), 0 0 0 1px rgb(164 51 105 / 22%)',
+            },
+            transitionTimingFunction: {
+                'amerta-spring': 'cubic-bezier(0.22, 1, 0.36, 1)',
             },
         },
     },

@@ -5,9 +5,9 @@
         @if ($categories->isNotEmpty())
             <section aria-labelledby="home-categories">
                 <h2 id="home-categories" class="shop-heading">Belanja per kategori</h2>
-                <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-stagger-grid>
                     @foreach ($categories as $category)
-                        <a class="shop-category-link" href="{{ route('pages.catalog.index', ['kategori' => $category->id_kategori]) }}">
+                        <a class="shop-category-link interactive-card" href="{{ route('pages.catalog.index', ['kategori' => $category->id_kategori]) }}">
                             <x-category-icon :category="$category->nama" />
                             <span>{{ $category->nama }}</span>
                         </a>
@@ -20,7 +20,7 @@
                 <h2 id="best-sellers" class="shop-heading">Produk terlaris</h2>
                 <a href="{{ route('pages.catalog.index', ['urut' => 'terlaris']) }}" class="text-sm font-semibold text-amerta-primary hover:underline">Lihat semua terlaris</a>
             </div>
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-stagger-grid>
                 @forelse ($bestSellers as $product)
                     <x-product-card
                         :product="$product" :rating="$product->ulasan_avg"
@@ -47,7 +47,7 @@
             </div>
 
             @if ($featuredProducts->isNotEmpty())
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" data-stagger-grid>
                     @foreach ($featuredProducts as $product)
                         <x-product-card
                             :product="$product" :rating="$product->ulasan_avg"

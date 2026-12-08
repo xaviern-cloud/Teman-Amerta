@@ -8,6 +8,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('amerta-theme');
+                const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            } catch (_) {}
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="storefront min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
@@ -59,6 +69,10 @@
         <header class="flex min-h-16 items-center justify-between gap-3 border-b-2 border-[#153373] bg-white px-4 sm:px-6 lg:px-8">
             <h1 class="font-display text-lg font-bold text-[#153373]">{{ $header ?? 'Admin' }}</h1>
             <div class="flex items-center gap-3">
+                <button type="button" data-theme-toggle class="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#153373] bg-amerta-surface text-[#153373] transition hover:-translate-y-0.5 hover:bg-[#ffe259] dark:border-[#354c78] dark:text-[#ffe259]" aria-label="Aktifkan mode gelap" aria-pressed="false" title="Ubah mode gelap / terang">
+                    <svg class="theme-icon-moon h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="theme-icon-sun h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </button>
                 <a href="{{ route('home') }}" class="hidden rounded-lg border-2 border-[#153373] bg-amerta-surface px-3 py-1.5 text-xs font-bold text-[#153373] transition hover:-translate-y-0.5 hover:bg-[#ffe259] sm:inline-flex">Lihat toko &rarr;</a>
                 <form method="POST" action="{{ route('logout') }}" class="md:hidden">@csrf<button type="submit" class="rounded-lg border-2 border-[#153373] px-3 py-1.5 text-xs font-bold text-[#153373]">Keluar</button></form>
             </div>

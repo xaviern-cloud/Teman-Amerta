@@ -12,7 +12,9 @@
     $remaining = $batch ? min($batch->sisaKuota(), $stock ?? $batch->sisaKuota()) : null;
 @endphp
 
-<a href="{{ $href ?? $url }}" class="shop-card shop-card--{{ $mode }} active:translate-y-0.5">
+<a href="{{ $href ?? $url }}" class="shop-card shop-card--{{ $mode }} interactive-card"
+   @if ($mode === 'grid') data-tilt @endif
+   aria-label="{{ $title }}, {{ $priceLabel }} {{ $price }}{{ $availability ? ', ' . $availability : '' }}">
     @if ($mode !== 'compact')
         <div @class(['w-full' => $mode === 'grid', 'w-20 shrink-0 self-start sm:w-36' => $mode === 'list'])>
             <x-product-photo :src="$image" :alt="$title" :eager="$eager" :compact="$mode === 'list'" />
