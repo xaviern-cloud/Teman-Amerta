@@ -18,7 +18,9 @@
         <div class="flex w-full items-center justify-between gap-2">
             <span class="text-xs font-medium text-amerta-secondary-text">{{ $category }}</span>
             @if ($rating)
-                <span class="inline-flex items-center gap-0.5 text-xs font-bold text-amber-700">★ {{ number_format((float) $rating, 1) }}</span>
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700"><span aria-hidden="true">★</span> {{ number_format((float) $rating, 1, ',', '.') }} <span class="font-normal text-amerta-secondary-text">({{ $product?->ulasan_count ?? 0 }} ulasan)</span></span>
+            @elseif ($product)
+                <span class="text-xs text-amerta-secondary-text">Belum ada ulasan</span>
             @endif
         </div>
         <h3 class="shop-card-title">{{ $title }}</h3>

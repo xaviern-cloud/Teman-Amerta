@@ -5,6 +5,9 @@
             <h1 class="font-display text-3xl font-bold text-amerta-navy">Pesanan saya</h1>
             <p class="text-sm text-amerta-muted">Riwayat dan status pesanan yang dibuat menggunakan akun ini.</p>
         </header>
+        @if (auth()->user()->isCustomer())
+            <a class="text-sm font-semibold text-amerta-primary hover:underline" href="{{ route('orders.feedback.index') }}">Riwayat feedback layanan</a>
+        @endif
 
         @if (session('success'))<div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>@endif
 
@@ -27,6 +30,10 @@
                         <div class="flex flex-wrap gap-2">
                             <a href="{{ route('orders.track.form', ['kode_pesanan' => $order->kode_pesanan]) }}" class="rounded-lg border border-amerta-border px-3 py-2 text-sm font-semibold text-amerta-navy hover:bg-amerta-surface">Lacak</a>
                             <x-button href="{{ route('orders.mine.show', $order) }}">Lihat detail</x-button>
+                            @if (auth()->user()->isCustomer() && $order->status === 'SELESAI' && $order->pembayaran_valid && $order->status_refund === null)
+                                <a href="{{ route('orders.mine.show', $order) }}#ulasan" class="self-center text-sm font-semibold text-amerta-primary hover:underline">Kelola ulasan</a>
+                                <a href="{{ route('orders.mine.show', $order) }}#feedback-layanan" class="self-center text-sm font-semibold text-amerta-primary hover:underline">Feedback layanan</a>
+                            @endif
                         </div>
                     </div>
                 </article>

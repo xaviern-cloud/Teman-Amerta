@@ -47,4 +47,4 @@ RUN mkdir -p storage/app/public storage/app/private storage/framework/cache stor
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
-CMD ["bash", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*; php artisan storage:link --force || true; exec apache2-foreground"]
+CMD ["bash", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*; install -d -o www-data -g www-data storage/app/public storage/app/private && (php artisan storage:link --force || true) && exec apache2-foreground"]

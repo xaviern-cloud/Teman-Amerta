@@ -89,7 +89,7 @@
                     :category="$product->kategori?->nama ?? 'Umum'"
                     :price-label="$matched ? 'Harga pilihan' : ($product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga')"
                     :price="'Rp ' . number_format((float) ($matched?->harga ?? $product->hargaKatalog()), 0, ',', '.')"
-                    :image="$product->gambar ? route('pages.catalog.photo', $product) : null"
+                    :image="$product->imageUrl()"
                     :url="route('pages.catalog.show', array_filter(['produk' => $product, 'varian' => $matched?->getKey(), 'filter' => $filters, 'halaman' => $produkList->currentPage() > 1 ? $produkList->currentPage() : null]))"
                     :rating="$product->ulasan_avg"
                 />

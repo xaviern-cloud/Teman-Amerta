@@ -5,6 +5,8 @@ Aplikasi web pre-order perlengkapan dan atribut kegiatan kampus (PKKMB AMERTA & 
 - **Branch penilaian / integrasi utama:** `develop2`
 - **Dokumentasi ERD & Kamus Transaksi (finalisasi C14):** [docs/ERD_DAN_KAMUS_TRANSAKSI.md](docs/ERD_DAN_KAMUS_TRANSAKSI.md)
 - **Catatan setup ringkas:** [README_SETUP_TEMANAMERTA.md](README_SETUP_TEMANAMERTA.md)
+- **Ulasan, feedback, dan moderasi:** [Sprint 2](docs/SPRINT-2-ULASAN.md)
+- **Penyimpanan gambar katalog dan konfigurasi Railway:** [Cloudinary](docs/CLOUDINARY-KATALOG.md)
 
 ---
 

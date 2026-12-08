@@ -47,6 +47,7 @@ class OrderController extends Controller
         $orders = Pesanan::query()
             ->where('id_pengguna', $request->user()->getKey())
             ->with(['pembayaran' => fn ($query) => $query->orderByDesc('id_pembayaran')])
+            ->withExists(['pembayaran as pembayaran_valid' => fn ($payment) => $payment->where('status', 'TERVERIFIKASI')])
             ->withCount('itemPesanan')
             ->orderByDesc('tanggal_pesanan')
             ->paginate(12);
@@ -69,9 +70,14 @@ class OrderController extends Controller
             ->where('id_pesanan', $pesanan->id_pesanan)
             ->where('id_pengguna', $request->user()->getKey())
             ->get()
-            ->keyBy('id_produk');
+            ->filter(fn ($review) => $review->id_item_pesanan !== null)
+            ->keyBy('id_item_pesanan');
 
-        return view('pages.order.show', compact('pesanan', 'userReviews'));
+        $eligible = $request->user()->isCustomer() && $pesanan->status === 'SELESAI'
+            && $pesanan->status_refund === null && $pesanan->pembayaran->contains('status', 'TERVERIFIKASI');
+        $serviceFeedback = $pesanan->feedbackLayanan;
+
+        return view('pages.order.show', compact('pesanan', 'userReviews', 'eligible', 'serviceFeedback'));
     }
 
     /** Cari status pesanan berdasarkan kode acak yang diberikan saat checkout. */

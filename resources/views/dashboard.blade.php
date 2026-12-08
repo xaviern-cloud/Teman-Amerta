@@ -1,5 +1,6 @@
 <x-layouts.app title="Dashboard - TemanAmerta">
     <section class="mx-auto max-w-4xl space-y-8">
+        <a href="{{ route('orders.feedback.index') }}" class="inline-block text-sm font-semibold text-amerta-primary hover:underline">Feedback layanan saya</a>
 
         {{-- Header --}}
         <header class="space-y-1">

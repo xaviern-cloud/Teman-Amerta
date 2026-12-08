@@ -33,7 +33,12 @@
                         @endphp
                         <article id="barang-{{ $item->getKey() }}" class="scroll-mt-32 space-y-4 rounded-xl border border-amerta-border bg-white p-4 sm:p-6">
                             <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
+                                @if ($product?->status === 'AKTIF' && $product->imageUrl(160))
+                                    <div class="w-12 shrink-0 overflow-hidden rounded-lg border border-amerta-border sm:w-20">
+                                        <x-product-photo :src="$product->imageUrl(160)" alt="" compact />
+                                    </div>
+                                @endif
+                                <div class="min-w-0 flex-1">
                                     <h2 class="text-lg font-bold tracking-tight text-amerta-navy">{{ $product?->nama ?? 'Produk tidak tersedia' }}</h2>
                                     <p class="mt-1 text-sm text-amerta-muted">
                                         @if ($item->varian) {{ $item->varian->nama }} · @endif

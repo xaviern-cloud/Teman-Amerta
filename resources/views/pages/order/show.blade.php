@@ -96,49 +96,8 @@
                     @endforelse
                 </section>
 
-                @if ($pesanan->status === 'SELESAI')
-                    <section class="space-y-4 rounded-xl border border-amerta-border bg-white p-5 sm:p-6">
-                        <div>
-                            <h2 class="font-semibold text-amerta-navy">Feedback &amp; rating produk</h2>
-                            <p class="mt-1 text-xs text-amerta-muted">Bagikan pengalamanmu untuk membantu mahasiswa lain memilih perlengkapan.</p>
-                        </div>
-                        @php
-                            $reviewableProducts = $pesanan->itemPesanan
-                                ->map(fn ($item) => $item->batchProduk?->produk)
-                                ->filter()
-                                ->unique('id_produk');
-                        @endphp
-                        @foreach ($reviewableProducts as $reviewedProduct)
-                            @php
-                                $existingReview = ($userReviews ?? collect())->get($reviewedProduct->id_produk);
-                            @endphp
-                            <form action="{{ route('orders.reviews.store', $pesanan) }}" method="POST" class="space-y-3 rounded-lg border border-amerta-border bg-amerta-surface p-4">
-                                @csrf
-                                <input type="hidden" name="id_produk" value="{{ $reviewedProduct->id_produk }}">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <p class="font-semibold text-amerta-navy">{{ $reviewedProduct->nama }}</p>
-                                    @if ($existingReview)
-                                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Sudah dinilai ({{ $existingReview->rating }}★)</span>
-                                    @endif
-                                </div>
-                                <div class="grid gap-3 sm:grid-cols-[12rem_1fr]">
-                                    <label class="block text-sm font-medium text-amerta-navy">Rating
-                                        <select name="rating" required class="account-input">
-                                            @for ($star = 5; $star >= 1; $star--)
-                                                <option value="{{ $star }}" @selected((int) old('rating', $existingReview?->rating ?? 5) === $star)>{{ $star }} Bintang {{ str_repeat('★', $star) }}</option>
-                                            @endfor
-                                        </select>
-                                    </label>
-                                    <label class="block text-sm font-medium text-amerta-navy">Komentar (opsional)
-                                        <input type="text" name="komentar" maxlength="1000" value="{{ old('komentar', $existingReview?->komentar) }}" placeholder="Tulis kualitas bahan, ukuran, atau pelayanan..." class="account-input">
-                                    </label>
-                                </div>
-                                <div class="flex justify-end">
-                                    <x-button type="submit" variant="secondary">{{ $existingReview ? 'Perbarui feedback' : 'Kirim feedback' }}</x-button>
-                                </div>
-                            </form>
-                        @endforeach
-                    </section>
+                @if ($eligible)
+                    @include('pages.order.customer-experience')
                 @endif
             </div>
 
