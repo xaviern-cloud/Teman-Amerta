@@ -5,6 +5,7 @@
  */
 
 import { initMobileAdaptiveDock } from './mobileDock';
+import { initAnimatedSelects } from './animatedSelect';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -601,6 +602,7 @@ export function registerMotionSystem(Alpine) {
     // 02. Generic Sliding Tab Indicator for [data-tab-group] (e.g. Catalog View Mode)
     document.addEventListener('DOMContentLoaded', () => {
         initMobileAdaptiveDock();
+        initAnimatedSelects();
         document.querySelectorAll('[data-tab-group]').forEach((group) => {
             const indicator = group.querySelector('[data-tab-indicator]');
             const active = group.querySelector('[aria-current="true"], [data-tab-active="true"]');

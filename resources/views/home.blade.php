@@ -76,52 +76,65 @@
                 x-on:mouseleave="onHoverLeave()"
                 x-on:focusin="pause()"
                 x-on:focusout="resume()">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 id="home-showcase" class="shop-heading anim-text-flow">Showcase perlengkapan pilihan</h2>
-                        <p class="mt-1 text-sm text-amerta-muted">Geser atau gunakan tombol untuk menelusuri produk unggulan AMERTA.</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" x-on:click="prev(true)" class="motion-press grid h-10 w-10 place-items-center rounded-lg border-2 border-amerta-navy bg-white font-bold text-amerta-navy shadow-[2px_2px_0_#153373] hover:bg-[#ffe259]" aria-label="Slide produk sebelumnya">
-                            <span aria-hidden="true">&larr;</span>
-                        </button>
-                        <button type="button" x-on:click="next(true)" class="motion-press grid h-10 w-10 place-items-center rounded-lg border-2 border-amerta-navy bg-white font-bold text-amerta-navy shadow-[2px_2px_0_#153373] hover:bg-[#ffe259]" aria-label="Slide produk berikutnya">
-                            <span aria-hidden="true">&rarr;</span>
-                        </button>
-                    </div>
+                <div>
+                    <h2 id="home-showcase" class="shop-heading anim-text-flow">Showcase perlengkapan pilihan</h2>
+                    <p class="mt-1 text-sm text-amerta-muted">Geser atau gunakan tombol untuk menelusuri produk unggulan AMERTA.</p>
                 </div>
 
-                <div class="amerta-showcase-progress" x-show="canLoop" aria-hidden="true">
-                    <template x-for="k in [progressKey]" :key="k">
-                        <div class="amerta-showcase-progress-bar" :class="{ 'is-paused': paused }"></div>
-                    </template>
-                </div>
+                <div class="amerta-showcase-stage">
+                    <button type="button" x-show="canLoop" x-on:click="prev(true)" class="amerta-showcase-arrow amerta-showcase-arrow--prev" aria-label="Slide produk sebelumnya">
+                        <span aria-hidden="true">&larr;</span>
+                    </button>
 
-                <div class="amerta-showcase-viewport"
-                    x-ref="viewport"
-                    x-on:pointerdown="onPointerDown($event)"
-                    x-on:pointermove="onPointerMove($event)"
-                    x-on:pointerup="onPointerUp($event)"
-                    x-on:pointercancel="onPointerUp($event)">
-                    <div class="amerta-showcase-track"
-                        x-ref="track"
-                        :class="{ 'is-instant': isInstant, 'is-dragging': isDragging }"
-                        :style="trackStyle()">
-                        @foreach ($showcaseProducts as $product)
-                            <div class="amerta-showcase-slide">
-                                <x-product-card
-                                    :product="$product" :rating="$product->ulasan_avg"
-                                    :badge="$bestSellers->contains('id_produk', $product->id_produk) ? 'Terlaris' : ($product->bisa_kustom ? 'Bisa Kustom' : null)"
-                                    :price-label="$product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga'"
-                                    :title="$product->nama"
-                                    :availability="$product->statusKatalog()"
-                                    :category="$product->kategori?->nama ?? 'Umum'"
-                                    :price="'Rp ' . number_format((float) $product->hargaKatalog(), 0, ',', '.')"
-                                    :image="$product->imageUrl()"
-                                    :url="route('pages.catalog.show', $product)"
-                                />
-                            </div>
-                        @endforeach
+                    <button type="button" x-show="canLoop" x-on:click="next(true)" class="amerta-showcase-arrow amerta-showcase-arrow--next" aria-label="Slide produk berikutnya">
+                        <span aria-hidden="true">&rarr;</span>
+                    </button>
+
+                    <div class="amerta-showcase-viewport"
+                        x-ref="viewport"
+                        x-on:pointerdown="onPointerDown($event)"
+                        x-on:pointermove="onPointerMove($event)"
+                        x-on:pointerup="onPointerUp($event)"
+                        x-on:pointercancel="onPointerUp($event)">
+                        <div class="amerta-showcase-track"
+                            x-ref="track"
+                            :class="{ 'is-instant': isInstant, 'is-dragging': isDragging }"
+                            :style="trackStyle()">
+                            @foreach ($showcaseProducts as $product)
+                                <div class="amerta-showcase-slide"
+                                    :class="{ 'is-active': canLoop && index === {{ $loop->index }}, 'is-paused': paused }">
+                                    <div class="amerta-showcase-card-shell">
+                                        <template x-for="k in (canLoop && index === {{ $loop->index }} ? [progressKey] : [])" :key="k">
+                                            <svg class="amerta-showcase-border-svg" aria-hidden="true" preserveAspectRatio="none">
+                                                <defs>
+                                                    <linearGradient id="amerta-border-grad-{{ $loop->index }}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                        <stop offset="0%" stop-color="#FCE34D" />
+                                                        <stop offset="100%" stop-color="#D45990" />
+                                                    </linearGradient>
+                                                </defs>
+                                                <rect class="amerta-showcase-border-rect"
+                                                    x="1.5" y="1.5"
+                                                    width="calc(100% - 3px)" height="calc(100% - 3px)"
+                                                    rx="12" ry="12"
+                                                    pathLength="100"
+                                                    stroke="url(#amerta-border-grad-{{ $loop->index }})" />
+                                            </svg>
+                                        </template>
+                                        <x-product-card
+                                            :product="$product" :rating="$product->ulasan_avg"
+                                            :badge="$bestSellers->contains('id_produk', $product->id_produk) ? 'Terlaris' : ($product->bisa_kustom ? 'Bisa Kustom' : null)"
+                                            :price-label="$product->varian->pluck('harga')->unique()->count() > 1 ? 'Harga mulai' : 'Harga'"
+                                            :title="$product->nama"
+                                            :availability="$product->statusKatalog()"
+                                            :category="$product->kategori?->nama ?? 'Umum'"
+                                            :price="'Rp ' . number_format((float) $product->hargaKatalog(), 0, ',', '.')"
+                                            :image="$product->imageUrl()"
+                                            :url="route('pages.catalog.show', $product)"
+                                        />
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
 
