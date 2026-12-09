@@ -14,7 +14,7 @@ class CloudinaryCatalogClient
             'type' => 'upload',
             'public_id' => $publicId,
             'overwrite' => false,
-            'transformation' => 'c_limit,w_1800,h_1800',
+            'transformation' => ['crop' => 'limit', 'width' => 1800, 'height' => 1800],
         ]);
 
         $url = $asset['secure_url'] ?? null;
