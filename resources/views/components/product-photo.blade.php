@@ -29,4 +29,5 @@
             onerror="this.style.display='none';"
         >
     @endif
+    {{ $slot }}
 </div>
