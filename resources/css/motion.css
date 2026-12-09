@@ -297,6 +297,223 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
     transform: scale(0.95);
 }
 
+/* ==========================================================================
+   Mobile Adaptive Floating Bottom Navbar & Hold-for-Shortcut (< 768px)
+   Desktop (>= 768px) remains 100% unchanged.
+   ========================================================================== */
+.mobile-bottom-dock,
+.mobile-shortcut-dock,
+.mobile-shortcut-backdrop {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .mobile-bottom-dock {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        max-width: 480px;
+        margin-inline: auto;
+        z-index: 45;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+        align-items: center;
+        gap: 4px;
+        padding: 6px;
+        border-radius: 18px;
+        border: 2px solid #0b1220;
+        background: #153373;
+        color: #ffffff;
+        box-shadow: 0 14px 30px rgb(11 18 32 / 30%), 4px 4px 0 #0b1220;
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+        transition:
+            transform 340ms var(--motion-spring-soft),
+            opacity 240ms ease;
+        will-change: transform, opacity;
+    }
+
+    html.dark .mobile-bottom-dock {
+        border-color: #354c78;
+        box-shadow: 0 14px 30px rgb(0 0 0 / 55%), 4px 4px 0 #050a14;
+    }
+
+    .mobile-bottom-dock.is-dock-hidden {
+        transform: translate3d(0, calc(100% + 2.5rem), 0);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Hide top nav row on mobile ONLY while floating bottom dock is active */
+    body.has-mobile-bottom-dock .shop-header-nav {
+        display: none;
+    }
+
+    .mobile-dock-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 46px;
+        padding: 5px 4px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: rgba(255, 255, 255, 0.9);
+        text-align: center;
+        touch-action: manipulation;
+        transition:
+            transform 200ms var(--motion-spring),
+            background-color 160ms ease,
+            color 160ms ease;
+    }
+
+    .mobile-dock-item:active {
+        transform: scale(0.94);
+    }
+
+    .mobile-dock-item[aria-current="page"] {
+        background: #ffe259;
+        color: #153373;
+        box-shadow: inset 0 0 0 1.5px #153373;
+    }
+
+    .mobile-dock-hold-btn {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        border: 2px solid #0b1220;
+        background: #d45990;
+        color: #ffffff;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        box-shadow: 2px 2px 0 #0b1220;
+        transition: transform 200ms var(--motion-spring), background-color 160ms ease;
+    }
+
+    .mobile-dock-hold-btn:active,
+    .mobile-dock-hold-btn.is-holding {
+        transform: scale(0.94);
+    }
+
+    .mobile-hold-ring {
+        position: absolute;
+        inset: -3px;
+        width: calc(100% + 6px);
+        height: calc(100% + 6px);
+        pointer-events: none;
+        transform: rotate(-90deg);
+    }
+
+    .mobile-hold-ring circle {
+        fill: none;
+        stroke: #ffe259;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 138;
+        stroke-dashoffset: var(--hold-offset, 138);
+        transition: stroke-dashoffset 40ms linear;
+    }
+
+    .mobile-shortcut-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 44;
+        display: block;
+        background: rgb(11 18 32 / 35%);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 200ms ease;
+    }
+
+    .mobile-shortcut-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .mobile-shortcut-dock {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+        max-width: 480px;
+        margin-inline: auto;
+        z-index: 46;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        border-radius: 18px;
+        border: 2px solid #153373;
+        background: #ffffff;
+        color: #153373;
+        box-shadow: 0 18px 36px rgb(11 18 32 / 26%), 4px 4px 0 #153373;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(0, 14px, 0) scale(0.92);
+        transition:
+            transform 280ms var(--motion-spring),
+            opacity 200ms ease;
+    }
+
+    html.dark .mobile-shortcut-dock {
+        background: #131e33;
+        color: #e8eef9;
+        border-color: #354c78;
+        box-shadow: 0 18px 36px rgb(0 0 0 / 55%), 4px 4px 0 #050a14;
+    }
+
+    .mobile-shortcut-dock.is-open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .mobile-shortcut-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 58px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        border: 1.5px solid #e5e7eb;
+        background: #f8fafc;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+        transition:
+            transform 180ms var(--motion-spring),
+            background-color 140ms ease,
+            border-color 140ms ease;
+    }
+
+    html.dark .mobile-shortcut-item {
+        background: #1a2844;
+        border-color: #2c4166;
+    }
+
+    .mobile-shortcut-item.is-hovered,
+    .mobile-shortcut-item:hover,
+    .mobile-shortcut-item:focus-visible {
+        transform: translateY(-3px) scale(1.04);
+        background: #ffe259;
+        color: #153373;
+        border-color: #153373;
+    }
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
     .motion-press,
@@ -309,6 +526,9 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
     .motion-slide-forward,
     .motion-slide-backward,
     .motion-undo-toast,
+    .mobile-bottom-dock,
+    .mobile-shortcut-dock,
+    .mobile-shortcut-backdrop,
     [data-motion-sortable] > [data-sort-item] {
         animation: none !important;
         transition: none !important;
