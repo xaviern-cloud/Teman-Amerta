@@ -501,16 +501,21 @@
     .shop-header-actions { grid-area: actions; justify-self: end; margin: 0; }
     .shop-header-nav { grid-area: nav; }
 }
+@media (max-width: 767px) {
+    .shop-header-nav { display: none !important; }
+    .shop-header-inner {
+        min-height: 0;
+        grid-template-areas: 'brand search actions';
+        padding-block: 8px;
+    }
+}
 @media (max-width: 599px) {
     .shop-header-inner {
         grid-template-columns: 1fr auto;
-        grid-template-areas: 'brand actions' 'search search' 'nav nav';
+        grid-template-areas: 'brand actions' 'search search';
         padding-inline: 12px;
     }
     .shop-header-search input { height: 44px; font-size: 16px; }
-    .shop-header-nav { flex-wrap: wrap; gap: 2px; }
-    .shop-header-tab { justify-content: center; padding-inline: 8px; text-align: center; font-size: 13px; }
-    .shop-header-tab[aria-current] { font-size: 14px; }
 }
 
 .amerta-intro, .amerta-footer { font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; color: #153373; }

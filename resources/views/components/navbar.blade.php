@@ -16,7 +16,7 @@
     <div class="shop-header-inner">
         <a href="{{ route('home') }}" class="shop-wordmark" aria-label="Beranda TemanAmerta">TemanAmerta</a>
 
-        <nav class="shop-header-nav" data-liquid-nav aria-label="Navigasi utama">
+        <nav class="shop-header-nav max-md:hidden" data-liquid-nav aria-label="Navigasi utama">
             <span class="shop-nav-liquid-pill" data-nav-liquid-pill aria-hidden="true">
                 <span class="shop-nav-liquid-ripple" data-nav-liquid-ripple></span>
             </span>
@@ -72,7 +72,7 @@
     </div>
 </header>
 
-{{-- Adaptive Mobile Floating Bottom Navbar & Hold-for-Shortcut (< 768px only) --}}
+{{-- Consistent Mobile Floating Bottom Navbar & Hold-for-Shortcut (< 768px only) --}}
 <div class="mobile-shortcut-backdrop md:hidden" data-mobile-shortcut-backdrop aria-hidden="true"></div>
 
 <div class="mobile-shortcut-dock md:hidden" data-mobile-shortcut-dock aria-hidden="true" role="menu" aria-label="Shortcut cepat mobile">
@@ -93,6 +93,10 @@
         <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
         <span>Panduan</span>
     </a>
+    <a href="{{ auth()->check() ? (auth()->user()->isAdmin() ? route('admin.dashboard') : route('orders.mine')) : route('login', $authParams) }}" class="mobile-shortcut-item" data-shortcut-item role="menuitem" aria-label="{{ auth()->check() ? 'Akun dan pesanan saya' : 'Masuk akun' }}">
+        <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+        <span>{{ auth()->check() ? 'Akun' : 'Masuk' }}</span>
+    </a>
     <button type="button" class="mobile-shortcut-item" data-shortcut-item data-shortcut-action="theme" role="menuitem" aria-label="Ubah tema gelap atau terang">
         <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <span>Tema</span>
@@ -100,6 +104,7 @@
 </div>
 
 <nav class="mobile-bottom-dock md:hidden" data-mobile-dock aria-label="Navigasi cepat mobile">
+    <span class="mobile-dock-pill" data-mobile-dock-pill aria-hidden="true"></span>
     <a href="{{ route('home') }}" class="mobile-dock-item" @if(request()->routeIs('home')) aria-current="page" @endif aria-label="Beranda">
         <svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Beranda</span>

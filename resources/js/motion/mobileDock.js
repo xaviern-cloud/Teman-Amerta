@@ -1,27 +1,28 @@
 /**
- * Mobile Adaptive Floating Bottom Navbar & Hold-for-Shortcut Controller (< 768px).
- * - Docks to bottom while scrolling content.
- * - Smoothly docks back to top header when reaching <footer> (with scroll-delta guard + short-page lock).
- * - Supports 380ms Hold-for-Shortcut with progress ring, haptic feedback, slide-to-select, & tap.
+ * Consistent Mobile Floating Bottom Navbar & Hold-for-Shortcut Controller (< 768px).
+ * - Always-on floating bottom dock on mobile across all scroll positions & pages.
+ * - Sliding yellow active pill indicator (multi-page via sessionStorage + ResizeObserver).
+ * - 380ms Hold-for-Shortcut with progress ring, haptic feedback, slide-to-select, & tap.
  */
 
 export function initMobileAdaptiveDock() {
     const dock = document.querySelector('[data-mobile-dock]');
+    const dockPill = dock?.querySelector('[data-mobile-dock-pill]');
+    const activeDockItem = dock?.querySelector('.mobile-dock-item[aria-current="page"]');
+    const dockItems = dock?.querySelectorAll('.mobile-dock-item') ?? [];
     const shortcutDock = document.querySelector('[data-mobile-shortcut-dock]');
     const backdrop = document.querySelector('[data-mobile-shortcut-backdrop]');
     const holdBtn = document.querySelector('[data-hold-trigger]');
     const holdRingCircle = holdBtn?.querySelector('.mobile-hold-ring circle');
-    const footer = document.querySelector('footer.amerta-footer');
 
     if (!dock || !shortcutDock || !holdBtn) return;
 
     const mobileMq = window.matchMedia('(max-width: 767px)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const DOCK_STORAGE_KEY = 'amerta-mobile-dock-rect';
     const HOLD_DURATION_MS = 380;
     const RING_CIRCUMFERENCE = 138;
 
-    let footerInView = false;
-    let dockedTopAtScrollY = null;
-    let shortPageLocked = false;
     let shortcutOpen = false;
     let isHolding = false;
     let holdTriggered = false;
@@ -31,41 +32,79 @@ export function initMobileAdaptiveDock() {
     let startY = 0;
     let activeSlideTarget = null;
 
-    const evaluateShortPage = () => {
-        if (!mobileMq.matches) return false;
-        const docHeight = document.documentElement.scrollHeight;
-        if (docHeight <= window.innerHeight + 180) return true;
-        if (footer && window.scrollY < 10) {
-            const rect = footer.getBoundingClientRect();
-            if (rect.top <= window.innerHeight + 40) return true;
-        }
-        return false;
+    const measureItem = (el) => {
+        if (!el) return null;
+        const dr = dock.getBoundingClientRect();
+        const ir = el.getBoundingClientRect();
+        return {
+            left: Math.round((ir.left - dr.left) * 10) / 10,
+            top: Math.round((ir.top - dr.top) * 10) / 10,
+            width: Math.round(ir.width * 10) / 10,
+            height: Math.round(ir.height * 10) / 10,
+        };
     };
 
-    const applyDockState = () => {
-        if (!mobileMq.matches) {
-            document.body.classList.remove('has-mobile-bottom-dock');
-            dock.classList.add('is-dock-hidden');
-            closeShortcuts();
-            return;
-        }
-
-        if (shortPageLocked || evaluateShortPage()) {
-            shortPageLocked = true;
-            document.body.classList.remove('has-mobile-bottom-dock');
-            dock.classList.add('is-dock-hidden');
-            closeShortcuts();
-            return;
-        }
-
-        const shouldShowBottom = !footerInView && dockedTopAtScrollY === null;
-        document.body.classList.toggle('has-mobile-bottom-dock', shouldShowBottom);
-        dock.classList.toggle('is-dock-hidden', !shouldShowBottom);
-
-        if (!shouldShowBottom && shortcutOpen) {
-            closeShortcuts();
-        }
+    const applyPill = (rect) => {
+        if (!dockPill || !rect) return;
+        dockPill.style.width = `${rect.width}px`;
+        dockPill.style.height = `${rect.height}px`;
+        dockPill.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
+        dockPill.style.opacity = '1';
     };
+
+    const syncDockPill = (animateFromStorage = false) => {
+        if (!mobileMq.matches || !dockPill || !activeDockItem) return;
+        dock.classList.add('has-dock-pill');
+        const target = measureItem(activeDockItem);
+        if (!target || target.width === 0) return;
+
+        if (animateFromStorage && !reducedMotion.matches) {
+            try {
+                const raw = sessionStorage.getItem(DOCK_STORAGE_KEY);
+                sessionStorage.removeItem(DOCK_STORAGE_KEY);
+                if (raw) {
+                    const prev = JSON.parse(raw);
+                    if (prev && Math.abs(prev.left - target.left) > 2) {
+                        dockPill.style.transition = 'none';
+                        applyPill(prev);
+                        dockPill.getBoundingClientRect();
+                        requestAnimationFrame(() => {
+                            dockPill.style.transition = '';
+                            applyPill(target);
+                        });
+                        return;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        applyPill(target);
+    };
+
+    dockItems.forEach((item) => {
+        item.addEventListener('click', () => {
+            const origin = measureItem(activeDockItem || item);
+            if (!origin) return;
+            try {
+                sessionStorage.setItem(DOCK_STORAGE_KEY, JSON.stringify(origin));
+            } catch (_) {}
+        });
+    });
+
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(() => syncDockPill(false)).observe(dock);
+    }
+
+    mobileMq.addEventListener('change', (e) => {
+        if (!e.matches) {
+            closeShortcuts();
+        } else {
+            syncDockPill(false);
+        }
+    });
+    window.addEventListener('resize', () => syncDockPill(false));
+    window.addEventListener('pageshow', () => syncDockPill(false));
+    syncDockPill(true);
 
     function openShortcuts() {
         shortcutOpen = true;
@@ -103,74 +142,21 @@ export function initMobileAdaptiveDock() {
         }
     }
 
-    // Observe footer intersection with scroll-delta lock to prevent header-height oscillation
-    if (footer && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-            const entry = entries[0];
-            if (!entry || shortPageLocked) return;
-
-            if (entry.isIntersecting) {
-                footerInView = true;
-                dockedTopAtScrollY = window.scrollY;
-                applyDockState();
-            } else {
-                footerInView = false;
-                if (dockedTopAtScrollY !== null && window.scrollY < dockedTopAtScrollY - 60) {
-                    dockedTopAtScrollY = null;
-                    applyDockState();
-                }
-            }
-        }, { threshold: 0.01, rootMargin: '0px 0px 44px 0px' });
-
-        observer.observe(footer);
-    }
-
-    window.addEventListener('scroll', () => {
-        if (!mobileMq.matches || shortPageLocked) return;
-        if (dockedTopAtScrollY !== null && !footerInView && window.scrollY < dockedTopAtScrollY - 60) {
-            dockedTopAtScrollY = null;
-            applyDockState();
-        }
-    }, { passive: true });
-
-    mobileMq.addEventListener('change', () => {
-        shortPageLocked = false;
-        dockedTopAtScrollY = null;
-        applyDockState();
-    });
-    window.addEventListener('resize', () => {
-        shortPageLocked = evaluateShortPage();
-        applyDockState();
-    });
-    window.addEventListener('pageshow', () => {
-        shortPageLocked = evaluateShortPage();
-        dockedTopAtScrollY = null;
-        applyDockState();
-    });
-
-    shortPageLocked = evaluateShortPage();
-    applyDockState();
-
-    // Prevent native context menu on hold button
     holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    holdBtn.addEventListener('pointerdown', (e) => {
+    holdBtn.addEventListener('pointerdown', () => {
         if (!mobileMq.matches) return;
         isHolding = true;
         holdTriggered = false;
-        startX = e.clientX;
-        startY = e.clientY;
         holdStartTime = performance.now();
         holdBtn.classList.add('is-holding');
 
         const step = (now) => {
             if (!isHolding) return;
-            const elapsed = now - holdStartTime;
-            const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+            const progress = Math.min(1, (now - holdStartTime) / HOLD_DURATION_MS);
 
             if (holdRingCircle) {
-                const offset = RING_CIRCUMFERENCE * (1 - progress);
-                holdRingCircle.style.setProperty('--hold-offset', offset.toFixed(1));
+                holdRingCircle.style.setProperty('--hold-offset', (RING_CIRCUMFERENCE * (1 - progress)).toFixed(1));
             }
 
             if (progress >= 1) {
@@ -187,10 +173,14 @@ export function initMobileAdaptiveDock() {
         holdRaf = requestAnimationFrame(step);
     });
 
+    holdBtn.addEventListener('pointerdown', (e) => {
+        startX = e.clientX;
+        startY = e.clientY;
+    });
+
     window.addEventListener('pointermove', (e) => {
         if (isHolding && !holdTriggered) {
-            const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-            if (dist > 14) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 14) {
                 resetHoldVisual();
             }
             return;

@@ -6,6 +6,7 @@ use App\Models\Batch;
 use App\Models\Kategori;
 use App\Models\ItemKeranjang;
 use App\Models\Produk;
+use App\Models\UlasanProduk;
 use App\Models\VarianProduk;
 use App\Services\ProductAnalytics;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,7 +53,33 @@ class ProductController extends Controller
             ->withAvg(['ulasan as ulasan_avg' => fn ($review) => $review->published()], 'rating')
             ->withCount(['ulasan as ulasan_count' => fn ($review) => $review->published()])->get();
 
-        return view('home', compact('featuredProducts', 'categories', 'batch', 'bestSellers'));
+        $showcaseLatest = $this->cards()
+            ->orderByDesc('created_at')
+            ->limit(8)
+            ->get();
+
+        $showcaseProducts = $bestSellers
+            ->concat($showcaseLatest)
+            ->unique('id_produk')
+            ->take(8)
+            ->values();
+
+        $verifiedReviews = UlasanProduk::query()
+            ->published()
+            ->with(['produk:id_produk,nama', 'pengguna:id_pengguna,nama'])
+            ->orderByDesc('rating')
+            ->orderByDesc('id_ulasan')
+            ->limit(3)
+            ->get();
+
+        return view('home', compact(
+            'featuredProducts',
+            'categories',
+            'batch',
+            'bestSellers',
+            'showcaseProducts',
+            'verifiedReviews'
+        ));
     }
 
     /** Tampilkan produk aktif dan kategori untuk katalog publik. */

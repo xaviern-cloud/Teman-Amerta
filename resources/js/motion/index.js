@@ -230,6 +230,231 @@ export function registerMotionSystem(Alpine) {
         },
     }));
 
+    // Auto-Sliding Product Showcase (Pixel-accurate ResizeObserver, Seamless Clone Loop, Swipe, & Auto-Resume)
+    Alpine.data('productShowcase', (totalItems = 0) => ({
+        index: 0,
+        trackIndex: 0,
+        perView: 3,
+        stepPx: 0,
+        dragOffsetPx: 0,
+        isDragging: false,
+        isInstant: false,
+        paused: false,
+        canLoop: false,
+        progressKey: 0,
+        timer: null,
+        resumeTimer: null,
+        swipeStartX: 0,
+        swipeStartY: 0,
+        didDrag: false,
+
+        init() {
+            this.syncLayout();
+            if ('ResizeObserver' in window && this.$refs.viewport) {
+                new ResizeObserver(() => this.syncLayout()).observe(this.$refs.viewport);
+            } else {
+                window.addEventListener('resize', () => this.syncLayout());
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    this.stopAuto();
+                } else if (!this.paused) {
+                    this.startAuto();
+                }
+            });
+
+            this.$refs.track?.addEventListener('transitionend', (e) => {
+                if (e.target !== this.$refs.track || e.propertyName !== 'transform') return;
+                if (this.canLoop && this.trackIndex >= totalItems) {
+                    this.jumpInstant(0);
+                }
+            });
+
+            // Intercept click if user just swiped horizontally
+            this.$refs.viewport?.addEventListener('click', (e) => {
+                if (this.didDrag) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.didDrag = false;
+                }
+            }, true);
+
+            this.startAuto();
+        },
+
+        syncLayout() {
+            const w = window.innerWidth;
+            this.perView = w >= 1024 ? 3 : (w >= 640 ? 2 : 1);
+            this.canLoop = totalItems > this.perView;
+            this.rebuildClones();
+
+            const firstSlide = this.$refs.track?.querySelector(':scope > .amerta-showcase-slide');
+            if (firstSlide) {
+                this.stepPx = firstSlide.getBoundingClientRect().width;
+            }
+            if (!this.canLoop) {
+                this.index = 0;
+                this.trackIndex = 0;
+            }
+        },
+
+        rebuildClones() {
+            const track = this.$refs.track;
+            if (!track) return;
+            track.querySelectorAll('[data-showcase-clone]').forEach((n) => n.remove());
+            if (!this.canLoop) return;
+
+            const originals = [...track.querySelectorAll(':scope > .amerta-showcase-slide')];
+            const cloneCount = Math.min(this.perView, originals.length);
+            for (let i = 0; i < cloneCount; i++) {
+                const clone = originals[i].cloneNode(true);
+                clone.setAttribute('data-showcase-clone', '1');
+                clone.setAttribute('aria-hidden', 'true');
+                clone.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+                track.appendChild(clone);
+            }
+        },
+
+        jumpInstant(targetIndex) {
+            this.isInstant = true;
+            this.trackIndex = targetIndex;
+            this.index = targetIndex % Math.max(1, totalItems);
+            void this.$refs.track?.offsetWidth;
+            requestAnimationFrame(() => {
+                this.isInstant = false;
+            });
+        },
+
+        pages() {
+            return this.canLoop ? totalItems : 1;
+        },
+
+        next(fromUser = false) {
+            if (!this.canLoop) return;
+            if (this.trackIndex >= totalItems) {
+                this.jumpInstant(0);
+            }
+            this.trackIndex += 1;
+            this.index = this.trackIndex >= totalItems ? 0 : this.trackIndex;
+            this.progressKey += 1;
+            if (fromUser) this.scheduleResume();
+        },
+
+        prev(fromUser = false) {
+            if (!this.canLoop) return;
+            if (this.trackIndex <= 0) {
+                this.isInstant = true;
+                this.trackIndex = totalItems;
+                void this.$refs.track?.offsetWidth;
+                requestAnimationFrame(() => {
+                    this.isInstant = false;
+                    this.trackIndex = totalItems - 1;
+                    this.index = this.trackIndex;
+                });
+            } else {
+                this.trackIndex -= 1;
+                this.index = this.trackIndex;
+            }
+            this.progressKey += 1;
+            if (fromUser) this.scheduleResume();
+        },
+
+        goTo(i) {
+            if (!this.canLoop) return;
+            const target = Math.max(0, Math.min(totalItems - 1, i));
+            this.trackIndex = target;
+            this.index = target;
+            this.progressKey += 1;
+            this.scheduleResume();
+        },
+
+        trackStyle() {
+            const offset = (this.trackIndex * this.stepPx) - this.dragOffsetPx;
+            return `transform: translate3d(-${offset.toFixed(2)}px, 0, 0);`;
+        },
+
+        onHoverEnter() {
+            if (!finePointer.matches) return;
+            this.pause();
+        },
+
+        onHoverLeave() {
+            if (!finePointer.matches) return;
+            this.resume();
+        },
+
+        pause() {
+            this.paused = true;
+            this.stopAuto();
+        },
+
+        resume() {
+            this.paused = false;
+            this.startAuto();
+        },
+
+        scheduleResume() {
+            this.stopAuto();
+            if (this.resumeTimer) window.clearTimeout(this.resumeTimer);
+            this.paused = true;
+            this.resumeTimer = window.setTimeout(() => {
+                this.paused = false;
+                this.startAuto();
+            }, 2500);
+        },
+
+        startAuto() {
+            this.stopAuto();
+            if (reducedMotion.matches || this.paused || !this.canLoop || document.hidden) return;
+            this.progressKey += 1;
+            this.timer = window.setInterval(() => this.next(false), 3500);
+        },
+
+        stopAuto() {
+            if (this.timer) {
+                window.clearInterval(this.timer);
+                this.timer = null;
+            }
+        },
+
+        onPointerDown(e) {
+            if (e.button && e.button !== 0) return;
+            this.isDragging = true;
+            this.didDrag = false;
+            this.swipeStartX = e.clientX;
+            this.swipeStartY = e.clientY;
+            this.dragOffsetPx = 0;
+            this.pause();
+        },
+
+        onPointerMove(e) {
+            if (!this.isDragging) return;
+            const dx = e.clientX - this.swipeStartX;
+            const dy = e.clientY - this.swipeStartY;
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+                this.didDrag = true;
+                this.dragOffsetPx = Math.max(-140, Math.min(140, dx));
+            }
+        },
+
+        onPointerUp(e) {
+            if (!this.isDragging) return;
+            const dx = e.clientX - this.swipeStartX;
+            this.isDragging = false;
+            this.dragOffsetPx = 0;
+
+            if (Math.abs(dx) > 42) {
+                this.didDrag = true;
+                if (dx < 0) this.next(true);
+                else this.prev(true);
+                return;
+            }
+
+            this.scheduleResume();
+        },
+    }));
+
     // 11. Drag and Drop with Live Sibling Displacement (FLIP)
     Alpine.directive('motion-sortable', (container) => {
         let dragged = null;

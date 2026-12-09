@@ -1,6 +1,25 @@
 @php($whatsapp = preg_replace('/\D/', '', (string) config('services.support.whatsapp')))
 <footer class="amerta-footer">
-    <div class="footer-strip"><div class="footer-wrap"><span aria-hidden="true">★</span> Panduan perlengkapan AMERTA &amp; Ormawa Fakultas UNAIR</div></div>
+    <div class="footer-strip overflow-hidden">
+        <div class="amerta-ticker-track">
+            @for ($track = 0; $track < 2; $track++)
+                <div class="amerta-ticker-group shrink-0 whitespace-nowrap py-2 text-xs font-extrabold uppercase tracking-wide text-[#153373]" @if ($track === 1) aria-hidden="true" @endif>
+                    <a href="{{ route('panduan_buku_fakultas') }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" @if ($track === 1) tabindex="-1" @endif>
+                        <span aria-hidden="true">★</span>
+                        <span>PANDUAN PERLENGKAPAN AMERTA &amp; ORMAWA FAKULTAS UNAIR</span>
+                    </a>
+                    <a href="{{ route('pages.catalog.index') }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" @if ($track === 1) tabindex="-1" @endif>
+                        <span aria-hidden="true">★</span>
+                        <span>BISA KUSTOM NAMA, NIM &amp; FAKULTAS</span>
+                    </a>
+                    <a href="{{ route('orders.track.form') }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" @if ($track === 1) tabindex="-1" @endif>
+                        <span aria-hidden="true">★</span>
+                        <span>SISTEM BATCH PRE-ORDER TERJADWAL</span>
+                    </a>
+                </div>
+            @endfor
+        </div>
+    </div>
     <div class="footer-wrap footer-columns">
         <div>
             <a href="{{ route('home') }}" class="footer-brand">TemanAmerta</a>

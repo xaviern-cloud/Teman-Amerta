@@ -308,30 +308,36 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
 }
 
 @media (max-width: 767px) {
+    /* Keep mobile top header clean & compact without duplicate nav links */
+    .shop-header-nav {
+        display: none;
+    }
+
+    /* Ensure footer content is never covered by the floating bottom dock */
+    footer.amerta-footer {
+        padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
     .mobile-bottom-dock {
         position: fixed;
-        left: 12px;
-        right: 12px;
+        left: 50%;
         bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-        max-width: 480px;
-        margin-inline: auto;
-        z-index: 45;
+        width: calc(100% - 24px);
+        max-width: 460px;
+        z-index: 40;
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
         align-items: center;
         gap: 4px;
         padding: 6px;
-        border-radius: 18px;
+        border-radius: 16px;
         border: 2px solid #0b1220;
         background: #153373;
         color: #ffffff;
         box-shadow: 0 14px 30px rgb(11 18 32 / 30%), 4px 4px 0 #0b1220;
-        transform: translate3d(0, 0, 0);
+        transform: translate3d(-50%, 0, 0);
         opacity: 1;
-        transition:
-            transform 340ms var(--motion-spring-soft),
-            opacity 240ms ease;
-        will-change: transform, opacity;
+        will-change: transform;
     }
 
     html.dark .mobile-bottom-dock {
@@ -339,19 +345,26 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
         box-shadow: 0 14px 30px rgb(0 0 0 / 55%), 4px 4px 0 #050a14;
     }
 
-    .mobile-bottom-dock.is-dock-hidden {
-        transform: translate3d(0, calc(100% + 2.5rem), 0);
-        opacity: 0;
+    .mobile-dock-pill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
         pointer-events: none;
-    }
-
-    /* Hide top nav row on mobile ONLY while floating bottom dock is active */
-    body.has-mobile-bottom-dock .shop-header-nav {
-        display: none;
+        border-radius: 12px;
+        background: #ffe259;
+        box-shadow: inset 0 0 0 1.5px #153373;
+        opacity: 0;
+        transition:
+            transform 320ms var(--motion-spring),
+            width 280ms var(--motion-spring-soft),
+            height 280ms var(--motion-spring-soft),
+            opacity 160ms ease;
     }
 
     .mobile-dock-item {
         position: relative;
+        z-index: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -368,8 +381,7 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
         touch-action: manipulation;
         transition:
             transform 200ms var(--motion-spring),
-            background-color 160ms ease,
-            color 160ms ease;
+            color 200ms ease;
     }
 
     .mobile-dock-item:active {
@@ -377,8 +389,11 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
     }
 
     .mobile-dock-item[aria-current="page"] {
-        background: #ffe259;
         color: #153373;
+    }
+
+    .mobile-bottom-dock:not(.has-dock-pill) .mobile-dock-item[aria-current="page"] {
+        background: #ffe259;
         box-shadow: inset 0 0 0 1.5px #153373;
     }
 
@@ -442,24 +457,23 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
 
     .mobile-shortcut-dock {
         position: fixed;
-        left: 12px;
-        right: 12px;
+        left: 50%;
         bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-        max-width: 480px;
-        margin-inline: auto;
+        width: calc(100% - 24px);
+        max-width: 460px;
         z-index: 46;
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        padding: 10px;
-        border-radius: 18px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px;
+        border-radius: 16px;
         border: 2px solid #153373;
         background: #ffffff;
         color: #153373;
         box-shadow: 0 18px 36px rgb(11 18 32 / 26%), 4px 4px 0 #153373;
         opacity: 0;
         pointer-events: none;
-        transform: translate3d(0, 14px, 0) scale(0.92);
+        transform: translate3d(-50%, 14px, 0) scale(0.92);
         transition:
             transform 280ms var(--motion-spring),
             opacity 200ms ease;
@@ -475,7 +489,7 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
     .mobile-shortcut-dock.is-open {
         opacity: 1;
         pointer-events: auto;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: translate3d(-50%, 0, 0) scale(1);
     }
 
     .mobile-shortcut-item {
@@ -485,12 +499,12 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
         align-items: center;
         justify-content: center;
         gap: 4px;
-        min-height: 58px;
-        padding: 8px 4px;
+        min-height: 56px;
+        padding: 6px 2px;
         border-radius: 12px;
         border: 1.5px solid #e5e7eb;
         background: #f8fafc;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         text-align: center;
         transition:
@@ -514,6 +528,163 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
     }
 }
 
+/* ==========================================================================
+   Landing Page: Running News Ticker & Auto-Sliding Product Showcase
+   ========================================================================== */
+.amerta-news-ticker {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 2px solid #153373;
+    background: #ffe259;
+    color: #153373;
+    box-shadow: 4px 4px 0 #153373;
+}
+
+html.dark .amerta-news-ticker {
+    border-color: #354c78;
+    box-shadow: 4px 4px 0 #050a14;
+}
+
+.amerta-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: amerta-marquee 22s linear infinite;
+    will-change: transform;
+}
+
+.amerta-news-ticker:hover .amerta-ticker-track,
+.amerta-news-ticker:focus-within .amerta-ticker-track,
+.footer-strip:hover .amerta-ticker-track,
+.footer-strip:focus-within .amerta-ticker-track {
+    animation-play-state: paused;
+}
+
+@keyframes amerta-marquee {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.amerta-ticker-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.625rem 1rem;
+    white-space: nowrap;
+}
+
+.amerta-ticker-item {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.amerta-ticker-item:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.amerta-showcase-viewport {
+    overflow: hidden;
+    padding-block: 8px;
+    margin-block: -8px;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.amerta-showcase-track {
+    display: flex;
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.amerta-showcase-track.is-instant,
+.amerta-showcase-track.is-dragging {
+    transition: none !important;
+}
+
+.amerta-showcase-progress {
+    height: 3px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgb(21 51 115 / 12%);
+}
+
+html.dark .amerta-showcase-progress {
+    background: rgb(255 255 255 / 14%);
+}
+
+.amerta-showcase-progress-bar {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #153373, #d45990);
+    animation: amerta-showcase-fill 3500ms linear forwards;
+}
+
+html.dark .amerta-showcase-progress-bar {
+    background: linear-gradient(90deg, #ffe259, #d45990);
+}
+
+.amerta-showcase-progress-bar.is-paused {
+    animation-play-state: paused;
+}
+
+@keyframes amerta-showcase-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.amerta-showcase-slide {
+    flex: 0 0 86%;
+    padding-inline: 0.375rem;
+}
+
+@media (min-width: 640px) {
+    .amerta-showcase-slide {
+        flex: 0 0 50%;
+        padding-inline: 0.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .amerta-showcase-slide {
+        flex: 0 0 33.333333%;
+    }
+}
+
+.amerta-showcase-dot {
+    height: 10px;
+    width: 10px;
+    border-radius: 9999px;
+    border: 1.5px solid #153373;
+    background: #ffffff;
+    transition: width 260ms var(--motion-spring), background-color 180ms ease;
+}
+
+.amerta-showcase-dot.is-active {
+    width: 26px;
+    background: #d45990;
+}
+
+html.dark .amerta-showcase-dot {
+    border-color: #9aaac6;
+    background: #131e33;
+}
+
+html.dark .amerta-showcase-dot.is-active {
+    border-color: #ffe259;
+    background: #ffe259;
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
     .motion-press,
@@ -529,9 +700,29 @@ html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
     .mobile-bottom-dock,
     .mobile-shortcut-dock,
     .mobile-shortcut-backdrop,
+    .amerta-ticker-track,
+    .amerta-showcase-track,
+    .amerta-showcase-progress-bar,
+    .amerta-showcase-dot,
     [data-motion-sortable] > [data-sort-item] {
         animation: none !important;
         transition: none !important;
         transform: none !important;
+    }
+
+    .amerta-news-ticker,
+    .footer-strip {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .amerta-ticker-group[aria-hidden="true"] {
+        display: none;
+    }
+
+    .amerta-ticker-group {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        justify-content: flex-start;
     }
 }
