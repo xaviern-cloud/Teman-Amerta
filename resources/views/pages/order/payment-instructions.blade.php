@@ -91,7 +91,16 @@
         <dl class="space-y-3 rounded-lg border border-amerta-border bg-white p-4 text-sm">
             <div class="flex items-center justify-between gap-2">
                 <dt class="text-amerta-muted">Kode pesanan</dt>
-                <dd class="font-mono font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</dd>
+                <dd class="flex items-center gap-2 font-mono font-bold text-amerta-navy">
+                    <span>{{ $pesanan->kode_pesanan }}</span>
+                    <button type="button" x-motion-copy="'{{ $pesanan->kode_pesanan }}'" class="motion-expand-btn rounded-md border border-amerta-border bg-amerta-surface px-2 py-1 font-sans text-xs font-semibold text-amerta-navy hover:border-amerta-primary" aria-label="Salin kode pesanan">
+                        <span class="motion-icon-morph">
+                            <svg class="morph-state-a h-3.5 w-3.5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <svg class="morph-state-b h-3.5 w-3.5 text-emerald-600" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <span class="motion-expand-label">Salin</span>
+                    </button>
+                </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
                 <dt class="text-amerta-muted">Status tagihan</dt>

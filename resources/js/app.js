@@ -1,8 +1,10 @@
 
 
 import Alpine from 'alpinejs';
+import { registerMotionSystem } from './motion';
 
 window.Alpine = Alpine;
+registerMotionSystem(Alpine);
 
 Alpine.data('websiteSearch', (endpoint) => ({
     query: '',
@@ -204,6 +206,8 @@ if (!prefersReducedMotion.matches && window.matchMedia('(hover: hover) and (poin
 
                 card.style.setProperty('--spotlight-x', `${(px * 100).toFixed(1)}%`);
                 card.style.setProperty('--spotlight-y', `${(py * 100).toFixed(1)}%`);
+                card.style.setProperty('--mouse-x', `${(px * 100).toFixed(1)}%`);
+                card.style.setProperty('--mouse-y', `${(py * 100).toFixed(1)}%`);
                 card.style.setProperty('--spotlight-opacity', '1');
 
                 if (enableTilt) {

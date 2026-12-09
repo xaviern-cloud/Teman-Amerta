@@ -51,8 +51,10 @@ class OrderController extends Controller
             ->withQueryString();
 
         $statusOptions = self::STATUSES;
+        $batches = \App\Models\Batch::query()->orderByDesc('id_batch')->get(['id_batch', 'nama']);
+        $products = \App\Models\Produk::query()->orderBy('nama')->get(['id_produk', 'nama']);
 
-        return view('admin.pesanan.index', compact('orders', 'status', 'search', 'statusOptions'));
+        return view('admin.pesanan.index', compact('orders', 'status', 'search', 'statusOptions', 'batches', 'products'));
     }
 
     /** Tampilkan rekap unit dan omzet pesanan berbayar aktif per batch menggunakan Query Builder. */
@@ -263,5 +265,42 @@ class OrderController extends Controller
             }
             fclose($stream);
         }, 'rekap-pesanan-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Unduh arsip ZIP file personalisasi untuk satu pesanan. */
+    public function downloadOrderZip(Request $request, Pesanan $pesanan, \App\Services\Media\BulkDownloadService $bulk): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        return $bulk->buildAndDownload(collect([$pesanan]), $pesanan->kode_pesanan, $request->user()?->getKey());
+    }
+
+    /** Unduh arsip ZIP file personalisasi massal berdasarkan batch, produk, dan status pesanan. */
+    public function bulkDownload(Request $request, \App\Services\Media\BulkDownloadService $bulk): \Symfony\Component\HttpFoundation\BinaryFileResponse|RedirectResponse
+    {
+        $data = $request->validate([
+            'id_batch' => ['nullable', 'integer'],
+            'id_produk' => ['nullable', 'integer'],
+            'status' => ['nullable', 'in:' . implode(',', self::STATUSES)],
+        ]);
+
+        $statuses = ! empty($data['status'])
+            ? [$data['status']]
+            : ['DIPROSES', 'SIAP DIAMBIL', 'SELESAI'];
+
+        $orders = Pesanan::query()
+            ->whereIn('status', $statuses)
+            ->when(! empty($data['id_batch']), fn ($q) => $q->whereHas('itemPesanan.batchProduk', fn ($bp) => $bp->where('id_batch', $data['id_batch'])))
+            ->when(! empty($data['id_produk']), fn ($q) => $q->whereHas('itemPesanan.batchProduk', fn ($bp) => $bp->where('id_produk', $data['id_produk'])))
+            ->orderBy('id_pesanan')
+            ->limit(250)
+            ->get();
+
+        if ($orders->isEmpty()) {
+            return redirect()->route('admin.pesanan.index')
+                ->with('error', 'Tidak ada pesanan yang cocok dengan filter bulk download.');
+        }
+
+        $prefix = ! empty($data['id_batch']) ? 'batch-' . $data['id_batch'] : 'produksi-terpilih';
+
+        return $bulk->buildAndDownload($orders, $prefix, $request->user()?->getKey());
     }
 }

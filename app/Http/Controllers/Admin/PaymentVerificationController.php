@@ -206,14 +206,16 @@ class PaymentVerificationController extends Controller
         );
     }
 
-    /** Unduh dokumen field kustom yang tersimpan secara privat. */
-    public function downloadCustomFile(NilaiKustomPesanan $nilai): StreamedResponse
+    /** Unduh atau pratinjau dokumen field kustom yang tersimpan secara privat. */
+    public function downloadCustomFile(Request $request, NilaiKustomPesanan $nilai, \App\Services\Media\PrivateFileService $files): StreamedResponse
     {
-        abort_unless($nilai->referensi_berkas && Storage::disk('local')->exists($nilai->referensi_berkas), 404);
+        abort_unless($nilai->referensi_berkas, 404);
+        $ext = pathinfo($nilai->referensi_berkas, PATHINFO_EXTENSION) ?: 'bin';
 
-        return Storage::disk('local')->download(
+        return $files->streamResponse(
             $nilai->referensi_berkas,
-            'dokumen-pesanan-'.$nilai->id_nilai_kustom_pesanan.'.'.pathinfo($nilai->referensi_berkas, PATHINFO_EXTENSION),
+            'dokumen-pesanan-' . $nilai->id_nilai_kustom_pesanan . '.' . $ext,
+            $request->boolean('inline')
         );
     }
 

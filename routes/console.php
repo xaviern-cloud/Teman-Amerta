@@ -18,3 +18,4 @@ Artisan::command('pesanan:reconcile', function () {
 
 \Illuminate\Support\Facades\Schedule::command('pesanan:expire')->everyMinute()->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('pesanan:reconcile')->everyFiveMinutes()->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('media:cleanup')->daily()->withoutOverlapping();

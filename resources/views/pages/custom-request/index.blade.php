@@ -1,7 +1,7 @@
 <x-layouts.app title="Pengajuan Produk Custom & FAQ - TemanAmerta">
     <section class="mx-auto max-w-5xl space-y-8">
         <header class="space-y-2">
-            <p class="anim-box-popup text-sm font-semibold text-amerta-primary">Layanan Maba</p>
+            <div><span class="anim-box-popup inline-flex items-center rounded-lg border border-amerta-primary/30 bg-amerta-soft px-3 py-1 text-xs font-bold tracking-wide text-amerta-primary">Layanan Maba</span></div>
             <h1 class="anim-text-flow font-display text-3xl font-bold text-amerta-navy">Pengajuan Produk Custom &amp; FAQ</h1>
             <p class="text-sm text-amerta-muted">Butuh perlengkapan atau desain khusus di luar katalog? Ajukan di sini atau baca pertanyaan yang sering diajukan.</p>
         </header>
@@ -76,10 +76,13 @@
 
                 <div class="space-y-2.5">
                     @forelse ($faqs as $faq)
-                        <details id="faq-{{ $faq->getKey() }}" class="scroll-mt-36 rounded-lg border border-amerta-border bg-white p-3.5" @if($loop->first) open @endif>
-                            <summary class="cursor-pointer font-semibold text-amerta-navy">
-                                <span class="mr-2 rounded bg-amerta-soft px-2 py-0.5 text-[11px] font-bold text-amerta-primary">{{ $faq->kategori }}</span>
-                                {{ $faq->pertanyaan }}
+                        <details id="faq-{{ $faq->getKey() }}" class="motion-expand-card scroll-mt-36 rounded-lg border border-amerta-border bg-white p-3.5" x-motion-expand @if($loop->first) open @endif>
+                            <summary class="flex cursor-pointer items-center justify-between gap-2 font-semibold text-amerta-navy">
+                                <span>
+                                    <span class="mr-2 rounded bg-amerta-soft px-2 py-0.5 text-[11px] font-bold text-amerta-primary">{{ $faq->kategori }}</span>
+                                    {{ $faq->pertanyaan }}
+                                </span>
+                                <svg class="motion-chevron h-4 w-4 shrink-0 text-amerta-muted" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </summary>
                             <p class="mt-2.5 border-t border-amerta-border pt-2.5 text-sm leading-relaxed text-amerta-secondary-text">{{ $faq->jawaban }}</p>
                         </details>

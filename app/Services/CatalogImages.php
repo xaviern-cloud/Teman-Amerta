@@ -32,7 +32,8 @@ class CatalogImages
 
     public function uploadCloud(string $path): array
     {
-        $publicId = 'temanamerta/catalog/'.Str::uuid();
+        $folder = trim((string) config('catalog-images.cloudinary_folder', 'temanamerta'), '/');
+        $publicId = ($folder !== '' ? $folder : 'temanamerta') . '/catalog/' . Str::uuid();
         try {
             $url = $this->cloudinary->upload($path, $publicId);
         } catch (Throwable $exception) {

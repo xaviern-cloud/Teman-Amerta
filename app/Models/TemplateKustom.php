@@ -30,7 +30,18 @@ class TemplateKustom extends Model
     {
         return is_string($this->guidebook)
             && preg_match('~\Aguidebooks/[^/\\\\]+\.pdf\z~i', $this->guidebook)
-            && Storage::disk('public')->exists($this->guidebook);
+            && (Storage::disk((string) config('catalog-images.private_disk', 'local'))->exists($this->guidebook)
+                || Storage::disk('public')->exists($this->guidebook));
+    }
+
+    public function guidebookDisk(): string
+    {
+        $privateDisk = (string) config('catalog-images.private_disk', 'local');
+        if ($this->guidebook && Storage::disk($privateDisk)->exists($this->guidebook)) {
+            return $privateDisk;
+        }
+
+        return 'public';
     }
 
     public function kolomKustom()

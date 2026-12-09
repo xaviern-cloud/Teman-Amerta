@@ -45,7 +45,8 @@
                     </label>
             <noscript><x-button type="submit">Terapkan</x-button></noscript>
         </form>
-        <nav class="flex gap-2" aria-label="Mode tampilan katalog">
+        <nav class="motion-tab-group flex gap-2" data-tab-group aria-label="Mode tampilan katalog">
+            <span class="motion-tab-indicator" data-tab-indicator aria-hidden="true"></span>
             @foreach (['grid' => ['Grid', 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z'], 'list' => ['Daftar', 'M3 4h5v5H3zm0 11h5v5H3zM12 6h9m-9 11h9'], 'compact' => ['Ringkas', 'M4 6h16M4 12h16M4 18h16']] as $mode => [$label, $icon])
                 <a href="{{ route('pages.catalog.index', array_replace($filters + $preferences, ['tampilan' => $mode, 'page' => $produkList->currentPage()])) }}"
                     @if($viewMode === $mode) aria-current="true" @endif title="{{ $label }}" aria-label="{{ $label }}"

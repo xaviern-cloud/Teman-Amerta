@@ -97,6 +97,7 @@ Route::middleware(['auth'])->group(function () {
     })->name('dashboard');
 
     Route::get('/akun/pesanan', [OrderController::class, 'myOrders'])->name('orders.mine');
+    Route::get('/akun/pesanan/dokumen-kustom/{nilai}', [OrderController::class, 'downloadCustomFile'])->name('orders.custom-file.download');
     Route::get('/akun/pesanan/{pesanan}', [OrderController::class, 'myOrderShow'])->name('orders.mine.show');
     Route::post('/akun/pesanan/{pesanan}/ulasan', [ReviewController::class, 'store'])->middleware('throttle:12,1')->name('orders.reviews.store');
     Route::delete('/akun/pesanan/{pesanan}/ulasan/{ulasan}', [ReviewController::class, 'destroy'])->middleware('throttle:12,1')->name('orders.reviews.destroy');
@@ -152,7 +153,18 @@ Route::middleware(['auth'])->group(function () {
             ->whereHas('pesanan', fn ($query) => $query->where('status', 'MENUNGGU VERIFIKASI'))
             ->count();
 
-        return view('admin.dashboard', compact('totalProduk', 'produkAktif', 'totalKategori', 'totalPesanan', 'perluVerifikasi'));
+        $storageStats = [
+            'product_cloudinary' => Produk::whereNotNull('gambar_public_id')->count(),
+            'product_local' => Produk::whereNotNull('gambar')->whereNull('gambar_public_id')->count(),
+            'personalization_files' => \App\Models\NilaiKustomPesanan::whereNotNull('referensi_berkas')->count(),
+            'guidebook_files' => \App\Models\TemplateKustom::whereNotNull('guidebook')->count(),
+            'request_attachments' => \App\Models\PengajuanCustom::whereNotNull('referensi_desain')->count(),
+            'temp_files' => count(\Illuminate\Support\Facades\Storage::disk('temp')->allFiles()),
+            'public_provider' => config('catalog-images.provider', 'local'),
+            'private_disk' => config('catalog-images.private_disk', 'local'),
+        ];
+
+        return view('admin.dashboard', compact('totalProduk', 'produkAktif', 'totalKategori', 'totalPesanan', 'perluVerifikasi', 'storageStats'));
     })->name('dashboard');
 
     Route::get('/produk/analitik', [AdminProductController::class, 'analytics'])->name('produk.analytics');
@@ -176,7 +188,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/rekap', [AdminOrderController::class, 'recap'])->name('pesanan.rekap');
     Route::get('/pesanan/export', [AdminOrderController::class, 'export'])->name('pesanan.export');
+    Route::post('/pesanan/bulk-download', [AdminOrderController::class, 'bulkDownload'])->name('pesanan.bulk-download');
     Route::get('/pesanan/{pesanan}', [AdminOrderController::class, 'show'])->name('pesanan.show');
+    Route::get('/pesanan/{pesanan}/dokumen-zip', [AdminOrderController::class, 'downloadOrderZip'])->name('pesanan.zip');
     Route::patch('/pesanan/{pesanan}/refund', [AdminOrderController::class, 'recordRefund'])->name('pesanan.refund');
     Route::patch('/pesanan/{pesanan}/status', [AdminOrderController::class, 'updateStatus'])->name('pesanan.status');
     Route::get('/pembayaran', [PaymentVerificationController::class, 'index'])->name('pembayaran.index');

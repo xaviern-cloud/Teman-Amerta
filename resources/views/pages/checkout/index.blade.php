@@ -67,7 +67,7 @@
                                                     @else
                                                         <input type="{{ in_array($field->tipe_masukan, ['text', 'number', 'email', 'date'], true) ? $field->tipe_masukan : 'text' }}" id="{{ $inputId }}" name="{{ $fieldName }}" @if($errors->has($key)) aria-invalid="true" aria-describedby="{{ $inputId }}-error" @endif value="{{ old($key) }}" placeholder="{{ $field->petunjuk }}" @required($field->wajib) class="w-full rounded-lg border border-amerta-border bg-white px-3 py-2.5 focus:border-amerta-primary focus:outline-none focus:ring-[3px] focus:ring-amerta-primary/40">
                                                     @endif
-                                                    @if ($field->tipe_masukan === 'file')<span class="block text-xs text-amerta-secondary-text">PDF, JPG, atau PNG, maksimal 5 MB.</span>@endif
+                                                    @if ($field->tipe_masukan === 'file')<span class="block text-xs text-amerta-secondary-text">PDF, JPG, atau PNG, maksimal 5 MB. Foto/berkas disimpan secara privat dan hanya digunakan untuk kebutuhan produksi pesananmu.</span>@endif
                                                     @error($key)<span id="{{ $inputId }}-error" class="block text-xs text-red-700">{{ $message }}</span>@enderror
                                                     @if ($field->aturan_validasi)<span class="block text-xs font-normal text-amerta-muted">{{ $field->aturan_validasi }}</span>@endif
                                                 </label>
@@ -92,7 +92,7 @@
                         </div>
                         <p class="text-sm leading-relaxed text-amerta-secondary-text">Stok dicadangkan selama {{ config('payment.minutes') }} menit. Kirim bukti sebelum batas waktu.</p>
                         @if ($destination['demo'])<p class="rounded-lg bg-amerta-soft px-4 py-3 text-sm font-semibold text-amerta-primary">Simulasi pembayaran · Jangan transfer uang.</p>@endif
-                        <x-button type="submit" class="w-full">Cadangkan stok dan lanjut bayar</x-button>
+                        <x-button type="submit" class="w-full" x-motion-magnetic>Cadangkan stok dan lanjut bayar</x-button>
                     @else
                         <p class="rounded-lg bg-white p-3 text-sm">Pembayaran belum dibuka oleh panitia.</p>
                     @endif

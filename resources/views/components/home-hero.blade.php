@@ -6,8 +6,8 @@
         <h1 id="intro-title"><span class="anim-text-flow">Semua Kebutuhan<br>AMERTA?</span> <strong class="anim-box-popup" style="--popup-delay: 180ms;">Ada di Sini.</strong></h1>
         <p class="intro-description">Platform jasa cetak ID Card dan pre-order kebutuhan ospek untuk Ksatria Airlangga. Temukan perlengkapan penugasan AMERTA, kit ospek, atribut busana, hingga ID Card custom.</p>
         <div class="intro-actions">
-            <a href="{{ route('pages.catalog.index') }}" data-cta-action="catalog">Lihat Katalog Produk <span aria-hidden="true">&rarr;</span></a>
-            <a href="{{ route('orders.track.form') }}" data-cta-action="track">Lacak Status Pesanan</a>
+            <a href="{{ route('pages.catalog.index') }}" data-cta-action="catalog" x-motion-magnetic>Lihat Katalog Produk <span aria-hidden="true">&rarr;</span></a>
+            <a href="{{ route('orders.track.form') }}" data-cta-action="track" x-motion-magnetic>Lacak Status Pesanan</a>
         </div>
     </div>
     <aside class="intro-batch interactive-card" data-tilt data-reveal-card aria-label="Informasi batch pre-order">
@@ -28,7 +28,7 @@
                 <span>Berakhir {{ $batch->tanggal_selesai->locale('id')->translatedFormat('j F Y') }}</span>
             </div>
             <div>
-                <div class="flex flex-wrap justify-between gap-2 text-sm"><strong>Kuota batch</strong><span>{{ $booked }} / {{ $capacity }} terpesan ({{ $percent }}%)</span></div>
+                <div class="flex flex-wrap justify-between gap-2 text-sm"><strong>Kuota batch</strong><span>{{ $booked }} / {{ $capacity }} terpesan (<span class="tabular-nums" x-data="numberCounter({{ $percent }}, { suffix: '%' })">{{ $percent }}%</span>)</span></div>
                 <progress class="batch-progress" aria-label="Kuota batch yang sudah terpesan" max="{{ max(1, $capacity) }}" value="{{ $booked }}"></progress>
             </div>
             <ul class="intro-tags" aria-label="Informasi pemesanan"><li>Pengambilan pesanan</li><li>Bayar penuh</li></ul>

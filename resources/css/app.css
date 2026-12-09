@@ -1,3 +1,5 @@
+@import './motion.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -1195,12 +1197,15 @@ html.dark main header h1 {
 
 /* 2. Hero Typography & Reusable Flow / Box Popup Utilities */
 .anim-text-flow {
-    display: inline-block;
     transition:
         opacity 540ms var(--amerta-ease-spring),
         transform 600ms var(--amerta-ease-spring),
         letter-spacing 600ms var(--amerta-ease-spring),
         clip-path 540ms var(--amerta-ease-spring);
+}
+
+span.anim-text-flow {
+    display: inline-block;
 }
 
 .js-flow-ready .anim-text-flow:not(.is-in-view):not(.is-out-view) {
@@ -1224,9 +1229,13 @@ html.dark main header h1 {
 
 .anim-box-popup {
     --box-rotate: 0deg;
-    display: inline-block;
     transform-origin: center center;
     transition: opacity 280ms ease;
+}
+
+span.anim-box-popup,
+strong.anim-box-popup {
+    display: inline-block;
 }
 
 .storefront .amerta-intro h1 strong.anim-box-popup {

@@ -22,7 +22,7 @@
                         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amerta-soft text-amerta-primary"><x-admin-icon :name="$icon" /></span>
                         <p class="text-sm font-medium text-amerta-secondary-text">{{ $label }}</p>
                     </div>
-                    <p class="mt-2 font-display text-3xl font-bold text-amerta-navy">{{ number_format($value) }}</p>
+                    <p class="mt-2 font-display text-3xl font-bold text-amerta-navy tabular-nums" x-data="numberCounter({{ (int) $value }})">{{ number_format($value) }}</p>
                 </article>
             @endforeach
         </section>
@@ -60,5 +60,27 @@
                 </a>
             </div>
         </section>
+
+        @isset($storageStats)
+            <section class="rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6" aria-label="Ringkasan Storage & Media">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-amerta-navy">Monitoring Storage &amp; Media</h2>
+                        <p class="mt-0.5 text-xs text-amerta-muted">Pemisahan media publik ({{ strtoupper($storageStats['public_provider']) }}) dan file privat ({{ $storageStats['private_disk'] }}).</p>
+                    </div>
+                    <span class="rounded-full bg-amerta-surface px-3 py-1 text-xs font-bold text-amerta-navy">
+                        Provider Publik: {{ strtoupper($storageStats['public_provider']) }}
+                    </span>
+                </div>
+                <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                    <div class="rounded-lg bg-amerta-surface p-3"><p class="text-xs text-amerta-muted">Katalog (Cloud)</p><p class="mt-1 font-display text-xl font-bold text-amerta-navy tabular-nums">{{ $storageStats['product_cloudinary'] }}</p></div>
+                    <div class="rounded-lg bg-amerta-surface p-3"><p class="text-xs text-amerta-muted">Katalog (Lokal)</p><p class="mt-1 font-display text-xl font-bold text-amerta-navy tabular-nums">{{ $storageStats['product_local'] }}</p></div>
+                    <div class="rounded-lg bg-amerta-surface p-3"><p class="text-xs text-amerta-muted">Foto Personalisasi</p><p class="mt-1 font-display text-xl font-bold text-amerta-navy tabular-nums">{{ $storageStats['personalization_files'] }}</p></div>
+                    <div class="rounded-lg bg-amerta-surface p-3"><p class="text-xs text-amerta-muted">Guidebook PDF</p><p class="mt-1 font-display text-xl font-bold text-amerta-navy tabular-nums">{{ $storageStats['guidebook_files'] }}</p></div>
+                    <div class="rounded-lg bg-amerta-surface p-3"><p class="text-xs text-amerta-muted">Lampiran Custom</p><p class="mt-1 font-display text-xl font-bold text-amerta-navy tabular-nums">{{ $storageStats['request_attachments'] }}</p></div>
+                    <div class="rounded-lg bg-amerta-surface p-3"><p class="text-xs text-amerta-muted">File Sementara</p><p class="mt-1 font-display text-xl font-bold text-amerta-navy tabular-nums">{{ $storageStats['temp_files'] }}</p></div>
+                </div>
+            </section>
+        @endisset
     </div>
 </x-admin-layout>

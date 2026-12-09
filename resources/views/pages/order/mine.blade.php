@@ -1,8 +1,8 @@
 <x-layouts.app title="Pesanan Saya - TemanAmerta">
     <section class="mx-auto max-w-4xl space-y-6">
         <header class="space-y-2">
-            <p class="text-sm font-semibold text-amerta-primary">Akun TemanAmerta</p>
-            <h1 class="font-display text-3xl font-bold text-amerta-navy">Pesanan saya</h1>
+            <div><span class="anim-box-popup inline-flex items-center rounded-lg border border-amerta-primary/30 bg-amerta-soft px-3 py-1 text-xs font-bold tracking-wide text-amerta-primary">Akun TemanAmerta</span></div>
+            <h1 class="anim-text-flow font-display text-3xl font-bold text-amerta-navy">Pesanan saya</h1>
             <p class="text-sm text-amerta-muted">Riwayat dan status pesanan yang dibuat menggunakan akun ini.</p>
         </header>
         @if (auth()->user()->isCustomer())
@@ -28,7 +28,10 @@
                             <p class="mt-1 font-display text-xl font-bold text-amerta-navy">Rp {{ number_format((float) $order->total_pembayaran, 0, ',', '.') }}</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <a href="{{ route('orders.track.form', ['kode_pesanan' => $order->kode_pesanan]) }}" class="rounded-lg border border-amerta-border px-3 py-2 text-sm font-semibold text-amerta-navy hover:bg-amerta-surface">Lacak</a>
+                            <a href="{{ route('orders.track.form', ['kode_pesanan' => $order->kode_pesanan]) }}" class="motion-expand-btn rounded-lg border border-amerta-border px-3 py-2 text-sm font-semibold text-amerta-navy hover:bg-amerta-surface" aria-label="Lacak pesanan {{ $order->kode_pesanan }}">
+                                <svg class="h-4 w-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+                                <span class="motion-expand-label">Lacak</span>
+                            </a>
                             <x-button href="{{ route('orders.mine.show', $order) }}">Lihat detail</x-button>
                             @if (auth()->user()->isCustomer() && $order->status === 'SELESAI' && $order->pembayaran_valid && $order->status_refund === null)
                                 <a href="{{ route('orders.mine.show', $order) }}#ulasan" class="self-center text-sm font-semibold text-amerta-primary hover:underline">Kelola ulasan</a>

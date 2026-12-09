@@ -12,7 +12,10 @@
                 <h1 class="mt-2 font-display text-2xl font-bold text-amerta-navy">{{ $pesanan->kode_pesanan }}</h1>
                 <p class="mt-1 text-sm text-amerta-muted">{{ \Illuminate\Support\Carbon::parse($pesanan->tanggal_pesanan)->format('d M Y, H:i') }}</p>
             </div>
-            <span class="rounded-full bg-amerta-surface px-3 py-1.5 text-sm font-semibold text-amerta-navy">{{ $pesanan->status }}</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.pesanan.zip', $pesanan) }}" class="rounded-lg border border-amerta-border bg-white px-3 py-1.5 text-xs font-bold text-amerta-navy hover:bg-amerta-surface">Unduh ZIP Produksi</a>
+                <span class="rounded-full bg-amerta-surface px-3 py-1.5 text-sm font-semibold text-amerta-navy">{{ $pesanan->status }}</span>
+            </div>
         </div>
 
         <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -36,7 +39,15 @@
                                                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                                                     <span class="text-amerta-muted">{{ $value->nama_kolom_transaksi }}</span>
                                                     @if ($value->referensi_berkas)
-                                                        <a href="{{ route('admin.pesanan.dokumen-kustom', $value) }}" class="font-semibold text-amerta-primary hover:underline">Unduh berkas</a>
+                                                        @if (app(\App\Services\Media\PrivateFileService::class)->exists($value->referensi_berkas))
+                                                            <span class="flex items-center gap-2">
+                                                                <a href="{{ route('admin.pesanan.dokumen-kustom', ['nilai' => $value, 'inline' => 1]) }}" target="_blank" rel="noopener" class="font-semibold text-amerta-navy hover:underline">Pratinjau</a>
+                                                                <span class="text-amerta-muted">·</span>
+                                                                <a href="{{ route('admin.pesanan.dokumen-kustom', $value) }}" class="font-semibold text-amerta-primary hover:underline">Unduh asli</a>
+                                                            </span>
+                                                        @else
+                                                            <span class="rounded bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">File hilang di storage</span>
+                                                        @endif
                                                     @else
                                                         <span class="font-medium text-amerta-navy">{{ $value->nilai_teks }}</span>
                                                     @endif

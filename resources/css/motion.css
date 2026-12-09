@@ -1,0 +1,317 @@
+/* ==========================================================================
+   TemanAmerta UI Motion & Micro-Interactions System
+   Principle: "Same design, same layout — moves better."
+   GPU-accelerated (transform, opacity, clip-path) + reduced-motion safe.
+   ========================================================================== */
+
+:root {
+    --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --motion-spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 01. Button Press (Tactile Spring Feedback) */
+.motion-press,
+.amerta-btn,
+button[type="submit"]:not(.shop-header-search button),
+.intro-actions a {
+    transition:
+        transform 220ms var(--motion-spring),
+        box-shadow 180ms var(--motion-ease-out),
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    will-change: transform;
+}
+
+.motion-press:active:not(:disabled),
+.amerta-btn:active:not(:disabled),
+button[type="submit"]:not(:disabled):not(.shop-header-search button):active,
+.intro-actions a:active {
+    transform: translateY(1px) scale(0.96);
+    transition-duration: 75ms;
+}
+
+.storefront :is(.nav-action, .shop-hero-link, a.bg-amerta-primary, button.bg-amerta-primary, .intro-actions a):active {
+    transform: translate(1.5px, 1.5px) scale(0.96);
+    box-shadow: 0.5px 0.5px 0 var(--amerta-text);
+}
+
+/* 02. Tab Indicator (Sliding Highlight for Tab Groups) */
+.motion-tab-group {
+    position: relative;
+}
+
+.motion-tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 0.5rem;
+    background: var(--amerta-text);
+    opacity: 0;
+    transition:
+        transform 320ms var(--motion-spring),
+        width 280ms var(--motion-spring-soft),
+        height 280ms var(--motion-spring-soft),
+        opacity 150ms ease;
+    will-change: transform, width, height;
+}
+
+.motion-tab-group.has-tab-indicator > a[aria-current="true"],
+.motion-tab-group.has-tab-indicator > [data-tab-active="true"] {
+    background-color: transparent !important;
+    color: #ffffff !important;
+    position: relative;
+    z-index: 1;
+}
+
+.motion-tab-group > a,
+.motion-tab-group > button {
+    position: relative;
+    z-index: 1;
+    transition: color 220ms ease, background-color 150ms ease;
+}
+
+/* 03. Number Counter */
+.motion-counter-bump {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    transition: transform 220ms var(--motion-spring);
+}
+
+.motion-counter-bump.is-bumping {
+    transform: scale(1.08);
+}
+
+/* 04. Expanding Cards (FLIP / In-Place Expansion) */
+.motion-expand-card {
+    transform-origin: top center;
+}
+
+.motion-expand-card > summary {
+    list-style: none;
+}
+
+.motion-expand-card > summary::-webkit-details-marker {
+    display: none;
+}
+
+.motion-expand-card .motion-chevron {
+    transition: transform 280ms var(--motion-spring);
+}
+
+.motion-expand-card[open] .motion-chevron {
+    transform: rotate(180deg);
+}
+
+/* 05. Magnetic Buttons (Desktop Precision Pointer Only) */
+@media (hover: hover) and (pointer: fine) {
+    .motion-magnetic {
+        --mag-x: 0px;
+        --mag-y: 0px;
+        transform: translate3d(var(--mag-x), var(--mag-y), 0);
+        transition:
+            transform 260ms var(--motion-spring),
+            box-shadow 180ms var(--motion-ease-out),
+            background-color 150ms ease;
+    }
+
+    .motion-magnetic:active {
+        transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(0.96);
+    }
+}
+
+/* 06. Mouse Spotlight (--mouse-x / --mouse-y alias alongside --spotlight-x / --spotlight-y) */
+@media (hover: coarse) {
+    .interactive-card::after {
+        display: none !important;
+    }
+    .interactive-card:hover {
+        transform: none !important;
+    }
+}
+
+/* 07. Icon Morphing (Smooth SVG Transform / Cross-Morph) */
+.motion-icon-morph {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+}
+
+.motion-icon-morph > svg {
+    grid-area: 1 / 1;
+    transition:
+        transform 300ms var(--motion-spring),
+        opacity 220ms ease;
+}
+
+.motion-icon-morph .morph-state-a {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+.motion-icon-morph .morph-state-b {
+    opacity: 0;
+    transform: scale(0.55) rotate(-45deg);
+}
+
+.motion-icon-morph.is-morphed .morph-state-a,
+html.dark [data-theme-toggle] .motion-icon-morph .morph-state-a {
+    opacity: 0;
+    transform: scale(0.55) rotate(45deg);
+}
+
+.motion-icon-morph.is-morphed .morph-state-b,
+html.dark [data-theme-toggle] .motion-icon-morph .morph-state-b {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+/* 08. Expanding Buttons (Reveal-on-Demand Label) */
+.motion-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+        gap 260ms var(--motion-spring-soft),
+        padding 260ms var(--motion-spring-soft),
+        background-color 150ms ease,
+        border-color 150ms ease,
+        transform 220ms var(--motion-spring);
+}
+
+.motion-expand-btn .motion-expand-label {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateX(-4px);
+    transition:
+        max-width 280ms var(--motion-spring-soft),
+        opacity 200ms ease,
+        transform 260ms var(--motion-spring-soft);
+}
+
+.motion-expand-btn:hover,
+.motion-expand-btn:focus-visible,
+.motion-expand-btn.is-expanded {
+    gap: 0.45rem;
+}
+
+.motion-expand-btn:hover .motion-expand-label,
+.motion-expand-btn:focus-visible .motion-expand-label,
+.motion-expand-btn.is-expanded .motion-expand-label {
+    max-width: 11rem;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* 09. Slide Direction (Forward / Backward) */
+@keyframes motion-slide-in-right {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes motion-slide-in-left {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.motion-slide-forward {
+    animation: motion-slide-in-right 300ms var(--motion-spring-soft) both;
+}
+
+.motion-slide-backward {
+    animation: motion-slide-in-left 300ms var(--motion-spring-soft) both;
+}
+
+/* 11. Drag and Drop (Live Sibling Displacement) */
+[data-motion-sortable] > [data-sort-item] {
+    transition: transform 240ms var(--motion-spring-soft), box-shadow 180ms ease;
+    touch-action: pan-y;
+}
+
+[data-motion-sortable] > [data-sort-item].is-dragging {
+    opacity: 0.72;
+    transform: scale(1.015);
+    box-shadow: 0 12px 28px rgb(21 51 115 / 16%);
+    z-index: 20;
+    position: relative;
+}
+
+.motion-drag-handle {
+    cursor: grab;
+    user-select: none;
+}
+
+.motion-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* 13. Animated Undo Toast & Item Exit */
+.motion-undo-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    border: 2px solid #153373;
+    background: #153373;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 4px 4px 0 #ffe259;
+    opacity: 0;
+    transition: opacity 220ms ease, transform 280ms var(--motion-spring);
+}
+
+.motion-undo-toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.motion-undo-btn {
+    border-radius: 8px;
+    background: #ffe259;
+    color: #153373;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    transition: transform 160ms var(--motion-spring);
+}
+
+.motion-undo-btn:hover {
+    transform: scale(1.04);
+}
+
+.motion-undo-btn:active {
+    transform: scale(0.95);
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .motion-press,
+    .motion-tab-indicator,
+    .motion-expand-card .motion-chevron,
+    .motion-magnetic,
+    .motion-icon-morph > svg,
+    .motion-expand-btn,
+    .motion-expand-btn .motion-expand-label,
+    .motion-slide-forward,
+    .motion-slide-backward,
+    .motion-undo-toast,
+    [data-motion-sortable] > [data-sort-item] {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}

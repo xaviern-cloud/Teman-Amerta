@@ -25,8 +25,8 @@ class GuidebookController extends Controller
         abort_unless($templateKustom->status === 'AKTIF' && $templateKustom->produk?->status === 'AKTIF'
             && $templateKustom->hasGuidebookFile(), 404);
 
-        return Storage::disk('public')->response($templateKustom->guidebook,
+        return Storage::disk($templateKustom->guidebookDisk())->response($templateKustom->guidebook,
             'panduan-' . $templateKustom->getKey() . '.pdf',
-            ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'no-cache']);
+            ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-cache']);
     }
 }

@@ -44,7 +44,8 @@ class CustomFieldController extends Controller
         $fields = $this->normalizeFields($data['fields']);
         unset($data['fields']);
 
-        $guidebookPath = $request->file('guidebook')?->store('guidebooks', 'public');
+        $privateDisk = (string) config('catalog-images.private_disk', 'local');
+        $guidebookPath = $request->file('guidebook')?->store('guidebooks', $privateDisk);
         if ($request->hasFile('guidebook') && !$guidebookPath) {
             throw ValidationException::withMessages(['guidebook' => 'File panduan gagal disimpan. Coba unggah ulang.']);
         }
@@ -62,7 +63,7 @@ class CustomFieldController extends Controller
             });
         } catch (Throwable $exception) {
             if ($guidebookPath) {
-                Storage::disk('public')->delete($guidebookPath);
+                Storage::disk($privateDisk)->delete($guidebookPath);
             }
 
             throw $exception;
@@ -96,7 +97,8 @@ class CustomFieldController extends Controller
             ]);
         }
 
-        $newGuidebookPath = $request->file('guidebook')?->store('guidebooks', 'public');
+        $privateDisk = (string) config('catalog-images.private_disk', 'local');
+        $newGuidebookPath = $request->file('guidebook')?->store('guidebooks', $privateDisk);
         if ($request->hasFile('guidebook') && !$newGuidebookPath) {
             throw ValidationException::withMessages(['guidebook' => 'File panduan gagal disimpan. Coba unggah ulang.']);
         }
@@ -145,13 +147,14 @@ class CustomFieldController extends Controller
             });
         } catch (Throwable $exception) {
             if ($newGuidebookPath) {
-                Storage::disk('public')->delete($newGuidebookPath);
+                Storage::disk($privateDisk)->delete($newGuidebookPath);
             }
 
             throw $exception;
         }
 
         if ($newGuidebookPath && $oldGuidebookPath) {
+            Storage::disk($privateDisk)->delete($oldGuidebookPath);
             Storage::disk('public')->delete($oldGuidebookPath);
         }
 

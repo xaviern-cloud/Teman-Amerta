@@ -8,6 +8,24 @@
         <span @class(['sr-only' => $compact])>Foto belum tersedia</span>
     </div>
     @if ($src)
-        <img data-product-image src="{{ $src }}" alt="{{ $alt }}" loading="{{ $detail || $eager ? 'eager' : 'lazy' }}" decoding="async">
+        @php
+            $isCloudinary = str_contains($src, 'res.cloudinary.com') && str_contains($src, '/image/upload/');
+            $srcset = $isCloudinary
+                ? preg_replace('~/image/upload/[^/]+/~', '/image/upload/c_limit,w_320,h_320,q_auto,f_auto/', $src) . ' 320w, '
+                  . preg_replace('~/image/upload/[^/]+/~', '/image/upload/c_limit,w_640,h_640,q_auto,f_auto/', $src) . ' 640w, '
+                  . preg_replace('~/image/upload/[^/]+/~', '/image/upload/c_limit,w_960,h_960,q_auto,f_auto/', $src) . ' 960w'
+                : null;
+        @endphp
+        <img
+            data-product-image
+            src="{{ $src }}"
+            @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $detail ? '(max-width: 1024px) 100vw, 520px' : '(max-width: 640px) 50vw, 280px' }}" @endif
+            alt="{{ $alt }}"
+            width="640"
+            height="640"
+            loading="{{ $detail || $eager ? 'eager' : 'lazy' }}"
+            decoding="async"
+            onerror="this.style.display='none';"
+        >
     @endif
 </div>

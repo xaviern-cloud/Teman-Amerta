@@ -101,4 +101,21 @@ class OrderController extends Controller
 
         return view('pages.order.track', compact('order', 'savedOrders'));
     }
+
+    /** Unduh atau pratinjau berkas personalisasi milik pemesan sendiri (IDOR-safe). */
+    public function downloadCustomFile(Request $request, \App\Models\NilaiKustomPesanan $nilai, \App\Services\Media\PrivateFileService $files): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $nilai->loadMissing('itemPesanan.pesanan');
+        $ownerId = $nilai->itemPesanan?->pesanan?->id_pengguna;
+        abort_unless($ownerId !== null && (int) $ownerId === (int) $request->user()->getKey(), 404);
+        abort_unless($nilai->referensi_berkas, 404);
+
+        $ext = pathinfo($nilai->referensi_berkas, PATHINFO_EXTENSION) ?: 'bin';
+
+        return $files->streamResponse(
+            $nilai->referensi_berkas,
+            'berkas-saya-' . $nilai->id_nilai_kustom_pesanan . '.' . $ext,
+            $request->boolean('inline')
+        );
+    }
 }

@@ -31,7 +31,7 @@
                             $product = $item->batchProduk?->produk;
                             $price = (float) ($item->varian?->harga ?? $product?->harga_dasar ?? 0);
                         @endphp
-                        <article id="barang-{{ $item->getKey() }}" class="interactive-card scroll-mt-32 space-y-4 rounded-xl border border-amerta-border bg-white p-4 sm:p-6">
+                        <article id="barang-{{ $item->getKey() }}" data-cart-item-card data-item-name="{{ $product?->nama ?? 'Produk' }}" data-item-subtotal="{{ $price * $item->jumlah }}" data-item-units="{{ $item->jumlah }}" class="interactive-card scroll-mt-32 space-y-4 rounded-xl border border-amerta-border bg-white p-4 sm:p-6">
                             <div class="flex items-start justify-between gap-3">
                                 @if ($product?->status === 'AKTIF' && $product->imageUrl(160))
                                     <div class="w-12 shrink-0 overflow-hidden rounded-lg border border-amerta-border sm:w-20">
@@ -47,7 +47,7 @@
                                     </p>
                                     <p class="mt-2 text-sm font-semibold text-amerta-navy">Rp {{ number_format($price, 0, ',', '.') }} / unit</p>
                                 </div>
-                                <form action="{{ route('cart.items.destroy', $item) }}" method="POST">
+                                <form action="{{ route('cart.items.destroy', $item) }}" method="POST" x-motion-undo-cart>
                                     @csrf
                                     @method('DELETE')
                                     <button aria-label="Hapus {{ $product?->nama ?? 'barang' }} dari keranjang" class="min-h-11 rounded px-2 text-sm font-semibold text-amerta-primary hover:bg-amerta-soft">Hapus</button>
@@ -87,7 +87,7 @@
                     <x-shopping-total label="Total sementara" :amount="$subtotal" :units="$cart->itemKeranjang->sum('jumlah')" />
                     <div class="space-y-4 p-5 sm:p-6">
                         <p class="text-sm leading-relaxed text-amerta-secondary-text">Harga dan kuota diperiksa kembali saat checkout.</p>
-                        <x-button data-cart-checkout href="{{ route('checkout.show') }}" class="w-full">Lanjut checkout <span aria-hidden="true">&rarr;</span></x-button>
+                        <x-button data-cart-checkout href="{{ route('checkout.show') }}" class="w-full" x-motion-magnetic>Lanjut checkout <span aria-hidden="true">&rarr;</span></x-button>
                         <p data-unsaved-message hidden role="alert" class="text-sm text-amerta-primary">Simpan perubahan jumlah sebelum lanjut checkout.</p>
                         <a href="{{ route('pages.catalog.index', session('cart.catalog', [])) }}" class="shopping-back">Lanjut belanja</a>
                     </div>

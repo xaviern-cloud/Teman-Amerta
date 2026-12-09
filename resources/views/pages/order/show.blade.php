@@ -23,7 +23,7 @@
         </div>
 
         @if ($progress > 0)
-            <section class="rounded-xl border border-amerta-border bg-white p-5 sm:p-6" aria-label="Progres pesanan">
+            <section class="motion-slide-forward rounded-xl border border-amerta-border bg-white p-5 sm:p-6" aria-label="Progres pesanan" x-data="motionSlider({{ max(0, $progress - 1) }})">
                 <ol class="grid gap-4 sm:grid-cols-4">
                     @foreach ($steps as $index => $step)
                         @php $stepNumber = $index + 1; @endphp
@@ -73,7 +73,18 @@
                                 <div class="space-y-3 rounded-lg bg-amerta-surface p-3">
                                     @foreach ($item->nilaiKustomPesanan->groupBy('nomor_unit') as $unit => $values)
                                         <div class="text-sm"><p class="font-semibold text-amerta-navy">Data unit {{ $unit }}</p>
-                                            @foreach ($values as $value)<p class="mt-1 text-amerta-secondary-text"><span class="font-medium">{{ $value->nama_kolom_transaksi }}:</span> {{ $value->referensi_berkas ? 'Berkas sudah diunggah' : ($value->nilai_teks ?: '—') }}</p>@endforeach
+                                            @foreach ($values as $value)
+                                                <p class="mt-1 text-amerta-secondary-text">
+                                                    <span class="font-medium">{{ $value->nama_kolom_transaksi }}:</span>
+                                                    @if ($value->referensi_berkas)
+                                                        <a href="{{ route('orders.custom-file.download', ['nilai' => $value, 'inline' => 1]) }}" target="_blank" rel="noopener" class="font-semibold text-amerta-primary hover:underline">Lihat berkas</a>
+                                                        ·
+                                                        <a href="{{ route('orders.custom-file.download', $value) }}" class="font-semibold text-amerta-navy hover:underline">Unduh</a>
+                                                    @else
+                                                        {{ $value->nilai_teks ?: '—' }}
+                                                    @endif
+                                                </p>
+                                            @endforeach
                                         </div>
                                     @endforeach
                                 </div>

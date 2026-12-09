@@ -96,13 +96,16 @@
 
             <div class="space-y-3 rounded-xl border border-amerta-border bg-white p-5 shadow-neo-sm sm:p-6">
                 <h2 class="font-display text-lg font-bold text-amerta-navy">Daftar FAQ aktif</h2>
-                <div class="divide-y divide-amerta-border">
+                <div class="divide-y divide-amerta-border" data-motion-sortable x-motion-sortable>
                     @forelse ($faqs as $faq)
-                        <div class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                            <div>
-                                <p class="text-xs font-semibold text-amerta-primary">{{ $faq->kategori }} · Urutan {{ $faq->urutan }}</p>
-                                <p class="font-semibold text-amerta-navy">{{ $faq->pertanyaan }}</p>
-                                <p class="mt-1 text-xs text-amerta-secondary-text">{{ $faq->jawaban }}</p>
+                        <div class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0" data-sort-item data-sort-id="{{ $faq->getKey() }}">
+                            <div class="flex items-start gap-2.5">
+                                <span class="motion-drag-handle mt-1 text-amerta-muted hover:text-amerta-navy" title="Seret untuk atur pratinjau urutan" aria-hidden="true">⋮⋮</span>
+                                <div>
+                                    <p class="text-xs font-semibold text-amerta-primary">{{ $faq->kategori }} · Urutan {{ $faq->urutan }}</p>
+                                    <p class="font-semibold text-amerta-navy">{{ $faq->pertanyaan }}</p>
+                                    <p class="mt-1 text-xs text-amerta-secondary-text">{{ $faq->jawaban }}</p>
+                                </div>
                             </div>
                             <form action="{{ route('admin.faq.destroy', $faq) }}" method="POST">
                                 @csrf
