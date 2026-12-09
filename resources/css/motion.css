@@ -1037,13 +1037,12 @@ html.dark .skeleton-pill::after {
     background: linear-gradient(90deg, transparent 0%, rgb(252 227 77 / 8%) 50%, transparent 100%);
 }
 
-/* Route-Aware Skeleton Transition Overlay */
+/* Route-Aware Skeleton Transition Overlay (scoped inside <main>, below header & mobile dock) */
 #amerta-route-skeleton {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    top: 4.5rem;
-    z-index: 45;
-    overflow-y: auto;
+    z-index: 25;
+    overflow: hidden;
     background-color: var(--amerta-background, #f8fafc);
     opacity: 0;
     pointer-events: none;

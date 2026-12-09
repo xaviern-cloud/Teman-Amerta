@@ -1,5 +1,5 @@
 <div id="amerta-route-skeleton" data-active-variant="catalog" aria-hidden="true">
-    <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div class="mx-auto w-full max-w-7xl px-4 py-8 pb-28 sm:px-6 md:pb-12 lg:px-8 lg:py-12">
         {{-- Home Skeleton --}}
         <div data-skeleton-panel="home" class="space-y-8">
             <div class="grid gap-6 lg:grid-cols-12">

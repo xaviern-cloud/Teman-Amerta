@@ -22,7 +22,6 @@
 </head>
 <body class="storefront min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
     <div id="amerta-top-progress" aria-hidden="true"></div>
-    <x-skeletons.page-shell />
     <aside class="admin-sidebar border-b-[6px] border-[#ffe259] bg-[#153373] text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r-[6px]">
         <div class="flex h-16 items-center gap-3 border-b border-white/15 px-5">
             <div>
@@ -79,7 +78,8 @@
                 <form method="POST" action="{{ route('logout') }}" class="md:hidden">@csrf<button type="submit" class="rounded-lg border-2 border-[#153373] px-3 py-1.5 text-xs font-bold text-[#153373]">Keluar</button></form>
             </div>
         </header>
-        <div class="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+        <div class="relative mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+            <x-skeletons.page-shell />
             {{ $slot }}
         </div>
     </main>

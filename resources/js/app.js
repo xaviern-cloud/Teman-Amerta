@@ -665,7 +665,6 @@ document.querySelectorAll('a[data-cta-action]').forEach((link) => {
 
         const delay = action === 'track' ? 560 : 500;
         window.setTimeout(() => {
-            if (pageMain) pageMain.classList.add('is-exiting');
             try {
                 const targetUrl = new URL(href, window.location.href);
                 showRouteSkeleton(targetUrl.pathname);
@@ -698,12 +697,11 @@ document.addEventListener('click', (event) => {
     event.preventDefault();
     startTopProgress();
 
-    if (!prefersReducedMotion.matches && pageMain) {
-        pageMain.classList.add('is-exiting');
+    if (!prefersReducedMotion.matches && routeSkeleton) {
         showRouteSkeleton(url.pathname);
         window.setTimeout(() => {
             window.location.assign(link.href);
-        }, 190);
+        }, 160);
     } else {
         showRouteSkeleton(url.pathname);
         window.location.assign(link.href);
