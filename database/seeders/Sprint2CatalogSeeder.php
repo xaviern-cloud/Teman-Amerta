@@ -45,7 +45,7 @@ class Sprint2CatalogSeeder extends Seeder
             'Penugasan AMERTA' => [
                 ['ID Card AMERTA', 14000, 'Kartu identitas untuk kegiatan AMERTA.', [], []],
                 ['Logbook AMERTA', 17000, 'Buku untuk mencatat rangkaian kegiatan AMERTA.', [], []],
-                ['Kertas Janji Mahasiswa + Hymne Airlangga', 5000, 'Lembar janji mahasiswa dan Hymne Airlangga.', [], []],
+                ['Kertas Janji Mahasiswa + Lembar Panduan', 5000, 'Lembar cetak janji mahasiswa dan panduan kegiatan orientasi.', [], []],
             ],
             'Penugasan Fakultas' => [
                 ['ID Card Fakultas', 16000, 'Kartu identitas untuk kegiatan fakultas.', [], []],

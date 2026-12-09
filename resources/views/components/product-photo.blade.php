@@ -8,6 +8,7 @@
         <span @class(['sr-only' => $compact])>Foto belum tersedia</span>
     </div>
     @if ($src)
+        <div class="product-photo-skeleton skeleton-box" aria-hidden="true"></div>
         @php
             $isCloudinary = str_contains($src, 'res.cloudinary.com') && str_contains($src, '/image/upload/');
             $srcset = $isCloudinary

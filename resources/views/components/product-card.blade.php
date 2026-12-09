@@ -36,7 +36,7 @@
             <p class="line-clamp-2 text-xs text-amerta-secondary-text">{{ $product->varian->count() }} varian</p>
         @endif
         @if ($badge)
-            <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-xs font-bold text-amerta-navy">{{ $badge }}</span>
+            <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-xs font-bold text-[#153373]">{{ $badge }}</span>
         @endif
         @if (filled($choice))
             <span class="text-xs text-amerta-secondary-text">Pilihan: {{ $choice }}</span>

@@ -90,6 +90,12 @@
             @endforelse
         </div>
 
+        <div id="amerta-catalog-skeleton" class="hidden grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" aria-hidden="true">
+            @for ($i = 0; $i < 8; $i++)
+                <x-skeletons.product-card :mode="$viewMode" />
+            @endfor
+        </div>
+
         @if ($produkList->hasPages())
             <div class="pt-2">{{ $produkList->links() }}</div>
         @endif

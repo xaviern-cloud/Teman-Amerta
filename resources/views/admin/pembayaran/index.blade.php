@@ -49,7 +49,7 @@
                     <label for="payment-recipient" class="block text-sm font-semibold text-amerta-navy">Nama Penerima</label>
                     <input id="payment-recipient" type="text" name="recipient" required maxlength="150"
                         value="{{ old('recipient', $paymentSetting?->recipient ?? $activeDestination['recipient'] ?? '') }}"
-                        placeholder="Contoh: Panitia TemanAmerta UNAIR" class="account-input">
+                        placeholder="Contoh: TemanAmerta Official" class="account-input">
                     @error('recipient')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>

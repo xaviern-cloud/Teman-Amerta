@@ -9,11 +9,11 @@
                     <div class="amerta-ticker-group shrink-0 whitespace-nowrap" @if ($track === 1) aria-hidden="true" @endif>
                         <a href="{{ route('panduan_buku_fakultas') }}" class="amerta-ticker-item shrink-0 whitespace-nowrap" @if ($track === 1) tabindex="-1" @endif>
                             <span class="shrink-0 text-[#153373]" aria-hidden="true">★</span>
-                            <span>PANDUAN PERLENGKAPAN AMERTA &amp; ORMAWA FAKULTAS UNAIR</span>
+                            <span>PANDUAN PERLENGKAPAN OSPEK, CETAK ID CARD &amp; ATRIBUT EVENT KAMPUS</span>
                         </a>
                         <a href="{{ route('pages.catalog.index') }}" class="amerta-ticker-item shrink-0 whitespace-nowrap" @if ($track === 1) tabindex="-1" @endif>
                             <span class="shrink-0 text-[#d45990]" aria-hidden="true">★</span>
-                            <span>BISA KUSTOM NAMA, NIM &amp; FAKULTAS</span>
+                            <span>BISA KUSTOM NAMA, NIM &amp; DESAIN ATRIBUT</span>
                         </a>
                         <a href="{{ route('pages.catalog.index', ['urut' => 'terlaris']) }}" class="amerta-ticker-item shrink-0 whitespace-nowrap" @if ($track === 1) tabindex="-1" @endif>
                             <span class="shrink-0 text-[#153373]" aria-hidden="true">★</span>
@@ -39,7 +39,7 @@
             <section class="flex flex-col gap-4 rounded-xl border-2 border-amerta-navy bg-amerta-surface p-4 shadow-[4px_4px_0_#153373] sm:flex-row sm:items-center sm:justify-between sm:p-5" aria-label="Status batch pre-order aktif">
                 <div class="min-w-0 flex-1 space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="rounded-md border border-amerta-navy bg-[#ffe259] px-2 py-0.5 text-[11px] font-extrabold uppercase text-amerta-navy">Batch Aktif</span>
+                        <span class="rounded-md border border-amerta-navy bg-[#ffe259] px-2 py-0.5 text-[11px] font-extrabold uppercase text-[#153373]">Batch Aktif</span>
                         <strong class="font-display text-base font-bold text-amerta-navy">{{ $batch->nama }}</strong>
                         <span class="text-xs font-semibold text-amerta-primary">· Tutup {{ $batch->tanggal_selesai->locale('id')->translatedFormat('j M Y') }}</span>
                     </div>
@@ -212,7 +212,7 @@
         <section aria-labelledby="preorder-flow-title" class="space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                    <span class="anim-box-popup inline-block rounded-lg border border-amerta-navy bg-[#ffe259] px-2.5 py-0.5 text-xs font-extrabold uppercase text-amerta-navy">Cara Pesan di TemanAmerta</span>
+                    <span class="anim-box-popup inline-block rounded-lg border border-amerta-navy bg-[#ffe259] px-2.5 py-0.5 text-xs font-extrabold uppercase text-[#153373]">Cara Pesan di TemanAmerta</span>
                     <h2 id="preorder-flow-title" class="mt-2 font-display text-2xl font-bold text-amerta-navy sm:text-3xl">3 Langkah Ringkas Pre-Order</h2>
                 </div>
             </div>
@@ -239,8 +239,8 @@
         @if (($verifiedReviews ?? collect())->isNotEmpty())
             <section aria-labelledby="home-reviews" class="space-y-4">
                 <div>
-                    <h2 id="home-reviews" class="shop-heading anim-text-flow">Kata Ksatria Airlangga</h2>
-                    <p class="mt-1 text-sm text-amerta-muted">Ulasan terverifikasi dari mahasiswa yang sudah menerima pesanan.</p>
+                    <h2 id="home-reviews" class="shop-heading anim-text-flow">Kata Pembeli Terverifikasi</h2>
+                    <p class="mt-1 text-sm text-amerta-muted">Ulasan terverifikasi dari pelanggan yang sudah menerima pesanan.</p>
                 </div>
                 <div class="grid gap-4 md:grid-cols-3" data-stagger-grid>
                     @foreach ($verifiedReviews as $review)
@@ -260,7 +260,7 @@
                                 </p>
                             </div>
                             <div class="mt-4 border-t border-amerta-border pt-3 text-xs">
-                                <p class="font-bold text-amerta-navy">{{ $review->anonim ? 'Ksatria Airlangga (Anonim)' : ($review->pengguna?->nama ?? 'Mahasiswa UNAIR') }}</p>
+                                <p class="font-bold text-amerta-navy">{{ $review->anonim ? 'Pembeli Terverifikasi (Anonim)' : ($review->pengguna?->nama ?? 'Pelanggan TemanAmerta') }}</p>
                                 @if ($review->produk)
                                     <a href="{{ route('pages.catalog.show', $review->produk) }}" class="text-amerta-primary hover:underline">{{ $review->produk->nama }}</a>
                                 @endif

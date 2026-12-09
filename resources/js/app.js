@@ -498,10 +498,38 @@ if (flowNodes.length > 0 && !prefersReducedMotion.matches && 'IntersectionObserv
     flowNodes.forEach((node) => flowObserver.observe(node));
 }
 
-// Global Page Loading Progress Bar, Preloader & Smooth Page Transitions
+// Global Page Loading Progress Bar, Context-Aware Skeletons & Smooth Page Transitions
 const topProgress = document.getElementById('amerta-top-progress');
 const preloader = document.getElementById('amerta-preloader');
 const pageMain = document.querySelector('.amerta-page-main');
+const routeSkeleton = document.getElementById('amerta-route-skeleton');
+
+const resolveSkeletonVariant = (pathname = '') => {
+    const path = pathname.toLowerCase();
+    if (path === '/' || path === '') return 'home';
+    if (path.startsWith('/admin')) return 'admin';
+    if (path.includes('/produk/')) return 'detail';
+    if (path.includes('/keranjang') || path.includes('/checkout') || path.includes('/lacak') || path.includes('/pesanan')) return 'order';
+    if (path.includes('/panduan') || path.includes('/custom')) return 'guide';
+    if (path.includes('/katalog')) return 'catalog';
+    return 'catalog';
+};
+
+const showRouteSkeleton = (pathname = '') => {
+    if (!routeSkeleton) return;
+    routeSkeleton.dataset.activeVariant = resolveSkeletonVariant(pathname);
+    routeSkeleton.classList.add('is-active');
+};
+
+const hideRouteSkeleton = () => {
+    if (routeSkeleton) {
+        routeSkeleton.classList.remove('is-active');
+    }
+    const catalogView = document.querySelector('[data-catalog-view]');
+    const catalogSkeleton = document.getElementById('amerta-catalog-skeleton');
+    if (catalogView) catalogView.classList.remove('hidden');
+    if (catalogSkeleton) catalogSkeleton.classList.add('hidden');
+};
 
 const startTopProgress = () => {
     if (!topProgress) return;
@@ -523,12 +551,39 @@ const finishTopProgress = () => {
     if (pageMain) {
         pageMain.classList.remove('is-exiting');
     }
+    hideRouteSkeleton();
+};
+
+const initProductImageSkeletons = () => {
+    document.querySelectorAll('img[data-product-image]').forEach((img) => {
+        const skeleton = img.parentElement?.querySelector('.product-photo-skeleton');
+        const markLoaded = () => {
+            img.classList.add('is-loaded');
+            if (skeleton) skeleton.classList.add('is-hidden');
+        };
+        const markError = () => {
+            img.style.display = 'none';
+            if (skeleton) skeleton.classList.add('is-hidden');
+        };
+
+        if (img.complete) {
+            if (img.naturalWidth > 0) markLoaded();
+            else markError();
+        } else {
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', markError, { once: true });
+        }
+    });
 };
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', finishTopProgress, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+        finishTopProgress();
+        initProductImageSkeletons();
+    }, { once: true });
 } else {
     finishTopProgress();
+    initProductImageSkeletons();
 }
 
 window.addEventListener('pageshow', (event) => {
@@ -536,6 +591,26 @@ window.addEventListener('pageshow', (event) => {
         finishTopProgress();
         document.querySelectorAll('.amerta-cta-feedback').forEach((el) => el.remove());
     }
+});
+
+// Catalog Filter / Sort / Search Skeleton Feedback
+const showCatalogLoadingSkeleton = () => {
+    const catalogView = document.querySelector('[data-catalog-view]');
+    const catalogSkeleton = document.getElementById('amerta-catalog-skeleton');
+    startTopProgress();
+    if (catalogView && catalogSkeleton) {
+        catalogView.classList.add('hidden');
+        catalogSkeleton.classList.remove('hidden');
+    } else {
+        showRouteSkeleton('/katalog');
+    }
+};
+
+document.querySelectorAll('form[action*="katalog"]').forEach((form) => {
+    form.addEventListener('submit', showCatalogLoadingSkeleton);
+    form.querySelectorAll('select').forEach((sel) => {
+        sel.addEventListener('change', showCatalogLoadingSkeleton);
+    });
 });
 
 // Primary CTA Micro-Interactions (Shopping Bag & Delivery Truck + Radar Scan) before navigation
@@ -591,6 +666,10 @@ document.querySelectorAll('a[data-cta-action]').forEach((link) => {
         const delay = action === 'track' ? 560 : 500;
         window.setTimeout(() => {
             if (pageMain) pageMain.classList.add('is-exiting');
+            try {
+                const targetUrl = new URL(href, window.location.href);
+                showRouteSkeleton(targetUrl.pathname);
+            } catch (_) {}
             window.location.assign(href);
         }, delay);
     });
@@ -621,10 +700,12 @@ document.addEventListener('click', (event) => {
 
     if (!prefersReducedMotion.matches && pageMain) {
         pageMain.classList.add('is-exiting');
+        showRouteSkeleton(url.pathname);
         window.setTimeout(() => {
             window.location.assign(link.href);
         }, 190);
     } else {
+        showRouteSkeleton(url.pathname);
         window.location.assign(link.href);
     }
 });

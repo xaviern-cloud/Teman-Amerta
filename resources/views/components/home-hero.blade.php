@@ -4,7 +4,7 @@
     <div class="min-w-0 space-y-5">
         <p class="intro-status"><span @class(['intro-dot', 'is-open' => $batch !== null])></span>{{ $batch ? 'Pre-order dibuka • Kuota tersedia' : 'Pre-order belum dibuka' }}</p>
         <h1 id="intro-title"><span class="anim-text-flow">Semua Kebutuhan<br>AMERTA?</span> <strong class="anim-box-popup" style="--popup-delay: 180ms;">Ada di Sini.</strong></h1>
-        <p class="intro-description">Platform jasa cetak ID Card dan pre-order kebutuhan ospek untuk Ksatria Airlangga. Temukan perlengkapan penugasan AMERTA, kit ospek, atribut busana, hingga ID Card custom.</p>
+        <p class="intro-description">Vendor percetakan, jasa cetak ID Card, lanyard, dan pre-order kebutuhan ospek serta event mahasiswa. Temukan perlengkapan penugasan, kit ospek, atribut busana, buku panduan, hingga ID Card custom.</p>
         <div class="intro-actions">
             <a href="{{ route('pages.catalog.index') }}" data-cta-action="catalog" x-motion-magnetic>Lihat Katalog Produk <span aria-hidden="true">&rarr;</span></a>
             <a href="{{ route('orders.track.form') }}" data-cta-action="track" x-motion-magnetic>Lacak Status Pesanan</a>

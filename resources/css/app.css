@@ -997,7 +997,13 @@ html.dark .bg-\[\#EAE8E4\] {
 }
 
 html.dark .bg-\[\#FFE259\],
-html.dark .bg-\[\#FFD9E4\] {
+html.dark .bg-\[\#ffe259\],
+html.dark .bg-\[\#FCE34D\],
+html.dark .bg-\[\#fce34d\],
+html.dark .bg-\[\#FFD9E4\],
+html.dark .bg-\[\#ffe259\] .text-amerta-navy,
+html.dark .bg-\[\#FFE259\] .text-amerta-navy,
+html.dark .hover\:bg-\[\#ffe259\]:hover {
     color: #153373 !important;
 }
 

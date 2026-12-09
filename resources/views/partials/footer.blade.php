@@ -6,11 +6,11 @@
                 <div class="amerta-ticker-group shrink-0 whitespace-nowrap py-2 text-xs font-extrabold uppercase tracking-wide text-[#153373]" @if ($track === 1) aria-hidden="true" @endif>
                     <a href="{{ route('panduan_buku_fakultas') }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" @if ($track === 1) tabindex="-1" @endif>
                         <span aria-hidden="true">★</span>
-                        <span>PANDUAN PERLENGKAPAN AMERTA &amp; ORMAWA FAKULTAS UNAIR</span>
+                        <span>PANDUAN PERLENGKAPAN OSPEK, CETAK ID CARD &amp; ATRIBUT EVENT KAMPUS</span>
                     </a>
                     <a href="{{ route('pages.catalog.index') }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" @if ($track === 1) tabindex="-1" @endif>
                         <span aria-hidden="true">★</span>
-                        <span>BISA KUSTOM NAMA, NIM &amp; FAKULTAS</span>
+                        <span>BISA KUSTOM NAMA, NIM &amp; DESAIN ATRIBUT</span>
                     </a>
                     <a href="{{ route('orders.track.form') }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" @if ($track === 1) tabindex="-1" @endif>
                         <span aria-hidden="true">★</span>
@@ -24,7 +24,7 @@
         <div>
             <a href="{{ route('home') }}" class="footer-brand">TemanAmerta</a>
             <p class="footer-label">Jasa Cetak ID Card &amp; Ospek Kit</p>
-            <p class="footer-description">Wadah belanja kebutuhan maba Universitas Airlangga. Bebas cemas dan anti-ribet.</p>
+            <p class="footer-description">Vendor percetakan, cetak ID Card, dan perlengkapan atribut ospek maupun event kampus berbasis batch pre-order.</p>
         </div>
         <nav aria-label="Katalog di footer">
             <h2>Katalog</h2>
@@ -55,5 +55,5 @@
             </div>
         </div>
     </div>
-    <div class="footer-base"><div class="footer-wrap"><span>&copy; {{ date('Y') }} TemanAmerta</span><strong>Universitas Airlangga, Surabaya</strong></div></div>
+    <div class="footer-base"><div class="footer-wrap"><span>&copy; {{ date('Y') }} TemanAmerta</span><strong>Percetakan &amp; Atribut Event Kampus · Surabaya</strong></div></div>
 </footer>

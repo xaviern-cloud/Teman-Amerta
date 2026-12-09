@@ -78,7 +78,7 @@
     <div x-show="!expired" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-display text-xl font-bold text-amerta-navy">Selesaikan pembayaran</h2>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-amerta-navy bg-[#ffe259] px-3 py-1 text-xs font-extrabold text-amerta-navy">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amerta-navy bg-[#ffe259] px-3 py-1 text-xs font-extrabold text-[#153373]">
                 <span>Sisa waktu</span>
                 <span x-text="formatTime(secondsLeft)" class="tabular-nums"></span>
             </span>
@@ -145,7 +145,7 @@
                         <p class="text-sm font-extrabold text-amerta-navy">Bayar Otomatis via Midtrans</p>
                         <p class="mt-0.5 text-xs text-amerta-muted">Prioritas QRIS dinamis. Mendukung QRIS, Virtual Account, &amp; E-Wallet (verifikasi otomatis).</p>
                     </div>
-                    <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-[11px] font-extrabold text-amerta-navy">QRIS</span>
+                    <span class="rounded-md bg-[#ffe259] px-2 py-0.5 text-[11px] font-extrabold text-[#153373]">QRIS</span>
                 </div>
 
                 @if ($midtransMismatch)

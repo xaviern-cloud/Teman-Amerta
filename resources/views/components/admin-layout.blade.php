@@ -22,6 +22,7 @@
 </head>
 <body class="storefront min-h-screen bg-amerta-bg font-sans text-amerta-navy antialiased md:flex">
     <div id="amerta-top-progress" aria-hidden="true"></div>
+    <x-skeletons.page-shell />
     <aside class="admin-sidebar border-b-[6px] border-[#ffe259] bg-[#153373] text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r-[6px]">
         <div class="flex h-16 items-center gap-3 border-b border-white/15 px-5">
             <div>

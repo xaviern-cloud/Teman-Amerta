@@ -27,6 +27,7 @@
         <span>TemanAmerta</span>
     </div>
     <x-navbar />
+    <x-skeletons.page-shell />
     <main class="amerta-page-main mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         {{ $slot }}
     </main>
