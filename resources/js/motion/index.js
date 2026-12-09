@@ -235,6 +235,7 @@ export function registerMotionSystem(Alpine) {
     Alpine.data('productShowcase', (totalItems = 0) => ({
         index: 0,
         trackIndex: 0,
+        cloneCount: 0,
         perView: 3,
         stepPx: 0,
         dragOffsetPx: 0,
@@ -245,16 +246,17 @@ export function registerMotionSystem(Alpine) {
         progressKey: 0,
         timer: null,
         resumeTimer: null,
+        snapTimer: null,
         swipeStartX: 0,
         swipeStartY: 0,
         didDrag: false,
 
         init() {
-            this.syncLayout();
+            this.syncLayout(true);
             if ('ResizeObserver' in window && this.$refs.viewport) {
-                new ResizeObserver(() => this.syncLayout()).observe(this.$refs.viewport);
+                new ResizeObserver(() => this.syncLayout(false)).observe(this.$refs.viewport);
             } else {
-                window.addEventListener('resize', () => this.syncLayout());
+                window.addEventListener('resize', () => this.syncLayout(false));
             }
 
             document.addEventListener('visibilitychange', () => {
@@ -267,9 +269,7 @@ export function registerMotionSystem(Alpine) {
 
             this.$refs.track?.addEventListener('transitionend', (e) => {
                 if (e.target !== this.$refs.track || e.propertyName !== 'transform') return;
-                if (this.canLoop && this.trackIndex >= totalItems) {
-                    this.jumpInstant(0);
-                }
+                this.normalizeLoopPosition();
             });
 
             // Intercept click if user just swiped horizontally
@@ -284,47 +284,117 @@ export function registerMotionSystem(Alpine) {
             this.startAuto();
         },
 
-        syncLayout() {
+        syncLayout(isInitial = false) {
             const w = window.innerWidth;
+            const prevCanLoop = this.canLoop;
+            const prevCloneCount = this.cloneCount;
             this.perView = w >= 1024 ? 3 : (w >= 640 ? 2 : 1);
             this.canLoop = totalItems > this.perView;
-            this.rebuildClones();
+            this.cloneCount = this.canLoop ? Math.min(Math.max(3, this.perView), totalItems) : 0;
+
+            if (isInitial || prevCanLoop !== this.canLoop || prevCloneCount !== this.cloneCount) {
+                this.rebuildClones();
+            }
 
             const firstSlide = this.$refs.track?.querySelector(':scope > .amerta-showcase-slide');
             if (firstSlide) {
                 this.stepPx = firstSlide.getBoundingClientRect().width;
             }
+
             if (!this.canLoop) {
                 this.index = 0;
                 this.trackIndex = 0;
+                return;
             }
+
+            const targetTrack = this.cloneCount + this.index;
+            this.snapImmediateTo(targetTrack);
         },
 
         rebuildClones() {
             const track = this.$refs.track;
             if (!track) return;
             track.querySelectorAll('[data-showcase-clone]').forEach((n) => n.remove());
-            if (!this.canLoop) return;
+            if (!this.canLoop || this.cloneCount <= 0) return;
 
-            const originals = [...track.querySelectorAll(':scope > .amerta-showcase-slide')];
-            const cloneCount = Math.min(this.perView, originals.length);
-            for (let i = 0; i < cloneCount; i++) {
-                const clone = originals[i].cloneNode(true);
+            const originals = [...track.querySelectorAll(':scope > .amerta-showcase-slide:not([data-showcase-clone])')];
+            if (!originals.length) return;
+
+            const prepClone = (sourceNode) => {
+                const clone = sourceNode.cloneNode(true);
                 clone.setAttribute('data-showcase-clone', '1');
                 clone.setAttribute('aria-hidden', 'true');
+                clone.classList.remove('is-active', 'is-paused');
+                clone.querySelectorAll('template, .amerta-showcase-border-svg').forEach((el) => el.remove());
                 clone.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
-                track.appendChild(clone);
+                clone.querySelectorAll('img[data-product-image]').forEach((img) => {
+                    const sk = img.parentElement?.querySelector('.product-photo-skeleton');
+                    if (img.complete && img.naturalWidth > 0) {
+                        img.classList.add('is-loaded');
+                        if (sk) sk.classList.add('is-hidden');
+                    } else {
+                        img.addEventListener('load', () => {
+                            img.classList.add('is-loaded');
+                            if (sk) sk.classList.add('is-hidden');
+                        }, { once: true });
+                    }
+                });
+                return clone;
+            };
+
+            // Prepend last `cloneCount` slides in order for seamless backward loop
+            const leftFragment = document.createDocumentFragment();
+            for (let i = originals.length - this.cloneCount; i < originals.length; i++) {
+                leftFragment.appendChild(prepClone(originals[i]));
             }
+            track.insertBefore(leftFragment, track.firstChild);
+
+            // Append first `cloneCount` slides in order for seamless forward loop
+            const rightFragment = document.createDocumentFragment();
+            for (let i = 0; i < this.cloneCount; i++) {
+                rightFragment.appendChild(prepClone(originals[i]));
+            }
+            track.appendChild(rightFragment);
         },
 
-        jumpInstant(targetIndex) {
+        snapImmediateTo(targetTrackIndex) {
+            const track = this.$refs.track;
             this.isInstant = true;
-            this.trackIndex = targetIndex;
-            this.index = targetIndex % Math.max(1, totalItems);
-            void this.$refs.track?.offsetWidth;
+            this.trackIndex = targetTrackIndex;
+            this.index = this.canLoop
+                ? (((targetTrackIndex - this.cloneCount) % totalItems) + totalItems) % totalItems
+                : 0;
+
+            if (track) {
+                track.style.transition = 'none';
+                track.style.transform = `translate3d(-${(this.trackIndex * this.stepPx).toFixed(2)}px, 0, 0)`;
+                void track.offsetWidth;
+                track.style.transition = '';
+            }
+
             requestAnimationFrame(() => {
                 this.isInstant = false;
             });
+        },
+
+        normalizeLoopPosition() {
+            if (this.snapTimer) {
+                window.clearTimeout(this.snapTimer);
+                this.snapTimer = null;
+            }
+            if (!this.canLoop) return;
+            if (this.trackIndex >= this.cloneCount + totalItems) {
+                this.snapImmediateTo(this.trackIndex - totalItems);
+            } else if (this.trackIndex < this.cloneCount) {
+                this.snapImmediateTo(this.trackIndex + totalItems);
+            }
+        },
+
+        scheduleSnapFallback() {
+            if (this.snapTimer) window.clearTimeout(this.snapTimer);
+            this.snapTimer = window.setTimeout(() => {
+                this.normalizeLoopPosition();
+            }, 640);
         },
 
         pages() {
@@ -333,40 +403,40 @@ export function registerMotionSystem(Alpine) {
 
         next(fromUser = false) {
             if (!this.canLoop) return;
-            if (this.trackIndex >= totalItems) {
-                this.jumpInstant(0);
+            if (this.trackIndex >= this.cloneCount + totalItems) {
+                this.snapImmediateTo(this.trackIndex - totalItems);
             }
-            this.trackIndex += 1;
-            this.index = this.trackIndex >= totalItems ? 0 : this.trackIndex;
+            this.isInstant = false;
+            this.trackIndex = Math.min(this.cloneCount + totalItems + this.cloneCount - 1, this.trackIndex + 1);
+            this.index = (((this.trackIndex - this.cloneCount) % totalItems) + totalItems) % totalItems;
             this.progressKey += 1;
+            this.scheduleSnapFallback();
             if (fromUser) this.scheduleResume();
         },
 
         prev(fromUser = false) {
             if (!this.canLoop) return;
             if (this.trackIndex <= 0) {
-                this.isInstant = true;
-                this.trackIndex = totalItems;
-                void this.$refs.track?.offsetWidth;
-                requestAnimationFrame(() => {
-                    this.isInstant = false;
-                    this.trackIndex = totalItems - 1;
-                    this.index = this.trackIndex;
-                });
-            } else {
-                this.trackIndex -= 1;
-                this.index = this.trackIndex;
+                this.snapImmediateTo(this.trackIndex + totalItems);
+            } else if (this.trackIndex < this.cloneCount) {
+                this.snapImmediateTo(this.trackIndex + totalItems);
             }
+            this.isInstant = false;
+            this.trackIndex = Math.max(0, this.trackIndex - 1);
+            this.index = (((this.trackIndex - this.cloneCount) % totalItems) + totalItems) % totalItems;
             this.progressKey += 1;
+            this.scheduleSnapFallback();
             if (fromUser) this.scheduleResume();
         },
 
         goTo(i) {
             if (!this.canLoop) return;
             const target = Math.max(0, Math.min(totalItems - 1, i));
-            this.trackIndex = target;
+            this.isInstant = false;
+            this.trackIndex = this.cloneCount + target;
             this.index = target;
             this.progressKey += 1;
+            if (this.snapTimer) window.clearTimeout(this.snapTimer);
             this.scheduleResume();
         },
 
